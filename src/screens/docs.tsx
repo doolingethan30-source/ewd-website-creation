@@ -59,7 +59,7 @@ export function SetupDocsScreen() {
           <Step n={2} title="Create the Supabase project">
             <p>Create a project at supabase.com, then run <code>supabase/migrations/0001_init.sql</code> and <code>0002_business.sql</code>, <code>0003_guests.sql</code> and <code>0004_templates.sql</code> in order (SQL editor → paste → Run). It creates every table, row-level-security policy, plan-limit trigger and the public <code>media</code> storage bucket.</p>
             <p>To manage the <b>template library</b>, make yourself an administrator: <code>update public.profiles set is_admin = true where email = 'you@example.com';</code> then open <b>Template manager</b> in the dashboard.</p>
-            <p>For <b>guest mode</b> (build first, sign up later) turn on <b>Authentication → Allow anonymous sign-ins</b> and enable CAPTCHA under Attack Protection. Guest projects are private, limited (1 site, 25 AI credits, 25 MB) and kept for 30 days. Add social sign-in by setting <code>NEXT_PUBLIC_AUTH_PROVIDERS=google,github</code> after configuring those providers in Supabase.</p>
+            <p>For <b>guest mode</b> (build first, sign up later) turn on <b>Authentication → Allow anonymous sign-ins</b> (leave CAPTCHA off until EWD adds Turnstile support — the app doesn't send CAPTCHA tokens yet). Guest projects are private, limited (1 site, 25 AI credits, 25 MB) and kept for 30 days. Add social sign-in by setting <code>NEXT_PUBLIC_AUTH_PROVIDERS=google,github</code> after configuring those providers in Supabase.</p>
             <p>In Authentication → URL configuration, add <code>{'{APP_URL}'}/auth/callback</code> as a redirect URL.</p>
           </Step>
           <Step n={3} title="Add your keys">

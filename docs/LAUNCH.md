@@ -17,7 +17,7 @@ Use a fresh project just for EWD (don't reuse ChurchServe/EquityFlow — table n
 3. **Authentication → URL Configuration**
    - Site URL: `https://app.ewdmarketing.co.za`
    - Redirect URLs: `https://app.ewdmarketing.co.za/auth/callback`
-4. **Authentication → Sign In / Providers** → turn on **Allow anonymous sign-ins** (this powers “build first, sign up later”). Turn on **CAPTCHA** (Turnstile) under Attack Protection to stop abuse.
+4. **Authentication → Sign In / Providers** → turn on **Allow anonymous sign-ins** (this powers “build first, sign up later”). Leave **CAPTCHA off** for now — the app doesn't send CAPTCHA tokens yet, so turning it on blocks all sign-ins. (Planned: Turnstile support.)
 5. **Project Settings → API** → copy the Project URL, `anon` key and `service_role` key into `ewd-vercel-environment.txt`.
 
 ## 2. Code on GitHub (5 min)

@@ -116,3 +116,4 @@ Start with hotel rate plans + availability calendar (rooms already bookable), th
 | Root domains connect bare + www (www redirects) | Done |
 | Next: buy domains inside EWD via registrar reseller API (Domains.co.za or Openprovider) | Planned — after launch |
 | Next: one-click DNS via Domain Connect (needs approval from each DNS provider) | Planned |
+| Next: Cloudflare Turnstile CAPTCHA on sign-up and guest sign-in (then enable it in Supabase) | Planned — soon after launch |
