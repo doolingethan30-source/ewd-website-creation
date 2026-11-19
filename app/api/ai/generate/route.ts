@@ -3,10 +3,11 @@ import { z } from 'zod';
 import { generateSystemPrompt } from '@/core/ai-prompts';
 import { SiteSpecSchema } from '@/core/ai-spec';
 import { BriefSchema, localBrief } from '@/core/gen/brief';
-import { normalisePlan, PlanSchema } from '@/core/gen/plan';
+import { localPlan, normalisePlan, PlanSchema } from '@/core/gen/plan';
+import { repairBrief, repairPlan } from '@/core/gen/repair';
 import { pagePrompt, strategyPrompt } from '@/core/gen/prompts';
 import { AI_COST } from '@/core/plans';
-import { authorizeAI } from '@/server/ai-guard';
+import { authorizeAI, authorizeAIDeferred } from '@/server/ai-guard';
 import { claudeConfigured, claudeJson } from '@/server/claude';
 import { HttpError, clientIp, handler, json, rateLimit } from '@/server/http';
 import { resolvePhotos, photosConfigured } from '@/server/photos';
@@ -38,14 +39,16 @@ export const POST = handler(async (req: Request) => {
   const raw = await req.json();
   if (raw?.stage === 'strategy') {
     const { prompt } = Strategy.parse(raw);
-    const auth = await authorizeAI(req, AI_COST.generateSite, 'generate_site');
+    const auth = await authorizeAIDeferred(req, AI_COST.generateSite, 'generate_site');
     const draft = localBrief(prompt);
     const out = (await claudeJson(strategyPrompt(), `User's description:\n"""${prompt}"""\n\nA quick automatic reading (correct or improve it):\n${JSON.stringify({ industry: draft.industry, name: draft.name, location: draft.location, features: draft.features })}`, 7000)) as any;
-    const brief = BriefSchema.safeParse({ ...draft, ...(out?.brief ?? {}) });
-    const plan = PlanSchema.safeParse(out?.plan);
-    if (!brief.success || !plan.success) throw new HttpError(502, 'The AI returned an incomplete plan. Please try again.');
-    const ticket = signTicket({ gen: randomUUID(), user: auth.userId ?? `ip:${clientIp(req)}`, pages: plan.data.pages.length });
-    return json({ brief: brief.data, plan: normalisePlan(plan.data, brief.data), ticket, photos: photosConfigured(), creditsUsed: AI_COST.generateSite });
+    // Repair small slips instead of failing; anything unusable falls back to the built-in planner.
+    const brief = repairBrief(out?.brief, draft);
+    const { plan, repaired } = repairPlan(out?.plan, localPlan(brief, prompt));
+    if (!repaired) console.warn('[generate] AI plan unusable — using built-in plan', JSON.stringify(out?.plan ?? null).slice(0, 400));
+    await auth.charge(); // only now — a failed generation never costs credits
+    const ticket = signTicket({ gen: randomUUID(), user: auth.userId ?? `ip:${clientIp(req)}`, pages: plan.pages.length });
+    return json({ brief, plan: normalisePlan(plan, brief), ticket, photos: photosConfigured(), creditsUsed: AI_COST.generateSite });
   }
   if (raw?.stage === 'page') {
     const { ticket, brief, plan, pageIndex } = Page.parse(raw);

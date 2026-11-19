@@ -7,6 +7,7 @@ import { parseKey, newKeyParts } from '@/core/api';
 import { classifySource, deviceFromUA, summarize } from '@/core/analytics';
 import { publishSnapshot } from '@/core/publish';
 import { PLANS, planPrice, acceptedAmounts } from '@/core/plans';
+import { repairBrief, repairPlan, hex } from '@/core/gen/repair';
 import { parseDomain, requiredRecords, detectProvider, hintFor, instructionsText, providerById } from '@/core/domains';
 import { validateAppConfig, appDef, appMetaTags } from '@/core/apps';
 import { moduleActive } from '@/core/modules';
@@ -215,5 +216,23 @@ t('domains: records, providers and hints', () => {
   assert.match(hintFor(root[0], [])!, /Not found yet/);
   const txt = instructionsText('joesbakery.co.za', root, providerById('cloudflare'));
   assert.match(txt, /A  ·  Name: @  ·  Value: 76\.76\.21\.21/); assert.match(txt, /grey cloud/);
+});
+t('AI plan repair: small slips are fixed, garbage falls back', () => {
+  const draft = localBrief('A personal trainer in Durban offering group classes and 1:1 coaching');
+  const fb = localPlan(draft, 'seed');
+  const messy = { direction: 'bold', rationale: 'x'.repeat(900), design: { headingFont: 'Inter', bodyFont: 'Inter', radius: 'LG', buttonStyle: 'rounded', headingScale: 1.6, sectionSpacing: '1.1', mood: 'light',
+    palette: { primary: '#F60', accent: 'ff3366', background: '#FFFFFF', surface: 'white', text: '#111' } },
+    navCta: { label: 'Book your first free session with us today', path: '/book' },
+    pages: [{ key: 'home', title: 'Home', path: '/', purpose: 'p'.repeat(300), sections: [{ intent: 'hero' }, { intent: 'testimonials' }, { intent: 'nonsense' }, 'faq'] }, { title: 'Contact', path: '/contact', purpose: 'Get in touch', sections: [] }] };
+  const r = repairPlan(messy, fb);
+  assert.ok(r.repaired);
+  assert.equal(r.plan.design.palette.primary, '#ff6600'); assert.equal(r.plan.design.palette.accent, '#ff3366'); assert.equal(r.plan.design.palette.surface, fb.design.palette.surface);
+  assert.equal(r.plan.design.radius, 'lg'); assert.equal(r.plan.design.buttonStyle, fb.design.buttonStyle); assert.equal(r.plan.design.headingScale, 1.3);
+  assert.deepEqual(r.plan.pages[0].sections.map((x) => x.intent), ['hero', 'proof', 'faq']);
+  assert.ok(r.plan.pages[1].sections.length > 0 && r.plan.navCta.label.length <= 30 && r.plan.rationale.length <= 400);
+  assert.equal(repairPlan(null, fb).repaired, false); assert.equal(repairPlan({ pages: [] }, fb).plan, fb);
+  const b = repairBrief({ industry: 'GYM', objectives: [], features: ['booking', 'teleport'], colours: { base: 'abc' } }, draft);
+  assert.equal(b.industry, 'gym'); assert.equal(repairBrief({ industry: 'spaceship' }, draft).industry, draft.industry); assert.deepEqual(b.features, ['booking']); assert.equal(b.colours.base, '#aabbcc'); assert.deepEqual(b.objectives, draft.objectives);
+  assert.equal(hex('nope', '#000000'), '#000000');
 });
 console.log(`${n} unit checks passed (incl. generation engine)`);
