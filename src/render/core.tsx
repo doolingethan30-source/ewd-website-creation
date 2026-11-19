@@ -64,14 +64,7 @@ export function setPath<T>(obj: T, path: string, value: any): T {
   return clone;
 }
 
-export function findPage(site: Site, path: string): Page {
-  const clean = splitLang(site, path.split('?')[0]).path.replace(/\/+$/, '') || '/';
-  if (clean.startsWith('/blog/')) return site.pages.find((p) => p.path === '/blog') ?? site.pages[0];
-  const exact = site.pages.find((p) => p.path === clean);
-  if (exact) return exact;
-  const parent = site.pages.find((p) => p.path !== '/' && clean.startsWith(p.path + '/'));
-  return parent ?? site.pages[0];
-}
+export { findPage } from '@/core/pages';
 
 export function videoEmbed(url: string, bg = false) {
   const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);

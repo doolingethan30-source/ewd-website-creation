@@ -6,7 +6,7 @@ import { biz } from '@/core/biz/defaults';
 import { alternates, defaultLang, splitLang, translateSite } from '@/core/i18n';
 import { matchRedirect, pageTitle, structuredData } from '@/core/seo';
 import type { Site } from '@/core/types';
-import { findPage } from '@/render/SiteRenderer';
+import { findPage } from '@/core/pages';
 import { PublishedSiteScreen } from '@/screens/published';
 import { getPublished } from '@/server/published';
 
