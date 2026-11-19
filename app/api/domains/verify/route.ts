@@ -32,6 +32,6 @@ export const POST = handler(async (req: Request) => {
   const message = status === 'active' ? `${d.domain} is connected and secured with SSL.`
     : status === 'verified' ? 'Your records are correct. The SSL certificate is being issued — this usually takes a few minutes.'
     : unreachable ? 'We couldn’t reach DNS just now. Nothing is wrong on your side — we’ll check again shortly.'
-    : `${missing} record${missing === 1 ? '' : 's'} still to go. Changes can take a few minutes (sometimes a few hours) to show up.${vercelConfigured() ? '' : ' (VERCEL_TOKEN not set — SSL must be provisioned by your host.)'}`;
+    : `${missing} record${missing === 1 ? '' : 's'} still to go. Changes can take a few minutes (sometimes a few hours) to show up.${vercelConfigured() ? '' : ' (EWD_VERCEL_TOKEN not set — SSL must be provisioned by your host.)'}`;
   return json({ site: { ...site, customDomain: { ...d, status, sslStatus, checkedAt: now } }, message, checks, aaaa });
 });

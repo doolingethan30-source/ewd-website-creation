@@ -1,9 +1,13 @@
 import 'server-only';
 
-/** Optional: register custom domains on the Vercel project so SSL is issued automatically. */
-const base = () => `https://api.vercel.com/v10/projects/${process.env.VERCEL_PROJECT_ID}/domains${process.env.VERCEL_TEAM_ID ? `?teamId=${process.env.VERCEL_TEAM_ID}` : ''}`;
-export const vercelConfigured = () => !!(process.env.VERCEL_TOKEN && process.env.VERCEL_PROJECT_ID);
-const headers = () => ({ Authorization: `Bearer ${process.env.VERCEL_TOKEN}`, 'Content-Type': 'application/json' });
+/** Optional: register custom domains on the Vercel project so SSL is issued automatically.
+ *  Vercel reserves VERCEL_* names, so ours are EWD_VERCEL_*. The project ID falls back to Vercel's own system variable. */
+const TOKEN = () => process.env.EWD_VERCEL_TOKEN || process.env.VERCEL_API_TOKEN || '';
+const PROJECT = () => process.env.EWD_VERCEL_PROJECT_ID || process.env.VERCEL_PROJECT_ID || '';
+const TEAM = () => process.env.EWD_VERCEL_TEAM_ID || process.env.VERCEL_TEAM_ID || '';
+const base = () => `https://api.vercel.com/v10/projects/${PROJECT()}/domains${TEAM() ? `?teamId=${TEAM()}` : ''}`;
+export const vercelConfigured = () => !!(TOKEN() && PROJECT());
+const headers = () => ({ Authorization: `Bearer ${TOKEN()}`, 'Content-Type': 'application/json' });
 
 export async function vercelAddDomain(domain: string, redirectTo?: string) {
   if (!vercelConfigured()) return { ok: false, skipped: true };
@@ -14,9 +18,9 @@ export async function vercelAddDomain(domain: string, redirectTo?: string) {
 
 export async function vercelDomainStatus(domain: string): Promise<{ verified: boolean; misconfigured: boolean } | null> {
   if (!vercelConfigured()) return null;
-  const team = process.env.VERCEL_TEAM_ID ? `?teamId=${process.env.VERCEL_TEAM_ID}` : '';
+  const team = TEAM() ? `?teamId=${TEAM()}` : '';
   const [d, c] = await Promise.all([
-    fetch(`https://api.vercel.com/v9/projects/${process.env.VERCEL_PROJECT_ID}/domains/${domain}${team}`, { headers: headers() }).then((r) => r.json()).catch(() => null),
+    fetch(`https://api.vercel.com/v9/projects/${PROJECT()}/domains/${domain}${team}`, { headers: headers() }).then((r) => r.json()).catch(() => null),
     fetch(`https://api.vercel.com/v6/domains/${domain}/config${team}`, { headers: headers() }).then((r) => r.json()).catch(() => null),
   ]);
   return { verified: !!d?.verified, misconfigured: !!c?.misconfigured };
@@ -24,6 +28,6 @@ export async function vercelDomainStatus(domain: string): Promise<{ verified: bo
 
 export async function vercelRemoveDomain(domain: string) {
   if (!vercelConfigured()) return;
-  const team = process.env.VERCEL_TEAM_ID ? `?teamId=${process.env.VERCEL_TEAM_ID}` : '';
-  await fetch(`https://api.vercel.com/v9/projects/${process.env.VERCEL_PROJECT_ID}/domains/${domain}${team}`, { method: 'DELETE', headers: headers() }).catch(() => {});
+  const team = TEAM() ? `?teamId=${TEAM()}` : '';
+  await fetch(`https://api.vercel.com/v9/projects/${PROJECT()}/domains/${domain}${team}`, { method: 'DELETE', headers: headers() }).catch(() => {});
 }

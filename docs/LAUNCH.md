@@ -28,7 +28,7 @@ Create an empty **private** repo, e.g. `doolingethan30-source/ewd-website-creati
 2. Before deploying, open **Environment Variables** and add every line from `ewd-vercel-environment.txt`.
 3. **Deploy**. When it’s done you get a `*.vercel.app` link — open it to check it loads.
 4. Plan: switch the team to **Pro**. The free Hobby plan is for non-commercial use and only runs crons daily; EWD’s automations, cart recovery and reminders run every 15 minutes.
-5. **Settings → General** → copy the Project ID (and Team ID) into the env vars; **Account Settings → Tokens** → create a token → `VERCEL_TOKEN`. Redeploy.
+5. **Settings → General** → copy the Project ID (and Team ID) into the env vars; **Account Settings → Tokens** → create a token → `EWD_VERCEL_TOKEN`. Redeploy.
 
 ## 4. Domains in Vercel (5 min)
 Project → **Settings → Domains** → add:
