@@ -526,7 +526,7 @@ create or replace function public.slug_reserved(p_slug text) returns boolean lan
     'app','www','api','admin','cname','dashboard','login','signup','auth','help','support','docs','status','blog','billing',
     'mail','webmail','email','smtp','imap','pop','pop3','mx','autodiscover','autoconfig','cpanel','whm','webdisk','cpcalendars','cpcontacts',
     'ftp','sftp','ns','ns1','ns2','dns','cdn','static','assets','media','files','img','images','dev','staging','test','preview',
-    'send','bounce','em','resend','ewd','ewdmarketing','sites','store','shop-admin','secure','account','accounts'
+    'send','bounce','em','resend','rsend','kairos','locked','ewd','ewdmarketing','sites','store','shop-admin','secure','account','accounts'
   ]) or p_slug like 'xn--%';
 $$;
 
