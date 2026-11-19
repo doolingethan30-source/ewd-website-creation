@@ -1,0 +1,429 @@
+import { about, blog, booking, bento, collection, contact, cta, defineTemplate, faq, features, footer, gallery, header, hero, logos, marquee, nav, newsletter, page, pricing, products, quotes, stats, team, text, theme, countdown } from '../dsl';
+
+// ============ BUSINESS & CORPORATE ============
+export const meridian = defineTemplate({
+  id: 'meridian', name: 'Meridian', tagline: 'Strategy & management consulting', category: 'Business & Corporate',
+  description: 'A confident, editorial site for consulting and advisory firms — numbered services, insight articles and a clear path to a first conversation.',
+  industries: ['Consulting', 'Advisory', 'Corporate'], styles: ['Editorial', 'Classic'], keywords: ['consulting', 'consultant', 'advisory', 'strategy', 'management', 'corporate', 'business'],
+  features: ['blog', 'forms', 'newsletter'], defaultName: 'Meridian Advisory', featured: true, popularity: 92, addedAt: '2026-09-02',
+  palette: ['#0F1B2D', '#1F3A5F', '#C8B48A', '#F3EFE7', '#B8913A'],
+  theme: theme({ primary: '#0F1B2D', accent: '#B8913A', background: '#FBFAF7', surface: '#F1ECE2', text: '#0F1B2D', headingFont: 'Fraunces', bodyFont: 'Inter Tight', radius: 'sm' }),
+  globalStyles: { buttonStyle: 'sharp', headingScale: 1.08, sectionSpacing: 1.1 },
+  pages: [
+    page('Home', '/', [
+      nav({ cta: ['Book a consultation', '/contact'] }),
+      hero({ layout: 'editorial', eyebrow: 'Strategy · Operations · Growth', title: 'Clarity for the decisions that shape your business.', sub: '{{name}} helps leadership teams{{at}} turn complex problems into confident, measurable plans — and stays to see them delivered.', primary: ['Book a consultation', '/contact'], secondary: ['Our approach', '/services'], image: 'art:skyline:hero' }),
+      logos(['Northwind', 'Atlas Mining', 'Kestrel Bank', 'Lumen Health', 'Cape Freight'], 'Advising leaders at'),
+      features({ variant: 'numbered', eyebrow: 'What we do', title: 'Four ways we create value', sub: 'Senior advisers, practical frameworks and an obsession with execution.', items: [['01', 'Corporate strategy', 'Where to play and how to win — portfolio choices, market entry and long-range planning.'], ['02', 'Operational excellence', 'Leaner processes, smarter cost structures and teams that deliver on time.'], ['03', 'Transformation', 'Change programmes that people actually adopt, with clear milestones and governance.'], ['04', 'Mergers & acquisitions', 'Due diligence, valuation support and post-merger integration.']] }),
+      stats([['18', 'Years advising'], ['240+', 'Engagements'], ['R4.2bn', 'Value unlocked'], ['94%', 'Repeat clients']], { variant: 'divided' }, { bg: 'dark' }),
+      about({ variant: 'overlap', eyebrow: 'Why {{name}}', title: 'Senior attention, every engagement', text: 'Every project is led by a partner from the first workshop to the final board report. No hand-offs to junior teams, no generic decks — just thinking built around your business.', image: 'art:architecture:about', cta: ['Meet the partners', '/about'] }),
+      quotes([['They challenged our assumptions in the best possible way. Six months on, margins are up four points.', 'Sipho Ndlovu', 'CEO, Cape Freight'], ['Practical, rigorous and refreshingly honest. The best advisory relationship we have had.', 'Anne-Marie Botha', 'CFO, Lumen Health']], { variant: 'spotlight' }, { bg: 'muted' }),
+      blog('Latest insights', 3),
+      cta({ variant: 'split', title: 'Let’s talk about what’s next.', text: 'A 30-minute call, no obligation — just clear thinking on your situation.', button: ['Book a consultation', '/contact'] }, { bg: 'primary' }),
+      footer({ tagline: 'Independent strategy and management consulting.', socials: ['LinkedIn', 'X'] }),
+    ]),
+    page('Services', '/services', [
+      nav({ cta: ['Book a consultation', '/contact'] }),
+      header('How we help', 'From boardroom strategy to the operational detail that makes it real.', { layout: 'editorial', eyebrow: 'Services' }, { bg: 'default' }),
+      features({ variant: 'list', title: 'Advisory services', items: [['◆', 'Strategy reviews', 'A rapid, evidence-led review of where you stand and the options ahead.'], ['◆', 'Operating model design', 'Structures, roles and decision rights that fit your strategy.'], ['◆', 'Cost & performance', 'Targeted savings without hurting growth or culture.'], ['◆', 'Board & investor support', 'Independent analysis for boards, funders and shareholders.']] }),
+      features({ variant: 'numbered', eyebrow: 'Our approach', title: 'How an engagement works', items: [['01', 'Diagnose', 'Interviews, data and site visits to understand the real problem.'], ['02', 'Design', 'Options, trade-offs and a recommended path, built with your team.'], ['03', 'Deliver', 'Hands-on support to implement, measure and adjust.']] }, { bg: 'muted' }),
+      faq([['How are engagements priced?', 'Fixed-fee proposals agreed upfront, with clear deliverables and milestones.'], ['Do you work with smaller companies?', 'Yes — around a third of our clients are owner-managed businesses.'], ['How quickly can you start?', 'Most engagements begin within two to three weeks of agreement.']]),
+      footer({ tagline: 'Independent strategy and management consulting.', socials: ['LinkedIn', 'X'] }),
+    ]),
+    page('About', '/about', [
+      nav({ cta: ['Book a consultation', '/contact'] }),
+      header('Built on judgement', 'A partnership of former executives and strategists.', { layout: 'editorial', eyebrow: 'About' }, { bg: 'default' }),
+      about({ variant: 'banner', eyebrow: 'Our story', title: 'Founded to do consulting differently', text: '{{name}} was founded by three partners who had spent years on both sides of the table. We believed advice should be practical, honest and accountable to results — and we built a firm around that idea.', image: 'art:skyline:story' }),
+      team([['Thabo Mokoena', 'Managing Partner'], ['Claire van der Merwe', 'Partner, Operations'], ['Rajesh Pillay', 'Partner, M&A'], ['Lerato Khumalo', 'Principal']], 'Partners & principals', { bg: 'muted' }),
+      footer({ tagline: 'Independent strategy and management consulting.', socials: ['LinkedIn', 'X'] }),
+    ]),
+    page('Insights', '/blog', [
+      nav({ cta: ['Book a consultation', '/contact'] }),
+      header('Insights', 'Perspectives on strategy, operations and leadership.', { eyebrow: 'Journal' }),
+      blog('All articles', 9),
+      newsletter('The Meridian Brief', 'One thoughtful email a month for leaders. No spam, ever.', 'Subscribe', { bg: 'muted' }),
+      footer({ tagline: 'Independent strategy and management consulting.', socials: ['LinkedIn', 'X'] }),
+    ]),
+    page('Contact', '/contact', [
+      nav(),
+      contact({ title: 'Start a conversation', text: 'Tell us a little about your organisation and what you are working on. A partner will respond within one business day.', fields: [['Name', 'text', true], ['Company', 'text', true], ['Email', 'email', true], ['How can we help?', 'textarea', true]], submit: 'Request a call', form: 'Consultation request' }),
+      footer({ tagline: 'Independent strategy and management consulting.', socials: ['LinkedIn', 'X'] }),
+    ]),
+  ],
+  posts: [
+    { title: 'Five questions every board should ask about strategy', excerpt: 'A simple checklist to pressure-test your plan before the next board meeting.', content: 'Strategy is a set of choices. In this article we share the five questions we ask every board we work with.\n\n1. What are we choosing not to do?\n2. Where will growth really come from?\n3. What has to be true for this to work?\n4. How will we know early if it isn’t?\n5. Who owns each outcome?', cover: 'art:skyline:post1', author: 'Thabo Mokoena', category: 'Strategy' },
+    { title: 'Cost cutting without cutting growth', excerpt: 'How to find savings that make the business stronger, not weaker.', content: 'Across-the-board cuts rarely work. The best cost programmes are targeted, transparent and tied to strategy.', cover: 'art:architecture:post2', author: 'Claire van der Merwe', category: 'Operations' },
+    { title: 'What makes integrations succeed', excerpt: 'Lessons from twenty post-merger integrations.', content: 'The deal is the easy part. Integration is where value is won or lost — and culture matters as much as systems.', cover: 'art:mesh:post3', author: 'Rajesh Pillay', category: 'M&A' },
+  ],
+});
+
+export const ledger = defineTemplate({
+  id: 'ledger', name: 'Ledger', tagline: 'Accounting, tax & bookkeeping', category: 'Business & Corporate',
+  description: 'A clean, trustworthy site for accountants and bookkeepers with transparent monthly packages, a free-consultation booking and plain-language FAQs.',
+  industries: ['Accounting', 'Tax', 'Bookkeeping', 'Finance'], styles: ['Minimal', 'Tech'], keywords: ['accountant', 'accounting', 'tax', 'bookkeeping', 'payroll', 'finance', 'sars', 'audit'],
+  features: ['pricing', 'bookings', 'forms'], defaultName: 'Ledger & Co', popularity: 78, addedAt: '2026-09-10',
+  palette: ['#0B3B2E', '#127A5B', '#BFE6D6', '#EEF8F3', '#F2B33D'],
+  theme: theme({ primary: '#0B3B2E', accent: '#127A5B', background: '#FFFFFF', surface: '#EFF7F3', text: '#10221C', headingFont: 'Manrope', bodyFont: 'Manrope', radius: 'lg' }),
+  globalStyles: { buttonStyle: 'pill', headingScale: 1, sectionSpacing: 1 },
+  pages: [
+    page('Home', '/', [
+      nav({ variant: 'floating', cta: ['Free consultation', '/book'] }),
+      hero({ layout: 'centered', eyebrow: 'Registered tax practitioners', title: 'Accounting that gives you your evenings back.', sub: 'Bookkeeping, tax returns, payroll and advice for small businesses{{at}} — one fixed monthly fee, no surprises.', primary: ['Book a free consultation', '/book'], secondary: ['See pricing', '/pricing'], image: 'art:dashboard:hero' }),
+      stats([['600+', 'Businesses supported'], ['15 yrs', 'In practice'], ['48 h', 'Average turnaround'], ['0', 'Missed SARS deadlines']], { variant: 'cards' }),
+      features({ variant: 'cards', eyebrow: 'Services', title: 'Everything your finances need', items: [['📒', 'Monthly bookkeeping', 'Reconciled accounts and clear monthly reports in Xero or Sage.'], ['🧾', 'Tax & VAT', 'Income tax, provisional tax and VAT returns submitted on time, every time.'], ['👥', 'Payroll', 'Payslips, EMP201s, UIF and IRP5s handled for teams of any size.'], ['📈', 'Advisory', 'Cash-flow forecasts, budgets and a sounding board when it matters.']] }, { bg: 'muted' }),
+      about({ eyebrow: 'Why us', title: 'Real people who know your numbers', text: 'You get a dedicated accountant who answers the phone, explains things in plain language and spots problems before they become expensive.', image: 'art:portrait:about', shape: 'circle', cta: ['About the practice', '/about'] }),
+      quotes([['Switching to {{name}} was the best decision we made this year. Our books are finally up to date.', 'Naledi Dube', 'Owner, Bloom Florists'], ['Responsive, accurate and genuinely helpful. They saved us more than their fee in the first quarter.', 'Pieter Swart', 'Director, Swart Engineering'], ['I no longer dread tax season.', 'Aisha Patel', 'Freelance designer']], { variant: 'cards' }),
+      cta({ variant: 'boxed', title: 'Get a fixed quote in 24 hours', text: 'Tell us about your business and we’ll recommend the right package.', button: ['Book a free consultation', '/book'] }),
+      footer({ variant: 'columns', tagline: 'Registered tax practitioners and bookkeepers.', socials: ['LinkedIn', 'Facebook'] }),
+    ]),
+    page('Pricing', '/pricing', [
+      nav({ variant: 'floating', cta: ['Free consultation', '/book'] }),
+      header('Simple, fixed monthly pricing', 'Choose a package. Change or cancel any time.', { eyebrow: 'Pricing' }),
+      pricing({ plans: [
+        { name: 'Sole trader', price: 'R1,250', period: '/month', features: ['Monthly bookkeeping', 'Annual income tax return', 'Provisional tax', 'Email support'] },
+        { name: 'Small business', price: 'R2,950', period: '/month', features: ['Everything in Sole trader', 'VAT returns', 'Payroll up to 10 staff', 'Annual financial statements', 'Quarterly review call'], featured: true },
+        { name: 'Growing company', price: 'R5,500', period: '/month', features: ['Everything in Small business', 'Payroll up to 40 staff', 'Management accounts', 'Cash-flow forecasting', 'Dedicated accountant'] },
+      ] }),
+      faq([['Is there a contract?', 'No long-term contracts — packages run month to month.'], ['Can you take over from my current accountant?', 'Yes. We handle the hand-over, including requesting records and SARS access.'], ['Which software do you use?', 'We work in Xero, Sage and QuickBooks, and can help you choose.']], 'Pricing questions', { bg: 'muted' }),
+      footer({ tagline: 'Registered tax practitioners and bookkeepers.', socials: ['LinkedIn', 'Facebook'] }),
+    ]),
+    page('About', '/about', [
+      nav({ variant: 'floating', cta: ['Free consultation', '/book'] }),
+      header('A practice built on trust', 'Small enough to know you, experienced enough to help you grow.', { eyebrow: 'About' }),
+      team([['Zanele Mthembu', 'CA(SA), Founder'], ['Johan Pretorius', 'Tax Practitioner'], ['Priya Naidoo', 'Senior Bookkeeper'], ['Kyle Adams', 'Payroll Specialist']]),
+      footer({ tagline: 'Registered tax practitioners and bookkeepers.', socials: ['LinkedIn', 'Facebook'] }),
+    ]),
+    page('Book', '/book', [
+      nav({ variant: 'floating' }),
+      booking('Book a free 30-minute consultation', 'appointment', 'Choose a time that suits you — online or at our offices.'),
+      contact({ title: 'Prefer to email?', text: 'Send us your questions and we’ll reply within one working day.' }, { bg: 'muted' }),
+      footer({ tagline: 'Registered tax practitioners and bookkeepers.', socials: ['LinkedIn', 'Facebook'] }),
+    ]),
+  ],
+  navExclude: ['/book'],
+  business: { services: [
+    { name: 'Free consultation', description: 'A 30-minute introduction to understand your business.', kind: 'appointment', duration: 30, price: 0, deposit: 0, capacity: 1, staffIds: [], schedule: [], bufferMinutes: 15, active: true },
+    { name: 'Tax planning session', description: 'One-hour planning session with a tax practitioner.', kind: 'appointment', duration: 60, price: 950, deposit: 0, capacity: 1, staffIds: [], schedule: [], bufferMinutes: 15, active: true },
+  ] },
+});
+
+export const northgate = defineTemplate({
+  id: 'northgate', name: 'Northgate', tagline: 'Law firm & legal practice', category: 'Business & Corporate',
+  description: 'A dignified dark-and-gold site for attorneys: practice areas, partner profiles and a confidential enquiry form.',
+  industries: ['Law', 'Legal', 'Attorneys'], styles: ['Luxury', 'Dark', 'Classic'], keywords: ['law', 'lawyer', 'attorney', 'attorneys', 'legal', 'firm', 'litigation', 'conveyancing'],
+  features: ['forms'], defaultName: 'Northgate Attorneys', premium: true, popularity: 71, addedAt: '2026-08-21',
+  palette: ['#0E0E10', '#26262B', '#9C8A64', '#EDE7DA', '#C2A36B'],
+  theme: theme({ primary: '#111114', accent: '#C2A36B', background: '#FAF8F4', surface: '#EFEAE0', text: '#141416', headingFont: 'Cormorant Garamond', bodyFont: 'Manrope', radius: 'none' }),
+  globalStyles: { buttonStyle: 'sharp', headingScale: 1.2, sectionSpacing: 1.2, customCss: '& .ewd-h1,& .ewd-h2{font-weight:500} & .ewd-eyebrow{letter-spacing:.3em}' },
+  pages: [
+    page('Home', '/', [
+      nav({ variant: 'dark', cta: ['Confidential enquiry', '/contact'] }),
+      hero({ layout: 'cover', eyebrow: 'Attorneys · Notaries · Conveyancers', title: 'Counsel you can rely on when it matters most.', sub: 'For over three decades, {{name}} has represented families and businesses{{at}} with discretion, rigour and resolve.', primary: ['Speak to an attorney', '/contact'], secondary: ['Practice areas', '/practice-areas'], image: 'art:skyline:hero' }, { full: true }),
+      features({ variant: 'minimal', eyebrow: 'Practice areas', title: 'Focused expertise', items: [['§', 'Commercial law', 'Contracts, shareholder agreements and company secretarial work.'], ['§', 'Litigation', 'Robust representation in the High Court and Magistrates’ Courts.'], ['§', 'Property & conveyancing', 'Transfers, bonds and sectional title, handled efficiently.'], ['§', 'Family & estates', 'Divorce, wills, trusts and estate administration with care.']] }),
+      stats([['32', 'Years of practice'], ['12', 'Attorneys'], ['3,000+', 'Matters concluded']], { variant: 'divided' }, { bg: 'dark' }),
+      about({ eyebrow: 'Our philosophy', title: 'Quiet confidence. Uncompromising standards.', text: 'We take on fewer matters so that each receives partner-level attention. Our clients value clear advice, honest assessments of risk and a firm that answers the phone.', image: 'art:architecture:about', side: 'right', shape: 'portrait' }),
+      quotes([['Measured, meticulous and always one step ahead. We would not trust our affairs to anyone else.', 'Managing Director', 'Listed property group']], { variant: 'spotlight', avatars: false }, { bg: 'muted' }),
+      cta({ variant: 'center', title: 'All enquiries are treated in strict confidence.', button: ['Make an enquiry', '/contact'] }, { bg: 'dark' }),
+      footer({ variant: 'columns', tagline: 'Attorneys, notaries and conveyancers.', socials: ['LinkedIn'] }),
+    ]),
+    page('Practice areas', '/practice-areas', [
+      nav({ variant: 'dark', cta: ['Confidential enquiry', '/contact'] }),
+      header('Practice areas', 'Comprehensive legal services for private and corporate clients.', { layout: 'cover', image: 'art:architecture:pa' }),
+      features({ variant: 'list', title: 'Corporate & commercial', items: [['—', 'Company formation & governance', 'Incorporation, MOIs and board advisory.'], ['—', 'Commercial contracts', 'Drafting and negotiating supply, service and licensing agreements.'], ['—', 'Employment law', 'Contracts, disciplinary processes and CCMA representation.']] }),
+      features({ variant: 'list', title: 'Private client', items: [['—', 'Wills & estate planning', 'Protect your family with a properly structured estate.'], ['—', 'Divorce & family law', 'Sensitive guidance through difficult transitions.'], ['—', 'Property transfers', 'Residential and commercial conveyancing from offer to registration.']] }, { bg: 'muted' }),
+      footer({ tagline: 'Attorneys, notaries and conveyancers.', socials: ['LinkedIn'] }),
+    ]),
+    page('Attorneys', '/attorneys', [
+      nav({ variant: 'dark', cta: ['Confidential enquiry', '/contact'] }),
+      header('Our attorneys', 'Experienced practitioners, admitted in the High Court of South Africa.'),
+      team([['Advocate M. Dlamini', 'Senior Partner'], ['Elise Fourie', 'Partner — Property'], ['Daniel Govender', 'Partner — Litigation'], ['Nomsa Zulu', 'Associate — Family Law']], ''),
+      footer({ tagline: 'Attorneys, notaries and conveyancers.', socials: ['LinkedIn'] }),
+    ]),
+    page('Contact', '/contact', [
+      nav({ variant: 'dark' }),
+      contact({ title: 'Confidential enquiry', text: 'Please give a brief outline of your matter. An attorney will contact you within one business day. Submitting this form does not create an attorney-client relationship.', fields: [['Full name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', true], ['Area of law', 'text', false], ['Brief description', 'textarea', true]], submit: 'Submit enquiry', form: 'Legal enquiry' }),
+      footer({ tagline: 'Attorneys, notaries and conveyancers.', socials: ['LinkedIn'] }),
+    ]),
+  ],
+});
+
+// ============ REAL ESTATE ============
+const PROPERTY_FIELDS = [
+  { key: 'title', label: 'Title', type: 'text' as const }, { key: 'image', label: 'Photo', type: 'image' as const }, { key: 'price', label: 'Price', type: 'number' as const },
+  { key: 'type', label: 'Type', type: 'select' as const, options: ['House', 'Apartment', 'Townhouse', 'Penthouse', 'Plot'] }, { key: 'status', label: 'Status', type: 'select' as const, options: ['For sale', 'To rent', 'Sold'] },
+  { key: 'beds', label: 'Bedrooms', type: 'number' as const }, { key: 'baths', label: 'Bathrooms', type: 'number' as const }, { key: 'area', label: 'Suburb', type: 'text' as const }, { key: 'description', label: 'Description', type: 'longtext' as const },
+];
+const prop = (title: string, type: string, status: string, price: number, beds: number, baths: number, area: string, img: string, description: string) => ({ title, type, status, price, beds, baths, area, image: img, description });
+
+export const keystone = defineTemplate({
+  id: 'keystone', name: 'Keystone', tagline: 'Estate agency with live listings', category: 'Real Estate',
+  description: 'A premium agency site with searchable property listings, agent profiles and a free valuation request — ready for your stock.',
+  industries: ['Estate agents', 'Property sales', 'Realtors'], styles: ['Luxury', 'Minimal'], keywords: ['real estate', 'estate agent', 'property', 'properties', 'realtor', 'homes', 'listings', 'houses for sale'],
+  features: ['listings', 'forms', 'newsletter'], defaultName: 'Keystone Properties', featured: true, popularity: 88, addedAt: '2026-09-05',
+  palette: ['#1C2321', '#3D4F4A', '#C9C3B3', '#F4F1EA', '#A8875A'],
+  theme: theme({ primary: '#1C2321', accent: '#A8875A', background: '#FFFFFF', surface: '#F4F1EA', text: '#1C2321', headingFont: 'Playfair Display', bodyFont: 'Manrope', radius: 'sm' }),
+  globalStyles: { buttonStyle: 'solid', headingScale: 1.05 },
+  pages: [
+    page('Home', '/', [
+      nav({ cta: ['Free valuation', '/valuation'] }),
+      hero({ layout: 'framed', eyebrow: 'Homes worth coming home to', title: 'Find the home that fits your next chapter.', sub: 'Hand-picked homes{{at}}, honest advice and agents who know every street.', primary: ['View properties', '/properties'], secondary: ['Book a valuation', '/valuation'], image: 'art:house:hero' }, { pad: 'md', full: true }),
+      collection('properties', 'Featured properties', { sub: 'New to market this month.', layout: 'grid', enquiry: true }),
+      stats([['R1.2bn', 'Sold last year'], ['38 days', 'Average time to sell'], ['98%', 'Of asking price achieved'], ['4.9★', 'Client rating']], { variant: 'divided' }, { bg: 'muted' }),
+      about({ variant: 'overlap', eyebrow: 'Selling with Keystone', title: 'Marketing that makes buyers stop scrolling', text: 'Professional photography, video walk-throughs and targeted campaigns put your home in front of serious buyers — and our negotiators make sure you get the best price.', image: 'art:interior:sell', cta: ['Request a free valuation', '/valuation'] }),
+      quotes([['They sold our home in three weeks, above asking. Exceptional service from start to finish.', 'The Mahlangu family', 'Sellers'], ['Patient, knowledgeable and never pushy. We found our dream home thanks to Keystone.', 'Daniel & Leigh', 'Buyers']], { variant: 'spotlight' }),
+      newsletter('New listings, first', 'Get matching properties in your inbox before they hit the portals.', 'Get alerts', { bg: 'dark' }),
+      footer({ tagline: 'Residential sales and rentals.', socials: ['Instagram', 'Facebook', 'LinkedIn'] }),
+    ]),
+    page('Properties', '/properties', [
+      nav({ cta: ['Free valuation', '/valuation'] }),
+      header('Properties', 'Search our current homes for sale and to rent.', { eyebrow: 'Listings' }),
+      collection('properties', 'All properties', { layout: 'grid', filter: 'type', filters: true, enquiry: true }),
+      footer({ tagline: 'Residential sales and rentals.', socials: ['Instagram', 'Facebook', 'LinkedIn'] }),
+    ]),
+    page('Agents', '/agents', [
+      nav({ cta: ['Free valuation', '/valuation'] }),
+      header('Our agents', 'Local experts, fully registered with the PPRA.'),
+      team([['Michelle Venter', 'Principal Agent'], ['Sizwe Ntuli', 'Sales Agent'], ['Ruth Isaacs', 'Rentals Manager'], ['Ethan Cloete', 'Sales Agent']], ''),
+      footer({ tagline: 'Residential sales and rentals.', socials: ['Instagram', 'Facebook', 'LinkedIn'] }),
+    ]),
+    page('Valuation', '/valuation', [
+      nav(),
+      contact({ title: 'Request a free valuation', text: 'Find out what your home is worth in today’s market. An agent will visit at a time that suits you.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', true], ['Property address', 'text', true], ['Anything we should know?', 'textarea', false]], submit: 'Request valuation', form: 'Valuation request' }),
+      footer({ tagline: 'Residential sales and rentals.', socials: ['Instagram', 'Facebook', 'LinkedIn'] }),
+    ]),
+  ],
+  business: { collections: [{ name: 'Properties', slug: 'properties', fields: PROPERTY_FIELDS, items: [
+    prop('Light-filled family home', 'House', 'For sale', 2895000, 4, 3, 'Belgravia', 'art:house:p1', 'A generous family home with open-plan living, a chef’s kitchen and a garden with pool.'),
+    prop('Garden apartment', 'Apartment', 'For sale', 1150000, 2, 2, 'Royldene', 'art:interior:p2', 'Ground-floor apartment with private garden in a secure complex.'),
+    prop('Executive townhouse', 'Townhouse', 'For sale', 1950000, 3, 2, 'Hadison Park', 'art:architecture:p3', 'Modern finishes, double garage and a sunny patio for entertaining.'),
+    prop('Modern loft', 'Apartment', 'To rent', 14500, 1, 1, 'City centre', 'art:interior:p4', 'Double-volume loft close to restaurants and offices.'),
+    prop('Penthouse with views', 'Penthouse', 'For sale', 4750000, 3, 3, 'Riverside', 'art:skyline:p5', 'Wraparound terrace with panoramic views.'),
+    prop('Corner plot', 'Plot', 'For sale', 690000, 0, 0, 'Kimberley North', 'art:mountain:p6', 'Level 1,200 m² plot ready for your dream build.'),
+  ] }] },
+});
+
+export const havenLettings = defineTemplate({
+  id: 'haven-lettings', name: 'Haven Lettings', tagline: 'Rentals & property management', category: 'Real Estate',
+  description: 'A friendly rentals and property-management site: browse homes to rent, landlord packages and a quick tenant application.',
+  industries: ['Rentals', 'Property management', 'Letting agents'], styles: ['Warm', 'Playful'], keywords: ['rental', 'rentals', 'to let', 'letting', 'property management', 'landlord', 'tenant', 'apartments'],
+  features: ['listings', 'pricing', 'forms'], defaultName: 'Haven Lettings', popularity: 64, addedAt: '2026-10-12',
+  palette: ['#23324A', '#3E6E8E', '#F6C9A8', '#FFF6EE', '#E86F51'],
+  theme: theme({ primary: '#23324A', accent: '#E86F51', background: '#FFFCF8', surface: '#FFF0E4', text: '#23324A', headingFont: 'DM Serif Display', bodyFont: 'DM Sans', radius: 'lg' }),
+  globalStyles: { buttonStyle: 'pill' },
+  pages: [
+    page('Home', '/', [
+      nav({ cta: ['List your property', '/landlords'] }),
+      hero({ layout: 'split', eyebrow: 'Homes to rent{{at}}', title: 'Renting made refreshingly easy.', sub: 'Quality homes, fair leases and a team that actually fixes things. Browse rentals or let us look after your property.', primary: ['Find a rental', '/rentals'], secondary: ['For landlords', '/landlords'], image: 'art:house:hero', shape: 'arch' }),
+      features({ variant: 'cards', title: 'Why tenants and landlords choose us', items: [['🔑', 'Vetted homes', 'Every property inspected before it is listed.'], ['🛠', '24-hour maintenance', 'Log a request online and track it to completion.'], ['📄', 'Digital leases', 'Apply, sign and pay your deposit online.']] }, { bg: 'muted' }),
+      collection('rentals', 'Available now', { layout: 'grid', enquiry: true }),
+      cta({ variant: 'split', title: 'Own a rental property?', text: 'Full management from 8% of rent — tenant placement, collections and maintenance included.', button: ['See landlord packages', '/landlords'] }, { bg: 'primary' }),
+      footer({ variant: 'compact', socials: ['Instagram', 'Facebook'] }),
+    ]),
+    page('Rentals', '/rentals', [
+      nav({ cta: ['List your property', '/landlords'] }),
+      header('Homes to rent', 'Filter by type and enquire in one click.'),
+      collection('rentals', 'All rentals', { filter: 'type', filters: true, enquiry: true }),
+      footer({ variant: 'compact', socials: ['Instagram', 'Facebook'] }),
+    ]),
+    page('Landlords', '/landlords', [
+      nav(),
+      header('Property management for landlords', 'Choose the level of help you need.'),
+      pricing({ plans: [
+        { name: 'Tenant placement', price: '1 month', period: 'rent, once-off', features: ['Marketing & viewings', 'Credit & reference checks', 'Lease & ingoing inspection'], cta: ['Get started', '/contact'] },
+        { name: 'Full management', price: '8%', period: 'of monthly rent', features: ['Everything in placement', 'Rent collection & statements', 'Maintenance co-ordination', 'Routine inspections', 'Arrears management'], featured: true, cta: ['Get started', '/contact'] },
+      ] }),
+      faq([['How quickly can you find a tenant?', 'Most homes are let within 2–3 weeks.'], ['Do you handle deposits?', 'Yes, deposits are held in an interest-bearing trust account as required by law.']], 'Landlord FAQs', { bg: 'muted' }),
+      footer({ variant: 'compact', socials: ['Instagram', 'Facebook'] }),
+    ]),
+    page('Contact', '/contact', [
+      nav(),
+      contact({ title: 'Talk to our team', text: 'Tenants, landlords or just curious — we’d love to help.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', false], ['I am a…', 'text', false], ['Message', 'textarea', true]] }),
+      footer({ variant: 'compact', socials: ['Instagram', 'Facebook'] }),
+    ]),
+  ],
+  business: { collections: [{ name: 'Rentals', slug: 'rentals', fields: PROPERTY_FIELDS, items: [
+    prop('Sunny two-bed flat', 'Apartment', 'To rent', 8500, 2, 1, 'Monument Heights', 'art:interior:r1', 'Bright apartment with balcony and secure parking.'),
+    prop('Family home with garden', 'House', 'To rent', 15500, 3, 2, 'Southridge', 'art:house:r2', 'Pet-friendly home close to schools.'),
+    prop('Studio near campus', 'Apartment', 'To rent', 5200, 1, 1, 'Belgravia', 'art:interior:r3', 'Ideal for students, Wi-Fi included.'),
+    prop('Duplex townhouse', 'Townhouse', 'To rent', 11800, 3, 2, 'Hillcrest', 'art:architecture:r4', 'Modern duplex in a quiet complex with pool.'),
+  ] }] },
+});
+
+export const atelierEstates = defineTemplate({
+  id: 'atelier-estates', name: 'Atelier Estates', tagline: 'Luxury residential developments', category: 'Real Estate',
+  description: 'A gallery-like showcase for luxury developments: residence types in a bento grid, architectural imagery and register-your-interest.',
+  industries: ['Developers', 'Luxury property', 'New builds'], styles: ['Minimal', 'Luxury', 'Editorial'], keywords: ['development', 'developer', 'luxury', 'residences', 'apartments', 'off-plan', 'estate'],
+  features: ['gallery', 'forms', 'newsletter'], defaultName: 'Atelier Residences', premium: true, popularity: 69, addedAt: '2026-11-04',
+  palette: ['#151515', '#5B5B57', '#D8D2C6', '#F2EFE9', '#8C7B62'],
+  theme: theme({ primary: '#151515', accent: '#151515', background: '#F7F5F1', surface: '#ECE8E0', text: '#151515', headingFont: 'Italiana', bodyFont: 'Jost', radius: 'none' }),
+  globalStyles: { buttonStyle: 'outline', headingScale: 0.88, sectionSpacing: 1.25, customCss: '& .ewd-h1,& .ewd-h2,& .ewd-brand{text-transform:uppercase;letter-spacing:.04em;font-weight:400}' },
+  pages: [
+    page('Home', '/', [
+      nav({ variant: 'minimal', cta: ['Register interest', '/register'] }),
+      hero({ layout: 'minimal', eyebrow: 'Now selling · Phase one', title: 'A quieter way to live', sub: 'Forty-two residences framed by gardens and light{{at}}. Completion 2027.', primary: ['Register interest', '/register'], secondary: ['The residences', '/residences'] }, { pad: 'xl' }),
+      { type: 'image', props: { src: 'art:architecture:hero:1600x800', alt: '', caption: '', width: 'full' }, style: { paddingY: 'none' } },
+      text('A place designed around how you live', 'Every residence at {{name}} has been shaped by natural light, cross-ventilation and views across mature gardens. Materials are honest and enduring: limestone, oak and bronze.', { align: 'center', width: 'narrow', pad: 'xl' }),
+      bento({ title: 'The residences', items: [['Garden suites', 'One and two bedrooms opening onto private gardens.', 'art:interior:b1', 'large'], ['Courtyard homes', 'Three-bedroom homes around a planted courtyard.', 'art:house:b2', 'tall'], ['Penthouses', 'Four penthouses with rooftop terraces.', 'art:skyline:b3', 'wide'], ['Amenities', 'Pool, wellness studio and concierge.', '', 'small']] }),
+      gallery({ variant: 'masonry', images: [['art:architecture:g1'], ['art:interior:g2'], ['art:botanical:g3'], ['art:interior:g4'], ['art:photo:g5']] }, { bg: 'muted' }),
+      cta({ variant: 'center', title: 'Private viewings by appointment', text: 'Visit the show suite and sales gallery.', button: ['Register interest', '/register'] }),
+      footer({ variant: 'wordmark', socials: ['Instagram'], bg: 'default' }),
+    ]),
+    page('Residences', '/residences', [
+      nav({ variant: 'minimal', cta: ['Register interest', '/register'] }),
+      header('The residences', 'From R3.4 million. Transfer duty included.', { layout: 'editorial', image: 'art:interior:res' }, { bg: 'default' }),
+      pricing({ plans: [
+        { name: 'Garden suite', price: 'From R3.4m', features: ['1–2 bedrooms', '85–120 m²', 'Private garden', 'Two parking bays'], cta: ['Enquire', '/register'] },
+        { name: 'Courtyard home', price: 'From R5.9m', features: ['3 bedrooms', '210 m²', 'Planted courtyard', 'Double garage'], cta: ['Enquire', '/register'], featured: true },
+        { name: 'Penthouse', price: 'From R9.8m', features: ['4 bedrooms', '320 m²', 'Rooftop terrace', 'Private lift'], cta: ['Enquire', '/register'] },
+      ] }),
+      footer({ variant: 'wordmark', socials: ['Instagram'], bg: 'default' }),
+    ]),
+    page('Register', '/register', [
+      nav({ variant: 'minimal' }),
+      contact({ title: 'Register your interest', text: 'Receive floor plans, pricing and an invitation to the sales gallery.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', true], ['Residence of interest', 'text', false]], submit: 'Register', form: 'Register interest' }),
+      footer({ variant: 'wordmark', socials: ['Instagram'], bg: 'default' }),
+    ]),
+  ],
+  navExclude: ['/register'],
+});
+
+// ============ ONLINE STORES ============
+export const loomThread = defineTemplate({
+  id: 'loom-thread', name: 'Loom & Thread', tagline: 'Fashion & apparel boutique', category: 'Online Stores',
+  description: 'An editorial fashion store with lookbook gallery, category filters, size variants and a members newsletter.',
+  industries: ['Fashion', 'Clothing', 'Boutique'], styles: ['Editorial', 'Minimal'], keywords: ['fashion', 'clothing', 'apparel', 'boutique', 'shop', 'store', 'dresses', 'streetwear'],
+  features: ['store', 'gallery', 'newsletter'], defaultName: 'Loom & Thread', featured: true, popularity: 90, addedAt: '2026-09-15',
+  palette: ['#1D1B19', '#7A5C46', '#E2D3C2', '#F6F0E8', '#B6553C'],
+  theme: theme({ primary: '#1D1B19', accent: '#B6553C', background: '#FFFFFF', surface: '#F5EFE7', text: '#1D1B19', headingFont: 'Bodoni Moda', bodyFont: 'Jost', radius: 'none' }),
+  globalStyles: { buttonStyle: 'sharp', headingScale: 1.12 },
+  pages: [
+    page('Home', '/', [
+      nav({ variant: 'centered', cta: ['Shop', '/shop'] }),
+      marquee(['Free delivery over R800', 'New season out now', 'Made in South Africa'], { sep: '·', speed: 26 }, { bg: 'accent' }),
+      hero({ layout: 'collage', eyebrow: 'Autumn / Winter', title: 'Slow fashion, made to be lived in.', sub: 'Natural fabrics, considered cuts and small batches — designed and sewn{{at}}.', primary: ['Shop new arrivals', '/shop'], secondary: ['Lookbook', '/lookbook'], image: 'art:fashion:h1', image2: 'art:portrait:h2', image3: 'art:pattern:h3' }),
+      products('New arrivals', 4, { button: 'Add to bag' }),
+      about({ variant: 'banner', eyebrow: 'Our craft', title: 'Every piece tells the story of the hands that made it', text: 'We work with a small atelier of seamstresses and source deadstock and organic fabrics. Fewer, better things — built to last for years, not seasons.', image: 'art:fashion:craft' }, { bg: 'muted' }),
+      products('Bestsellers', 4, { button: 'Add to bag' }),
+      newsletter('Join the Loom list', '10% off your first order, early access to drops and the occasional styling note.', 'Sign up'),
+      footer({ variant: 'columns', tagline: 'Slow fashion, designed in South Africa.', socials: ['Instagram', 'Pinterest', 'TikTok'] }),
+    ]),
+    page('Shop', '/shop', [
+      nav({ variant: 'centered', cta: ['Shop', '/shop'] }),
+      header('Shop all', 'Free returns within 30 days.'),
+      products('All products', 24, { filters: true, button: 'Add to bag' }),
+      footer({ tagline: 'Slow fashion, designed in South Africa.', socials: ['Instagram', 'Pinterest', 'TikTok'] }),
+    ]),
+    page('Lookbook', '/lookbook', [
+      nav({ variant: 'centered', cta: ['Shop', '/shop'] }),
+      header('The lookbook', 'Autumn / Winter, photographed in the Karoo.', { layout: 'editorial', image: 'art:photo:lb' }, { bg: 'default' }),
+      gallery({ variant: 'masonry', images: [['art:portrait:l1', 'The Linen Shirt'], ['art:fashion:l2', 'Wool Overcoat'], ['art:photo:l3'], ['art:portrait:l4', 'Wrap Dress'], ['art:fashion:l5'], ['art:portrait:l6', 'Wide-leg Trouser']] }),
+      footer({ tagline: 'Slow fashion, designed in South Africa.', socials: ['Instagram', 'Pinterest', 'TikTok'] }),
+    ]),
+    page('About', '/about', [
+      nav({ variant: 'centered', cta: ['Shop', '/shop'] }),
+      header('About {{name}}', 'An independent label since 2016.'),
+      about({ variant: 'overlap', title: 'Designed with intention', text: 'We started with a single sewing machine and a belief that clothes should be made fairly and worn often. Today our atelier employs twelve makers and every garment is traceable to the person who sewed it.', image: 'art:portrait:abt' }),
+      faq([['How long does delivery take?', '2–4 working days in South Africa. Free over R800.'], ['Can I return an item?', 'Yes, unworn items can be returned within 30 days.'], ['How do your sizes run?', 'True to size — see the size guide on each product.']]),
+      footer({ tagline: 'Slow fashion, designed in South Africa.', socials: ['Instagram', 'Pinterest', 'TikTok'] }),
+    ]),
+  ],
+  products: [
+    { name: 'The Linen Shirt', price: 890, description: 'Relaxed-fit shirt in washed European linen.', image: 'art:fashion:pr1:800x1000', category: 'Tops', variantLabel: 'Size', variants: ['S', 'M', 'L', 'XL'].map((n) => ({ id: n, name: n, price: 890, stock: 8 })) },
+    { name: 'Wool Overcoat', price: 3450, compareAtPrice: 3950, description: 'Double-faced wool coat, fully lined.', image: 'art:fashion:pr2:800x1000', category: 'Outerwear', variantLabel: 'Size', variants: ['S', 'M', 'L'].map((n) => ({ id: n, name: n, price: 3450, stock: 4 })) },
+    { name: 'Wide-leg Trouser', price: 1250, description: 'High-waisted trouser in organic cotton twill.', image: 'art:fashion:pr3:800x1000', category: 'Bottoms' },
+    { name: 'Wrap Dress', price: 1690, description: 'Midi wrap dress in deadstock viscose.', image: 'art:portrait:pr4:800x1000', category: 'Dresses' },
+    { name: 'Knitted Vest', price: 980, description: 'Chunky knit in undyed merino.', image: 'art:fashion:pr5:800x1000', category: 'Tops' },
+    { name: 'Canvas Tote', price: 420, description: 'Heavyweight canvas with leather handles.', image: 'art:product:pr6:800x1000', category: 'Accessories' },
+    { name: 'Silk Scarf', price: 650, description: 'Hand-rolled edges, printed in Cape Town.', image: 'art:pattern:pr7:800x1000', category: 'Accessories' },
+    { name: 'Gift card', price: 500, description: 'The perfect gift — delivered by email.', image: 'art:mesh:pr8:800x1000', category: 'Accessories', type: 'digital' },
+  ],
+});
+
+export const glowApothecary = defineTemplate({
+  id: 'glow-apothecary', name: 'Glow Apothecary', tagline: 'Skincare & beauty products', category: 'Online Stores',
+  description: 'A soft, botanical skincare store with ingredient storytelling, product grid, reviews marquee and subscription products.',
+  industries: ['Skincare', 'Cosmetics', 'Wellness products'], styles: ['Organic', 'Minimal', 'Warm'], keywords: ['skincare', 'beauty products', 'cosmetics', 'natural', 'organic', 'serum', 'apothecary', 'soap'],
+  features: ['store', 'newsletter'], defaultName: 'Glow Apothecary', popularity: 83, addedAt: '2026-10-02',
+  palette: ['#4A3B36', '#C98F7B', '#EED9CF', '#FBF5F1', '#7E9A72'],
+  theme: theme({ primary: '#4A3B36', accent: '#C98F7B', background: '#FFFBF8', surface: '#F7ECE6', text: '#3B2F2B', headingFont: 'Gloock', bodyFont: 'Figtree', radius: 'full' }),
+  globalStyles: { buttonStyle: 'pill', sectionSpacing: 1.05 },
+  pages: [
+    page('Home', '/', [
+      nav({ variant: 'floating', cta: ['Shop', '/shop'] }),
+      hero({ layout: 'split', eyebrow: 'Clean, botanical skincare', title: 'Skin that feels like itself again.', sub: 'Small-batch formulas with indigenous botanicals — rooibos, marula and buchu. Cruelty-free and refillable.', primary: ['Shop bestsellers', '/shop'], secondary: ['Our ingredients', '/ingredients'], image: 'art:bottle:hero', shape: 'blob' }),
+      marquee(['“My skin has never looked better” — Thuli', '“The marula oil is magic” — Sam', '“Finally, products that don’t irritate” — Nadia'], { sep: '❀', speed: 40 }, { bg: 'muted' }),
+      products('Bestsellers', 4),
+      bento({ eyebrow: 'Formulated with care', title: 'What goes in (and what never does)', items: [['Rooibos antioxidants', 'Calms redness and protects against daily stress.', 'art:botanical:i1', 'large'], ['Cold-pressed marula', 'Lightweight oil rich in omega fatty acids.', 'art:bottle:i2', 'tall'], ['No nasties', 'Free from parabens, sulphates and synthetic fragrance.', '', 'small'], ['Refill & return', 'Return empties for 15% off your next order.', '', 'small']] }),
+      quotes([['I’ve tried everything for my sensitive skin. This range is the first that just works.', 'Lindiwe M.', 'Verified buyer'], ['Beautiful textures, gorgeous scent and a brand that cares.', 'Jess P.', 'Verified buyer'], ['The Rooibos Serum is now a non-negotiable.', 'Fatima K.', 'Verified buyer']], { variant: 'cards', title: 'Loved by 12,000+ customers' }, { bg: 'muted' }),
+      newsletter('Get 15% off your first order', 'Plus skincare tips and early access to new launches.', 'Claim my 15%'),
+      footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
+    ]),
+    page('Shop', '/shop', [
+      nav({ variant: 'floating', cta: ['Shop', '/shop'] }),
+      header('Shop skincare', 'Free delivery on orders over R600.'),
+      products('All products', 24, { filters: true }),
+      footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
+    ]),
+    page('Ingredients', '/ingredients', [
+      nav({ variant: 'floating', cta: ['Shop', '/shop'] }),
+      header('Our ingredients', 'Sourced from South African growers we know by name.'),
+      features({ variant: 'minimal', items: [['🌿', 'Rooibos', 'Wild-harvested in the Cederberg, rich in aspalathin.'], ['🌰', 'Marula', 'Cold-pressed by women’s co-operatives in Limpopo.'], ['🍃', 'Buchu', 'A traditional healing herb with natural antibacterial properties.'], ['🌸', 'Kalahari melon', 'Deeply hydrating, ideal for dry skin.']] }),
+      about({ title: 'Made in small batches', text: 'We blend every product by hand in our studio, in batches of no more than 200, so everything you receive is fresh and potent.', image: 'art:spa:batch', shape: 'arch', side: 'right' }, { bg: 'muted' }),
+      footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
+    ]),
+  ],
+  products: [
+    { name: 'Rooibos Renewal Serum', price: 495, description: 'Antioxidant serum for brighter, calmer skin. 30 ml.', image: 'art:bottle:p1:800x800', category: 'Serums', featured: true },
+    { name: 'Marula Face Oil', price: 385, description: 'Cold-pressed, fast-absorbing nourishing oil. 30 ml.', image: 'art:bottle:p2:800x800', category: 'Oils' },
+    { name: 'Buchu Gel Cleanser', price: 265, description: 'Gentle, low-foam daily cleanser. 150 ml.', image: 'art:bottle:p3:800x800', category: 'Cleansers' },
+    { name: 'Kalahari Night Cream', price: 445, description: 'Rich overnight moisture with Kalahari melon. 50 ml.', image: 'art:bottle:p4:800x800', category: 'Moisturisers' },
+    { name: 'Monthly ritual box', price: 799, description: 'A curated set of full-size products, delivered monthly.', image: 'art:botanical:p5:800x800', category: 'Sets', type: 'subscription', interval: 'month' },
+    { name: 'Travel trio', price: 350, compareAtPrice: 420, description: 'Cleanser, serum and cream in travel sizes.', image: 'art:bottle:p6:800x800', category: 'Sets' },
+  ],
+});
+
+export const voltage = defineTemplate({
+  id: 'voltage', name: 'Voltage', tagline: 'Tech & gadget store', category: 'Online Stores',
+  description: 'A high-energy electronics store with a launch countdown, bold product grid, spec highlights and fast checkout.',
+  industries: ['Electronics', 'Gadgets', 'Gaming'], styles: ['Bold', 'Dark', 'Tech'], keywords: ['electronics', 'gadgets', 'tech store', 'phones', 'gaming', 'headphones', 'computers', 'accessories'],
+  features: ['store', 'newsletter'], defaultName: 'Voltage', popularity: 74, addedAt: '2026-11-08',
+  palette: ['#07080C', '#1B1F2E', '#3B4BFF', '#E9ECF5', '#D7FF3A'],
+  theme: theme({ primary: '#0A0C12', accent: '#3B4BFF', background: '#FFFFFF', surface: '#EEF0F6', text: '#0A0C12', headingFont: 'Unbounded', bodyFont: 'Inter', radius: 'lg' }),
+  globalStyles: { buttonStyle: 'solid', headingScale: 0.95, customCss: '& .ewd-h1{letter-spacing:-.04em}' },
+  pages: [
+    page('Home', '/', [
+      nav({ variant: 'dark', cta: ['Shop deals', '/shop'] }),
+      hero({ layout: 'wave', eyebrow: 'Black Friday week', title: 'Upgrade everything. For less.', sub: 'The latest phones, audio and gaming gear with next-day delivery and a 2-year warranty.', primary: ['Shop the deals', '/shop'], secondary: ['New arrivals', '/shop'] }, { full: true }),
+      countdown('Deals end in', 'Up to 40% off audio, wearables and gaming — while stock lasts.', 5, ['Shop now', '/shop'], { bg: 'muted', pad: 'md' }),
+      products('Hot right now', 8, { button: 'Add to cart' }),
+      bento({ title: 'Why shop with Voltage', items: [['Next-day delivery', 'Order by 2pm for delivery tomorrow in major centres.', 'art:phone:b1', 'large'], ['2-year warranty', 'Double the standard cover on everything.', '', 'small'], ['Price match', 'Found it cheaper? We’ll match it.', '', 'small'], ['Pay later', 'Split your purchase into 4 interest-free payments.', 'art:dashboard:b4', 'wide']] }, { bg: 'dark' }),
+      newsletter('Drops, deals & first dibs', 'Be first to know when new tech lands.', 'Notify me'),
+      footer({ variant: 'columns', tagline: 'Tech for every day.', socials: ['Instagram', 'TikTok', 'YouTube'] }),
+    ]),
+    page('Shop', '/shop', [
+      nav({ variant: 'dark', cta: ['Shop deals', '/shop'] }),
+      header('All tech', 'Genuine products. Local warranty.', { layout: 'minimal' }, { bg: 'dark' }),
+      products('Browse by category', 24, { filters: true }),
+      footer({ tagline: 'Tech for every day.', socials: ['Instagram', 'TikTok', 'YouTube'] }),
+    ]),
+    page('Support', '/support', [
+      nav({ variant: 'dark', cta: ['Shop deals', '/shop'] }),
+      header('Help & support', 'We’re here 7 days a week.'),
+      faq([['When will my order arrive?', 'Next day in major centres if ordered by 2pm; 2–4 days elsewhere.'], ['How do warranty claims work?', 'Log a claim online and we’ll collect the item for free.'], ['Can I return a product?', 'Unopened items can be returned within 14 days.']]),
+      contact({ title: 'Still need help?', form: 'Support request' }, { bg: 'muted' }),
+      footer({ tagline: 'Tech for every day.', socials: ['Instagram', 'TikTok', 'YouTube'] }),
+    ]),
+  ],
+  products: [
+    { name: 'Pulse Pro Headphones', price: 3499, compareAtPrice: 4999, description: 'Active noise cancelling, 40-hour battery.', image: 'art:product:v1:800x800', category: 'Audio', featured: true },
+    { name: 'Arc Smartwatch', price: 2899, description: 'Health tracking, GPS and 7-day battery.', image: 'art:product:v2:800x800', category: 'Wearables' },
+    { name: 'Nova 5G Phone', price: 11999, description: '6.7" OLED, triple camera, 256 GB.', image: 'art:phone:v3:800x800', category: 'Phones', variantLabel: 'Colour', variants: [{ id: 'blk', name: 'Midnight', price: 11999, stock: 10 }, { id: 'blu', name: 'Electric blue', price: 11999, stock: 6 }] },
+    { name: 'Volt Gaming Controller', price: 1199, description: 'Wireless, hall-effect sticks, 30-hour battery.', image: 'art:product:v4:800x800', category: 'Gaming' },
+    { name: 'Charge Hub 100W', price: 899, description: '4-port GaN fast charger.', image: 'art:product:v5:800x800', category: 'Accessories' },
+    { name: 'Buds Air', price: 1499, compareAtPrice: 1999, description: 'True wireless earbuds with ANC.', image: 'art:product:v6:800x800', category: 'Audio' },
+    { name: 'Mechanical Keyboard', price: 1899, description: 'Hot-swappable switches, RGB.', image: 'art:product:v7:800x800', category: 'Gaming' },
+    { name: '4K Action Cam', price: 4299, description: 'Waterproof to 10 m, stabilised video.', image: 'art:product:v8:800x800', category: 'Cameras' },
+  ],
+});
+
+export const BUSINESS_TEMPLATES = [meridian, ledger, northgate, keystone, havenLettings, atelierEstates, loomThread, glowApothecary, voltage];

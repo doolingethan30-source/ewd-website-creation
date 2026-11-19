@@ -1,0 +1,173 @@
+'use client';
+import { createContext, useContext, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import type { Block, Page, Product, Site } from '@/core/types';
+import { langPath, splitLang } from '@/core/i18n';
+
+export interface RenderCtx {
+  site: Site;
+  page: Page;
+  editable: boolean;
+  currentPath: string;
+  onEditText?: (blockId: string, path: string, value: string) => void;
+  onPickImage?: (blockId: string, path: string) => void;
+  onNavigate?: (path: string) => void;
+  onSubmitForm?: (form: string, data: Record<string, string>) => Promise<void>;
+  /** Visitor business actions (checkout, bookings, RSVP, members). Undefined = not live (editor/template preview). */
+  onSiteAction?: (action: string, payload: any) => Promise<any>;
+  /** Legacy hook kept for compatibility (template previews). */
+  onCheckout?: (items: { product: Product; qty: number }[]) => Promise<string | void>;
+  showBranding?: boolean;
+  thumbnail?: boolean;
+  /** Tokens arriving from email links (?order= / ?booking= / ?cart=). */
+  linkTokens?: { order?: string; booking?: string; cart?: string };
+  /** Current non-default language ("fr"), set by the renderer from the URL. */
+  lang?: string | null;
+}
+
+export const Ctx = createContext<RenderCtx | null>(null);
+export const BlockCtx = createContext<Block | null>(null);
+export const useR = () => useContext(Ctx)!;
+export const useB = () => useContext(BlockCtx)!;
+
+export interface MemberState { token: string | null; name?: string; email?: string; progress: Record<string, string>; login: (token: string) => Promise<void>; logout: () => void; setProgress: (p: Record<string, string>) => void }
+export const MemberCtx = createContext<MemberState>({ token: null, progress: {}, login: async () => {}, logout: () => {}, setProgress: () => {} });
+export const useMember = () => useContext(MemberCtx);
+
+export interface CartLineUI { product: Product; variantId?: string; qty: number; modifiers?: string[] }
+export const CartCtx = createContext<{ add: (p: Product, variantId?: string, modifiers?: string[]) => void; open: () => void } | null>(null);
+
+/** Unit price of a cart line including add-ons (display only — the server re-prices everything). */
+export function lineUnit(l: CartLineUI) {
+  const base = l.variantId ? l.product.variants?.find((v) => v.id === l.variantId)?.price ?? l.product.price : l.product.price;
+  const extra = (l.product.modifiers ?? []).flatMap((g) => g.options).filter((o) => l.modifiers?.includes(o.id)).reduce((n, o) => n + o.price, 0);
+  return base + extra;
+}
+export const lineLabel = (l: CartLineUI) => (l.product.modifiers ?? []).flatMap((g) => g.options).filter((o) => l.modifiers?.includes(o.id)).map((o) => o.name).join(', ');
+
+/** Live notice used when an interactive widget is rendered in the editor or a template preview. */
+export const NOT_LIVE = 'This works on your published site. Publish to try it live.';
+
+export function getPath(obj: any, path: string): any {
+  return path.split('.').reduce((o, k) => (o == null ? o : o[k]), obj);
+}
+
+export function setPath<T>(obj: T, path: string, value: any): T {
+  const keys = path.split('.');
+  const clone: any = Array.isArray(obj) ? [...(obj as any)] : { ...(obj as any) };
+  let cur = clone;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = keys[i];
+    cur[k] = Array.isArray(cur[k]) ? [...cur[k]] : { ...cur[k] };
+    cur = cur[k];
+  }
+  cur[keys[keys.length - 1]] = value;
+  return clone;
+}
+
+export function findPage(site: Site, path: string): Page {
+  const clean = splitLang(site, path.split('?')[0]).path.replace(/\/+$/, '') || '/';
+  if (clean.startsWith('/blog/')) return site.pages.find((p) => p.path === '/blog') ?? site.pages[0];
+  const exact = site.pages.find((p) => p.path === clean);
+  if (exact) return exact;
+  const parent = site.pages.find((p) => p.path !== '/' && clean.startsWith(p.path + '/'));
+  return parent ?? site.pages[0];
+}
+
+export function videoEmbed(url: string, bg = false) {
+  const yt = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/);
+  if (yt) return `https://www.youtube-nocookie.com/embed/${yt[1]}?autoplay=1&rel=0${bg ? `&mute=1&loop=1&controls=0&playlist=${yt[1]}&playsinline=1` : ''}`;
+  const vm = url.match(/vimeo\.com\/(\d+)/);
+  if (vm) return `https://player.vimeo.com/video/${vm[1]}?autoplay=1${bg ? '&muted=1&loop=1&background=1' : ''}`;
+  return null;
+}
+
+// ---------- primitives ----------
+
+/** Inline-editable text bound to a prop path on the current block. */
+export function T({ k, as: Tag = 'span', className, placeholder, multiline, style }: { k: string; as?: any; className?: string; placeholder?: string; multiline?: boolean; style?: CSSProperties }) {
+  const { editable, onEditText } = useR();
+  const block = useB();
+  const value = getPath(block.props, k) ?? '';
+  const ref = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (ref.current && document.activeElement !== ref.current && ref.current.innerText !== value) ref.current.innerText = value;
+  }, [value]);
+  const st = multiline ? { whiteSpace: 'pre-line' as const, ...style } : style;
+  if (!editable) {
+    if (!value) return null;
+    return <Tag className={className} style={st}>{value}</Tag>;
+  }
+  return (
+    <Tag
+      ref={ref} className={className} data-edit={k} data-placeholder={placeholder ?? 'Type here…'}
+      contentEditable suppressContentEditableWarning spellCheck style={st}
+      onKeyDown={(e: React.KeyboardEvent) => {
+        if (e.key === 'Enter' && !multiline) { e.preventDefault(); (e.target as HTMLElement).blur(); }
+        if (e.key === 'Escape') (e.target as HTMLElement).blur();
+        e.stopPropagation();
+      }}
+      onPaste={(e: React.ClipboardEvent) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); }}
+      onBlur={(e: React.FocusEvent<HTMLElement>) => { const v = e.currentTarget.innerText.replace(/ /g, ' ').trimEnd(); if (v !== value) onEditText?.(block.id, k, v); }}
+    >
+      {value}
+    </Tag>
+  );
+}
+
+export function Img({ k, className, alt = '', style }: { k: string; className?: string; alt?: string; style?: CSSProperties }) {
+  const { editable, onPickImage } = useR();
+  const block = useB();
+  const src = getPath(block.props, k);
+  if (!src) return editable ? <div data-img={k} onClick={() => onPickImage?.(block.id, k)} className={className} style={{ ...style, background: 'var(--c-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 120, opacity: 0.7 }}>+ Add image</div> : null;
+  return <img src={src} alt={alt} className={className} style={style} loading="lazy" decoding="async" data-img={editable ? k : undefined} onClick={editable ? () => onPickImage?.(block.id, k) : undefined} />;
+}
+
+export function A({ href, className, children, style, ...rest }: { href?: string; className?: string; children: ReactNode; style?: CSSProperties } & React.HTMLAttributes<HTMLAnchorElement>) {
+  const { editable, onNavigate, thumbnail, lang } = useR();
+  const internal = href?.startsWith('/') || href?.startsWith('#');
+  if (lang && href?.startsWith('/') && !href.startsWith('//')) href = langPath(lang, href);
+  if (thumbnail) return <span className={className} style={style}>{children}</span>;
+  return (
+    <a
+      href={href || '#'} className={className} style={style}
+      target={!internal && href ? '_blank' : undefined}
+      rel={!internal && href ? 'noopener noreferrer' : undefined}
+      onClick={(e) => {
+        if (editable) { e.preventDefault(); return; }
+        if (href?.startsWith('#')) { e.preventDefault(); document.getElementById(href.slice(1))?.scrollIntoView({ behavior: 'smooth' }); return; }
+        if (internal && href && onNavigate) { e.preventDefault(); onNavigate(href); }
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  );
+}
+
+export function Btn({ label, href, variant = 'primary', k }: { label?: string; href?: string; variant?: 'primary' | 'secondary'; k: string }) {
+  if (!label) return null;
+  return <A href={href} className={`ewd-btn ewd-btn-${variant}`}><T k={k} /></A>;
+}
+
+export function Head({ eyebrow, title, subtitle }: { eyebrow?: boolean; title?: boolean; subtitle?: boolean }) {
+  const b = useB();
+  const { editable } = useR();
+  const has = (k: string) => editable || !!b.props[k];
+  if (!has('title') && !has('subtitle') && !has('eyebrow')) return null;
+  return (
+    <div className="ewd-head">
+      {eyebrow && has('eyebrow') && <T k="eyebrow" className="ewd-eyebrow" as="div" placeholder="Eyebrow" />}
+      {title && has('title') && <T k="title" as="h2" className="ewd-h2" placeholder="Section title" />}
+      {subtitle && has('subtitle') && <T k="subtitle" as="p" className="ewd-lead" multiline placeholder="Subtitle" />}
+    </div>
+  );
+}
+
+/** Tiny form primitives for business widgets (styled by site CSS). */
+export function Field({ label, children }: { label: string; children: ReactNode }) {
+  return <label className="ewd-field"><span>{label}</span>{children}</label>;
+}
+
+export function Notice({ tone = 'info', children }: { tone?: 'info' | 'error' | 'success'; children: ReactNode }) {
+  return <div className={`ewd-notice ewd-notice-${tone}`} role={tone === 'error' ? 'alert' : 'status'}>{children}</div>;
+}
