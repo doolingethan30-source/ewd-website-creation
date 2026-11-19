@@ -361,7 +361,7 @@ export function PricingTable({ standalone }: { standalone?: boolean }) {
         <div className="max-w-2xl">
           <div className="t-eyebrow text-ink-faint dark:text-denim-300">Pricing</div>
           <h2 className="t-display mt-4 text-[40px] text-ink dark:text-white sm:text-[52px]">Simple plans that grow with you.</h2>
-          <p className="mt-4 text-[16px] text-ink-muted dark:text-denim-300">Pay in Rand with PayFast, or by card with Stripe. Cancel any time — you’re never charged without choosing a plan.</p>
+          <p className="mt-4 text-[16px] text-ink-muted dark:text-denim-300">Pay in rand with PayFast — card, Instant EFT or SnapScan. Cancel any time — you’re never charged without choosing a plan.</p>
         </div>
         <Segmented label="Billing period" value={annual ? 'year' : 'month'} onChange={(v) => setAnnual(v === 'year')} options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: <>Annual <span className="text-ink-faint">· 2 months free</span></> }]} />
       </div>

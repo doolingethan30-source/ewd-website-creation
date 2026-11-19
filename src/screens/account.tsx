@@ -137,8 +137,8 @@ function Billing() {
         <SectionLabel className="!mb-0">Change plan</SectionLabel>
         <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
           <Segmented size="sm" label="Billing period" value={interval} onChange={setBillingInterval} options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Annual · 2 months free' }]} />
-          <span className="text-ink-muted dark:text-denim-300">Pay with</span>
-          <Segmented size="sm" label="Payment provider" value={provider} onChange={setProvider} options={[{ value: 'payfast', label: 'PayFast · ZAR' }, { value: 'stripe', label: 'Card · Stripe' }]} />
+          {env.stripeEnabled && <><span className="text-ink-muted dark:text-denim-300">Pay with</span>
+          <Segmented size="sm" label="Payment provider" value={provider} onChange={setProvider} options={[{ value: 'payfast', label: 'PayFast · ZAR' }, { value: 'stripe', label: 'Card · Stripe' }]} /></>}
         </div>
       </div>
       <div className="grid overflow-hidden rounded-2xl border border-line bg-white dark:border-line-dark dark:bg-denim-900 md:grid-cols-2 xl:grid-cols-4">
