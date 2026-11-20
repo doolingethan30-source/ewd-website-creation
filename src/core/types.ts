@@ -197,7 +197,7 @@ export interface UserProfile {
   email: string;
   fullName: string;
   plan: PlanId;
-  billingProvider?: 'stripe' | 'payfast';
+  billingProvider?: 'stripe' | 'payfast' | 'paystack';
   aiCreditsUsed: number;
   aiCreditsPeriodStart: string;
   createdAt: string;

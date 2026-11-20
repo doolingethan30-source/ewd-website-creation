@@ -88,7 +88,7 @@ export interface Repo {
   aiTranslate(req: { siteName: string; from: string; to: string; items: { key: string; text: string }[] }): Promise<AIOutcome<Record<string, string>>>;
 
   // Billing
-  startCheckout(plan: PlanId, provider: 'stripe' | 'payfast', interval?: 'month' | 'year'): Promise<{ redirectUrl?: string; form?: { action: string; fields: Record<string, string> }; upgraded?: boolean }>;
+  startCheckout(plan: PlanId, provider: 'stripe' | 'payfast' | 'paystack', interval?: 'month' | 'year'): Promise<{ redirectUrl?: string; form?: { action: string; fields: Record<string, string> }; upgraded?: boolean }>;
   openBillingPortal(): Promise<{ redirectUrl?: string; message?: string }>;
 
   // Business records (owner / team, scoped per site)

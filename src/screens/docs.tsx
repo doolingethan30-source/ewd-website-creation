@@ -17,6 +17,8 @@ const ENV: [string, string, string][] = [
   ['STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET', 'dashboard.stripe.com', 'Card subscriptions + store checkout'],
   ['STRIPE_PRICE_STARTER / _PRO / _BUSINESS', 'Stripe → Products', 'Recurring price IDs for each plan'],
   ['PAYFAST_MERCHANT_ID / _KEY / _PASSPHRASE', 'payfast.co.za → Settings', 'ZAR subscriptions; set PAYFAST_SANDBOX=1 to test'],
+  ['PAYSTACK_SECRET_KEY', 'paystack.com → Settings → API Keys & Webhooks', 'ZAR subscriptions via Paystack; webhook URL: /api/billing/paystack/webhook'],
+  ['NEXT_PUBLIC_BILLING_PROVIDER', 'paystack or payfast', 'Which provider takes payment for EWD plans (default payfast)'],
   ['EWD_VERCEL_TOKEN / EWD_VERCEL_PROJECT_ID / EWD_VERCEL_TEAM_ID', 'vercel.com → Settings → Tokens', 'Adds custom domains & provisions SSL automatically'],
   ['RESEND_API_KEY / EMAIL_FROM', 'resend.com → API keys', 'Sends receipts, booking confirmations, campaigns & automations'],
   ['TWILIO_* or BULKSMS_TOKEN_*', 'twilio.com or bulksms.com', 'SMS booking reminders and SMS automation steps'],
@@ -57,7 +59,7 @@ export function SetupDocsScreen() {
             <Code>{`npm install\ncp .env.example .env.local   # leave blank for demo mode\nnpm run dev                  # http://localhost:3000`}</Code>
           </Step>
           <Step n={2} title="Create the Supabase project">
-            <p>Create a project at supabase.com, then paste all of <code>supabase/setup.sql</code> into the SQL editor and press Run (it contains migrations 0001–0008 in order). Existing databases only need the newer files, e.g. <code>0008_site_payments.sql</code>. It creates every table, row-level-security policy, plan-limit trigger and the public <code>media</code> storage bucket.</p>
+            <p>Create a project at supabase.com, then paste all of <code>supabase/setup.sql</code> into the SQL editor and press Run (it contains migrations 0001–0009 in order). Existing databases only need the newer files, e.g. <code>0008_site_payments.sql</code> and <code>0009_paystack.sql</code>. It creates every table, row-level-security policy, plan-limit trigger and the public <code>media</code> storage bucket.</p>
             <p>To manage the <b>template library</b>, make yourself an administrator: <code>update public.profiles set is_admin = true where email = 'you@example.com';</code> then open <b>Template manager</b> in the dashboard.</p>
             <p>For <b>guest mode</b> (build first, sign up later) turn on <b>Authentication → Allow anonymous sign-ins</b> (leave CAPTCHA off until EWD adds Turnstile support — the app doesn't send CAPTCHA tokens yet). Guest projects are private, limited (1 site, 25 AI credits, 25 MB) and kept for 30 days. Add social sign-in by setting <code>NEXT_PUBLIC_AUTH_PROVIDERS=google,github</code> after configuring those providers in Supabase.</p>
             <p>In Authentication → URL configuration, add <code>{'{APP_URL}'}/auth/callback</code> as a redirect URL.</p>

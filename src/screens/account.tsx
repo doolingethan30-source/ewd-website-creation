@@ -105,7 +105,7 @@ export function BillingScreen() {
 
 function Billing() {
   const { user, refresh } = useSession();
-  const [provider, setProvider] = useState<'payfast' | 'stripe'>('payfast');
+  const [provider, setProvider] = useState<'payfast' | 'paystack' | 'stripe'>(env.billingProvider);
   const [interval, setBillingInterval] = useState<BillingInterval>('year');
   const [busy, setBusy] = useState<PlanId | null>(null);
   const current = user!.isGuest ? { ...PLANS.free, name: 'Guest', priceZAR: 0, limits: limitsFor(user) } : PLANS[user!.plan];
@@ -138,7 +138,7 @@ function Billing() {
         <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
           <Segmented size="sm" label="Billing period" value={interval} onChange={setBillingInterval} options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Annual · 2 months free' }]} />
           {env.stripeEnabled && <><span className="text-ink-muted dark:text-denim-300">Pay with</span>
-          <Segmented size="sm" label="Payment provider" value={provider} onChange={setProvider} options={[{ value: 'payfast', label: 'PayFast · ZAR' }, { value: 'stripe', label: 'Card · Stripe' }]} /></>}
+          <Segmented size="sm" label="Payment provider" value={provider} onChange={setProvider} options={[{ value: env.billingProvider, label: env.billingProvider === 'paystack' ? 'Paystack · ZAR' : 'PayFast · ZAR' }, { value: 'stripe', label: 'Card · Stripe' }]} /></>}
         </div>
       </div>
       <div className="grid overflow-hidden rounded-2xl border border-line bg-white dark:border-line-dark dark:bg-denim-900 md:grid-cols-2 xl:grid-cols-4">

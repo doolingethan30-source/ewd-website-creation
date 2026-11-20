@@ -31,7 +31,7 @@ export function planFromStripePrice(priceId: string): PlanId | null {
   return null;
 }
 
-export async function setPlan(userId: string, plan: PlanId, provider: 'stripe' | 'payfast', sub: { id: string; status: string; periodEnd?: number | null; raw?: unknown }) {
+export async function setPlan(userId: string, plan: PlanId, provider: 'stripe' | 'payfast' | 'paystack', sub: { id: string; status: string; periodEnd?: number | null; raw?: unknown }) {
   const admin = serviceClient();
   await admin.from('profiles').update({ plan, billing_provider: provider }).eq('id', userId);
   await admin.from('subscriptions').upsert({ id: sub.id, user_id: userId, provider, plan, status: sub.status, current_period_end: sub.periodEnd ? new Date(sub.periodEnd * 1000).toISOString() : null, raw: sub.raw ?? null, updated_at: new Date().toISOString() });
