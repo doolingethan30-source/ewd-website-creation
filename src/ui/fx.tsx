@@ -9,6 +9,9 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { cn } from './kit';
 
+/** EWD brand colours for the FlowWave background (titanium base, venom accent, titanium highlights). Customer sites pass their own. */
+export const BRAND_WAVE = { a: '#2C3431', b: '#39FF7A', c: '#9BA5A1' } as const;
+
 export function useReducedMotion() {
   const [r, setR] = useState(false);
   useEffect(() => {

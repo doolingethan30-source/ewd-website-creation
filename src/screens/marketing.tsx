@@ -12,7 +12,7 @@ import { repo } from '@/data';
 import { SiteRenderer, findPage } from '@/render/SiteRenderer';
 import { FlowWave } from '@/three/FlowWave';
 import { Logo, LogoMark, ThemeToggle, useSession } from '@/ui/brand';
-import { DeviceShowcase, LightField, Particles, Reveal, Tilt } from '@/ui/fx';
+import { BRAND_WAVE, DeviceShowcase, LightField, Particles, Reveal, Tilt } from '@/ui/fx';
 import { TitaniumCore } from '@/three/TitaniumCore';
 import { FeatureRow, HeroLaptop, StatsRow, FeatureCards } from './landing-hero';
 import { Badge, Button, Segmented, cn } from '@/ui/kit';
@@ -183,7 +183,7 @@ export function LandingScreen() {
       <MarketingNav dark />
       {/* HERO — FlowWave stays exactly as it was; the split layout, laptop and ribbon sit on top of it. */}
       <section className="grain relative isolate overflow-hidden bg-stealth pb-14 pt-28 text-white sm:pt-32 lg:pb-20">
-        <FlowWave className="opacity-90" />
+        <FlowWave className="opacity-90" colors={BRAND_WAVE} />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(10,13,12,.94)_0%,rgba(10,13,12,.72)_42%,rgba(10,13,12,.35)_100%)]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-stealth" />
         <Particles className="opacity-70" density={0.7} />
@@ -362,7 +362,7 @@ export function LandingScreen() {
 
       {/* CTA */}
       <section className="grain relative isolate overflow-hidden bg-stealth py-28 text-center text-white">
-        <FlowWave className="opacity-50" interactive={false} />
+        <FlowWave className="opacity-50" interactive={false} colors={BRAND_WAVE} />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_50%,rgba(57,255,122,.10),transparent)]" />
         <Particles density={0.5} />
         <div className="relative mx-auto max-w-2xl px-5">

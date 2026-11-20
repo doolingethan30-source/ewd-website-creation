@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { repo } from '@/data';
 import { Link, useNav } from '@/lib/nav';
 import { FlowWave } from '@/three/FlowWave';
-import { Particles } from '@/ui/fx';
+import { BRAND_WAVE, Particles } from '@/ui/fx';
 import { Logo, LogoMark, useSession } from '@/ui/brand';
 import { Button, Input, Label, toast } from '@/ui/kit';
 
@@ -20,7 +20,7 @@ function AuthLayout({ title, subtitle, children }: { title: string; subtitle: Re
         </div>
       </div>
       <div className="grain relative hidden overflow-hidden bg-stealth lg:block">
-        <FlowWave />
+        <FlowWave colors={BRAND_WAVE} />
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,13,12,.2),rgba(10,13,12,.85))]" />
         <Particles density={0.6} />
         <div className="absolute inset-x-12 bottom-12 text-white">
