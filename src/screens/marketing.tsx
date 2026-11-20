@@ -55,7 +55,7 @@ export function MarketingFooter() {
   const cols: [string, [string, string][]][] = [
     ['Product', [['Templates', '/templates'], ['AI website builder', '/new'], ['Pricing', '/pricing']]],
     ['Resources', [['Setup guide', '/docs/setup'], ['Sign in', '/login'], ['Create an account', '/signup']]],
-    ['Company', [['EWD Digital', 'https://ewdmarketing.co.za'], ['hello@ewdmarketing.co.za', 'mailto:hello@ewdmarketing.co.za']]],
+    ['Company', [['EWD Digital', 'https://ewdmarketing.co.za'], ['hello@ewdmarketing.co.za', 'mailto:hello@ewdmarketing.co.za'], ['Terms of Service', '/terms'], ['Privacy Policy', '/privacy']]],
   ];
   return (
     <footer className="border-t border-line bg-salt dark:border-line-dark dark:bg-denim-950">

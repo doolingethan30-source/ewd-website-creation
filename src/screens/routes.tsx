@@ -11,6 +11,7 @@ import { TemplatesScreen } from './templates';
 import { TemplateAdminScreen } from './template-admin';
 import NewSiteScreen from './new-site';
 import { PublishedSiteScreen } from './published';
+import { PrivacyScreen, TermsScreen } from './legal';
 
 /** Path → screen table, used by the hash-routed preview build. Next.js uses app/ routes. */
 export function matchRoute(path: string): ReactNode {
@@ -31,6 +32,8 @@ export function matchRoute(path: string): ReactNode {
     '/dashboard/settings': () => <AccountScreen />,
     '/dashboard/team': () => <TeamScreen />,
     '/new': () => <NewSiteScreen />,
+    '/terms': () => <TermsScreen />,
+    '/privacy': () => <PrivacyScreen />,
   };
   if (exact[p]) return exact[p]();
   // Template ids contain hyphens, which the hash router turns into path segments — rejoin them.

@@ -29,7 +29,7 @@ async def main():
                 ov = await pg.evaluate('document.documentElement.scrollWidth - innerWidth')
                 if ov > 2: problems.append((vp['width'], h, 'OVERFLOW', f'{ov}px'))
                 if len(body.strip()) < 40: problems.append((vp['width'], h, 'EMPTY', body[:80]))
-            for r in ['', 'templates', 'pricing', 'login', 'signup', 'docs-setup', 'templates-smoke-salt', 'templates-keystone']:
+            for r in ['', 'templates', 'pricing', 'login', 'signup', 'docs-setup', 'terms', 'privacy', 'templates-smoke-salt', 'templates-keystone']:
                 await go(r)
             await go('login'); await pg.click('text=Explore the demo account'); await pg.wait_for_timeout(1200)
             sites = await pg.evaluate("() => JSON.parse(localStorage.getItem('ewd:v1')).sites.map(s => [s.slug, s.id, s.status])")

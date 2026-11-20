@@ -120,7 +120,7 @@ export function SignupScreen() {
         <div><Label htmlFor="pw" hint="8+ characters">Password</Label><Input id="pw" type="password" autoComplete="new-password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} /></div>
         {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 dark:bg-red-500/10 dark:text-red-300">{err}</p>}
         <Button type="submit" size="lg" className="w-full" loading={busy}>Create free account</Button>
-        <p className="text-center text-xs text-ink-faint">By continuing you agree to the Terms and Privacy Policy.</p>
+        <p className="text-center text-xs text-ink-faint">By continuing you agree to the <Link href="/terms" className="underline underline-offset-2 hover:text-ink dark:hover:text-white">Terms of Service</Link> and <Link href="/privacy" className="underline underline-offset-2 hover:text-ink dark:hover:text-white">Privacy Policy</Link>.</p>
       </form>
       <DemoButton />
     </AuthLayout>

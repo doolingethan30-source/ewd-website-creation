@@ -17,10 +17,10 @@ const ENV: [string, string, string][] = [
   ['STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET', 'dashboard.stripe.com', 'Card subscriptions + store checkout'],
   ['STRIPE_PRICE_STARTER / _PRO / _BUSINESS', 'Stripe → Products', 'Recurring price IDs for each plan'],
   ['PAYFAST_MERCHANT_ID / _KEY / _PASSPHRASE', 'payfast.co.za → Settings', 'ZAR subscriptions; set PAYFAST_SANDBOX=1 to test'],
-  ['VERCEL_TOKEN / VERCEL_PROJECT_ID / VERCEL_TEAM_ID', 'vercel.com → Settings → Tokens', 'Adds custom domains & provisions SSL automatically'],
+  ['EWD_VERCEL_TOKEN / EWD_VERCEL_PROJECT_ID / EWD_VERCEL_TEAM_ID', 'vercel.com → Settings → Tokens', 'Adds custom domains & provisions SSL automatically'],
   ['RESEND_API_KEY / EMAIL_FROM', 'resend.com → API keys', 'Sends receipts, booking confirmations, campaigns & automations'],
   ['TWILIO_* or BULKSMS_TOKEN_*', 'twilio.com or bulksms.com', 'SMS booking reminders and SMS automation steps'],
-  ['MEMBER_SESSION_SECRET', 'any long random string', 'Signs site-member (customer) sessions'],
+  ['MEMBER_SESSION_SECRET', 'any long random string', 'Signs site-member sessions and encrypts each site’s PayFast details — set once, never change'],
   ['CRON_SECRET', 'any long random string', 'Protects /api/cron (automation waits, cart recovery, reminders)'],
 ];
 
