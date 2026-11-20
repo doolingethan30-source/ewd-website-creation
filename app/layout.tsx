@@ -8,11 +8,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || 'http://localhost:3000'),
   title: { default: 'EWD Website Creation — AI website builder', template: '%s · EWD Website Creation' },
   description: 'Describe your business and EWD builds a complete, editable, multi-page website. Drag-and-drop editor, AI assistant, custom domains, SEO, blog and e-commerce.',
-  icons: { icon: '/favicon.svg' },
-  openGraph: { type: 'website', siteName: 'EWD Website Creation' },
+  icons: { icon: [{ url: '/favicon.png', sizes: '32x32', type: 'image/png' }, { url: '/favicon-48.png', sizes: '48x48', type: 'image/png' }], apple: '/apple-touch-icon.png' },
+  openGraph: { type: 'website', siteName: 'EWD Website Creation', images: ['/brand/og-image.jpg'] },
 };
 
-export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#F5F2EC' }, { media: '(prefers-color-scheme: dark)', color: '#070F1A' }] };
+export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#0A0D0C' }, { media: '(prefers-color-scheme: dark)', color: '#0A0D0C' }] };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

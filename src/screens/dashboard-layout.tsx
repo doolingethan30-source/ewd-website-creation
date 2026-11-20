@@ -32,7 +32,7 @@ function Shell({ children, title, actions, accountOnly }: { children: ReactNode;
   const side = (
     <div className="flex h-full flex-col">
       <div className="flex h-14 items-center justify-between px-4"><Link href="/dashboard" className="text-ink dark:text-white"><Logo /></Link><button className="rounded-md p-1 text-ink-muted lg:hidden" onClick={() => setOpen(false)} aria-label="Close menu"><X className="h-5 w-5" /></button></div>
-      <div className="px-3 pt-1"><Button className="w-full justify-start" onClick={() => { setOpen(false); nav.navigate('/new'); }} icon={<Plus className="h-4 w-4" />}>New website</Button></div>
+      <div className="px-3 pt-1"><Button variant="accent" className="w-full justify-start !rounded-full font-semibold shadow-glow" onClick={() => { setOpen(false); nav.navigate('/new'); }} icon={<Plus className="h-4 w-4" />}>New website</Button></div>
       <nav className="mt-4 flex-1 space-y-5 overflow-y-auto px-3 pb-4" aria-label="Dashboard">
         {groups.map((g) => (
           <div key={g.label}>

@@ -2,33 +2,83 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: light; }
+/* EWD — Stealth Black #0A0D0C (60%) · Titanium Grey (30%) · Venom Green #39FF7A (10%) */
+:root { color-scheme: light; --venom: 57 255 122; --stealth: #0A0D0C; --mx: 50%; --my: 50%; }
 .dark { color-scheme: dark; }
-html, body { background: #F5F2EC; }
-.dark body { background: #070F1A; }
-body { font-family: Geist, 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; color: #0B1726; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-feature-settings: 'ss01', 'cv11'; }
-.dark body { color: #F5F2EC; }
-::selection { background: rgba(247, 136, 47, .25); }
-* { scrollbar-width: thin; scrollbar-color: rgba(30,58,95,.22) transparent; }
-.dark * { scrollbar-color: rgba(245,242,236,.14) transparent; }
-:focus-visible { outline: 2px solid rgba(30,58,95,.55); outline-offset: 2px; }
-.dark :focus-visible { outline-color: rgba(245,242,236,.6); }
+html, body { background: #F3F5F4; }
+.dark body { background: #0A0D0C; }
+body { font-family: Geist, 'Inter Tight', system-ui, -apple-system, 'Segoe UI', sans-serif; font-size: 15px; color: #0A0D0C; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; font-feature-settings: 'ss01', 'cv11'; }
+.dark body { color: #E9EDEB; }
+::selection { background: rgba(57, 255, 122, .28); color: inherit; }
+* { scrollbar-width: thin; scrollbar-color: rgba(10,13,12,.22) transparent; }
+.dark * { scrollbar-color: rgba(233,237,235,.16) transparent; }
+:focus-visible { outline: 2px solid rgba(11,138,62,.7); outline-offset: 2px; }
+.dark :focus-visible { outline-color: rgba(57,255,122,.75); }
+
+@layer utilities {
+  .text-stealth { color: #0A0D0C; }
+}
 
 @layer components {
   /* ---- Type scale ---- */
-  .t-display { font-family: 'Instrument Serif', 'Iowan Old Style', Georgia, serif; font-weight: 400; letter-spacing: -.02em; line-height: .98; }
+  /* Display: bold, tight geometric sans (Stealth brand). Use .t-serif for the occasional editorial accent. */
+  .t-display { font-family: Geist, 'Inter Tight', system-ui, sans-serif; font-weight: 700; letter-spacing: -.045em; line-height: 1.02; }
+  .t-serif { font-family: 'Instrument Serif', 'Iowan Old Style', Georgia, serif; font-weight: 400; letter-spacing: -.02em; }
   .t-title { font-size: 22px; line-height: 28px; font-weight: 600; letter-spacing: -.02em; }
   .t-heading { font-size: 16px; line-height: 24px; font-weight: 600; letter-spacing: -.01em; }
   .t-eyebrow { font-family: 'Geist Mono', ui-monospace, monospace; font-size: 11px; line-height: 16px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; }
-  .t-label { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #8A97AA; }
+  .t-label { font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #88918E; }
   .t-num { font-variant-numeric: tabular-nums; }
+
   /* ---- Surfaces ---- */
-  .surface { background: #fff; border: 1px solid #E4DFD5; border-radius: 12px; }
-  .dark .surface { background: #0B1726; border-color: rgba(255,255,255,.08); }
-  .hairline { border-color: #E4DFD5; }
+  .surface { background: #fff; border: 1px solid #E0E5E2; border-radius: 12px; }
+  .dark .surface { background: #111513; border-color: rgba(255,255,255,.08); }
+  .hairline { border-color: #E0E5E2; }
   .dark .hairline { border-color: rgba(255,255,255,.08); }
+
+  /* Brushed titanium panel: soft metallic gradient + crisp top edge. */
+  .metal { background: linear-gradient(180deg, #FFFFFF 0%, #F1F4F2 100%); border: 1px solid #DCE2DF; box-shadow: inset 0 1px 0 #fff, 0 1px 2px rgba(10,13,12,.05), 0 18px 40px -24px rgba(10,13,12,.25); }
+  .dark .metal { background: linear-gradient(180deg, rgba(38,45,43,.72) 0%, rgba(20,25,23,.82) 100%); border-color: rgba(255,255,255,.08); box-shadow: inset 0 1px 0 rgba(255,255,255,.07), inset 0 -1px 0 rgba(0,0,0,.45), 0 24px 60px -28px rgba(0,0,0,.85); }
+
+  /* Frosted glass. */
+  .glass { background: rgba(255,255,255,.62); border: 1px solid rgba(10,13,12,.07); backdrop-filter: blur(18px) saturate(1.3); -webkit-backdrop-filter: blur(18px) saturate(1.3); }
+  .dark .glass { background: rgba(17,21,19,.55); border-color: rgba(255,255,255,.08); }
+
+  /* Venom accent text — deep green on light, signal green on dark (both readable). */
+  .text-venom-ink { color: #0B8A3E; }
+  .dark .text-venom-ink { color: #39FF7A; }
+
+  /* Metallic display text. */
+  .text-chrome { background: linear-gradient(180deg, #0A0D0C 0%, #3A423F 70%, #6B7470 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .dark .text-chrome, .text-chrome-light { background-image: linear-gradient(180deg, #FFFFFF 0%, #DDE3E0 45%, #8C9592 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+  /* Spotlight that follows the pointer inside an element (set --mx/--my). */
+  .spotlight { position: relative; isolation: isolate; }
+  .spotlight::before { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .3s;
+    background: radial-gradient(420px circle at var(--mx) var(--my), rgba(57,255,122,.10), transparent 60%); }
+  .spotlight:hover::before { opacity: 1; }
+
+  /* Gloss sweep across a surface on hover. */
+  .sheen { position: relative; overflow: hidden; }
+  .sheen::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent); transform: translateX(-160%) skewX(-18deg); transition: transform .9s cubic-bezier(.2,.7,.2,1); }
+  .sheen:hover::after { transform: translateX(320%) skewX(-18deg); }
+
+  /* Fine film grain to keep large dark fields from banding. */
+  .grain::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .035; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* Scroll reveal (toggled by the Reveal component). */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); transition-delay: var(--d, 0ms); }
+  .reveal.is-in { opacity: 1; transform: none; }
+
+  /* 3D tilt card (driven by the Tilt component). */
+  .tilt { transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+  .tilt-pop { transform: translateZ(28px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+  .reveal { opacity: 1; transform: none; }
+  .tilt { transform: none !important; }
 }

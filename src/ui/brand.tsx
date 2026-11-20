@@ -7,17 +7,21 @@ import type { UserProfile } from '@/core/types';
 import { Link, useNav } from '@/lib/nav';
 import { ConfirmHost, PromptHost, Toaster, cn } from './kit';
 import { AuthModal, RequireSession } from './guest';
+import logoAsset from '@/assets/ewd-logo.png';
 
-export function Logo({ className, mono }: { className?: string; mono?: boolean }) {
+const logoSrc: string = typeof logoAsset === 'string' ? logoAsset : (logoAsset as { src: string }).src;
+
+/** The EWD badge on its own (round, works on light and dark). */
+export function LogoMark({ className, size = 28 }: { className?: string; size?: number }) {
+  return <img src={logoSrc} width={size} height={size} alt="" aria-hidden draggable={false} className={cn('shrink-0 select-none rounded-full', className)} style={{ width: size, height: size }} />;
+}
+
+export function Logo({ className }: { className?: string; mono?: boolean }) {
   return (
-    <span className={cn('inline-flex items-center gap-2.5 font-semibold', className)}>
-      <svg viewBox="0 0 32 32" className="h-[26px] w-[26px] shrink-0" aria-hidden>
-        <rect width="32" height="32" rx="8" className={mono ? 'fill-current' : 'fill-denim-900 dark:fill-salt'} />
-        <path d="M9.5 10.5h9M9.5 16h6M9.5 21.5h9" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" className={mono ? 'text-white' : 'text-salt dark:text-denim-900'} />
-        <circle cx="22.5" cy="16" r="2.8" className="fill-kumquat" />
-      </svg>
+    <span className={cn('group/logo inline-flex items-center gap-2.5 font-semibold', className)}>
+      <LogoMark size={30} className="transition-transform duration-500 group-hover/logo:rotate-[-8deg] group-hover/logo:scale-105" />
       <span className="text-[15px] leading-none tracking-[-.02em]">
-        EWD<span className="ml-1.5 font-normal tracking-[-.01em] text-ink-muted dark:text-denim-300">Website Creation</span>
+        EWD<span className="ml-1.5 font-normal tracking-[-.01em] text-ink-muted dark:text-stealth-300">Website Creation</span>
       </span>
     </span>
   );
@@ -67,10 +71,13 @@ export const useSession = create<SessionState>((set) => ({
 
 export function AppShell({ children }: { children: ReactNode }) {
   const refresh = useSession((s) => s.refresh);
+  const { path } = useNav();
   useEffect(() => { refresh(); }, [refresh]);
+  // Smooth page transitions: fade each new screen in (keyed by section, so in-page tab changes don't flash).
+  const section = path.split('/').slice(0, 3).join('/') || '/';
   return (
     <>
-      {children}
+      <div key={section} className="animate-page-in">{children}</div>
       <Toaster />
       <ConfirmHost />
       <PromptHost />

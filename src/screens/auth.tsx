@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { repo } from '@/data';
 import { Link, useNav } from '@/lib/nav';
 import { FlowWave } from '@/three/FlowWave';
-import { Logo, useSession } from '@/ui/brand';
+import { Particles } from '@/ui/fx';
+import { Logo, LogoMark, useSession } from '@/ui/brand';
 import { Button, Input, Label, toast } from '@/ui/kit';
 
 function AuthLayout({ title, subtitle, children }: { title: string; subtitle: React.ReactNode; children: React.ReactNode }) {
@@ -18,12 +19,16 @@ function AuthLayout({ title, subtitle, children }: { title: string; subtitle: Re
           <div className="mt-8">{children}</div>
         </div>
       </div>
-      <div className="relative hidden overflow-hidden bg-denim-900 lg:block">
+      <div className="grain relative hidden overflow-hidden bg-stealth lg:block">
         <FlowWave />
+        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(180deg,rgba(10,13,12,.2),rgba(10,13,12,.85))]" />
+        <Particles density={0.6} />
         <div className="absolute inset-x-12 bottom-12 text-white">
-          <div className="t-eyebrow mb-6 text-white/50">From a Kimberley guesthouse owner</div>
-          <p className="t-display text-[34px] leading-[1.15]">“I described my guesthouse in one sentence and had a five-page site with booking info before my coffee went cold.”</p>
-          <p className="mt-4 text-sm text-denim-100">— Early access customer, Kimberley</p>
+          <LogoMark size={56} className="shadow-glow" />
+          <p className="t-display mt-7 text-[40px] leading-[1.06]"><span className="text-chrome-light">Describe it. We build it.</span><br /><em className="italic text-venom">You own it.</em></p>
+          <ul className="mt-6 space-y-2 text-[14px] text-stealth-200">
+            {['A complete multi-page website from one sentence', 'Free plan — publish on yourname.ewdmarketing.co.za', 'Pay in rand with PayFast when you upgrade'].map((t) => <li key={t} className="flex items-center gap-2.5"><span className="h-1.5 w-1.5 rounded-full bg-venom shadow-[0_0_8px_rgba(57,255,122,.8)]" />{t}</li>)}
+          </ul>
         </div>
       </div>
     </div>

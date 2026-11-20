@@ -1,1 +1,2 @@
-export const themeInitScript = `try{var t=localStorage.getItem('ewd:theme');if(t==='dark'||(!t&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`;
+// Dark (Stealth) is EWD's default look; a saved choice wins.
+export const themeInitScript = `try{var t=localStorage.getItem('ewd:theme');if(t!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}`;

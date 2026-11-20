@@ -100,7 +100,7 @@ export function AIPanel({ onClose }: { onClose?: () => void }) {
             placeholder={block ? `Change the ${BLOCKS[block.type].label.toLowerCase()}…` : 'Describe a change…'}
             className="w-full resize-none rounded-lg border border-line bg-white py-2.5 pl-3 pr-11 text-sm focus:border-denim-400 focus:ring-[3px] focus:ring-denim-500/[.12] focus:outline-none dark:border-line-dark-strong dark:bg-denim-900"
           />
-          <button type="submit" disabled={!input.trim() || busy} className="absolute bottom-2.5 right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-kumquat text-white transition hover:bg-kumquat-600 disabled:opacity-40" aria-label="Send"><ArrowUp className="h-4 w-4" /></button>
+          <button type="submit" disabled={!input.trim() || busy} className="absolute bottom-2.5 right-2 flex h-8 w-8 items-center justify-center rounded-lg bg-kumquat text-stealth transition hover:bg-kumquat-600 disabled:opacity-40" aria-label="Send"><ArrowUp className="h-4 w-4" /></button>
         </form>
       </div>
     </div>

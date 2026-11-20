@@ -16,7 +16,7 @@ type Size = 'xs' | 'sm' | 'md' | 'lg';
 const VARIANTS: Record<Variant, string> = {
   primary: 'bg-denim-900 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_1px_2px_rgba(11,23,38,.2)] hover:bg-denim-800 dark:bg-salt dark:text-denim-950 dark:hover:bg-white',
   navy: 'bg-denim-900 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_1px_2px_rgba(11,23,38,.2)] hover:bg-denim-800 dark:bg-salt dark:text-denim-950 dark:hover:bg-white',
-  accent: 'bg-kumquat text-white shadow-[inset_0_1px_0_rgba(255,255,255,.22),0_1px_2px_rgba(185,87,12,.35)] hover:bg-kumquat-600',
+  accent: 'bg-kumquat text-stealth shadow-[inset_0_1px_0_rgba(255,255,255,.22),0_1px_2px_rgba(185,87,12,.35)] hover:bg-kumquat-600',
   secondary: 'bg-white text-ink border border-line shadow-[0_1px_2px_rgba(11,23,38,.04)] hover:border-line-strong hover:bg-salt-50 dark:bg-white/[.04] dark:text-salt dark:border-line-dark dark:hover:bg-white/[.07] dark:hover:border-line-dark-strong',
   outline: 'border border-current/25 hover:bg-black/[.04] dark:hover:bg-white/[.06]',
   ghost: 'text-ink-soft hover:bg-denim-900/[.05] hover:text-ink dark:text-denim-100 dark:hover:bg-white/[.06] dark:hover:text-white',

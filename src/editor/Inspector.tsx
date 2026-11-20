@@ -147,7 +147,7 @@ function StylePanel({ block }: { block: Block }) {
           <Label>Background</Label>
           <div className="grid grid-cols-5 gap-1.5">
             {(['default', 'muted', 'primary', 'dark', 'accent'] as Background[]).map((v) => (
-              <button key={v} title={v} onClick={() => set({ background: v })} className={cn('h-9 rounded-md border-2 text-[10px] capitalize', (s.background ?? 'default') === v ? 'border-denim-900 ring-1 ring-denim-900 dark:border-salt dark:ring-salt' : 'border-transparent', { default: 'bg-white text-ink-soft ring-1 ring-line', muted: 'bg-salt text-ink-soft', primary: 'bg-denim text-white', dark: 'bg-denim-950 text-white', accent: 'bg-kumquat text-white' }[v])}>{v}</button>
+              <button key={v} title={v} onClick={() => set({ background: v })} className={cn('h-9 rounded-md border-2 text-[10px] capitalize', (s.background ?? 'default') === v ? 'border-denim-900 ring-1 ring-denim-900 dark:border-salt dark:ring-salt' : 'border-transparent', { default: 'bg-white text-ink-soft ring-1 ring-line', muted: 'bg-salt text-ink-soft', primary: 'bg-denim text-white', dark: 'bg-denim-950 text-white', accent: 'bg-kumquat text-stealth' }[v])}>{v}</button>
             ))}
           </div>
         </div>

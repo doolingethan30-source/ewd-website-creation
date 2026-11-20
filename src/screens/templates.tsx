@@ -8,6 +8,7 @@ import { repo } from '@/data';
 import { Link, useNav } from '@/lib/nav';
 import { SiteRenderer, findPage } from '@/render/SiteRenderer';
 import { useSession } from '@/ui/brand';
+import { LightField, Particles, Tilt } from '@/ui/fx';
 import { Badge, Button, Input, Select, Spinner, cn } from '@/ui/kit';
 import { MarketingFooter, MarketingNav } from './marketing';
 
@@ -91,13 +92,14 @@ export function TemplateBadges({ t, className }: { t: TemplateSummary; className
 
 export function TemplateCard({ t, onPreview, onUse, compact }: { t: TemplateSummary; onPreview: () => void; onUse: () => void; compact?: boolean }) {
   return (
-    <article className="group overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition hover:-translate-y-0.5 hover:shadow-lift dark:border-line-dark dark:bg-denim-900" data-testid="template-card" data-template={t.id}>
+    <Tilt max={5} className="rounded-2xl">
+    <article className="sheen group overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition-[box-shadow,border-color] hover:shadow-pop dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:hover:border-venom/30" data-testid="template-card" data-template={t.id}>
       <div className="relative">
         <Clickable onClick={onPreview} label={`Preview ${t.name}`}><TemplateThumb id={t.id} /></Clickable>
         <TemplateBadges t={t} className="pointer-events-none absolute left-3 top-3" />
-        <div className="absolute inset-x-0 bottom-0 flex translate-y-2 justify-center gap-2 bg-gradient-to-t from-denim-950/70 to-transparent p-4 pt-10 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
+        <div className="absolute inset-x-0 bottom-0 flex translate-y-2 justify-center gap-2 bg-gradient-to-t from-stealth/80 to-transparent p-4 pt-10 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
           <Button size="sm" variant="secondary" onClick={onPreview}>Preview</Button>
-          <Button size="sm" onClick={onUse}>Use template</Button>
+          <Button size="sm" variant="accent" className="!rounded-full font-semibold" onClick={onUse}>Use template</Button>
         </div>
       </div>
       <div className={cn('flex items-start justify-between gap-3', compact ? 'p-3' : 'p-4')}>
@@ -109,6 +111,7 @@ export function TemplateCard({ t, onPreview, onUse, compact }: { t: TemplateSumm
         <div className="flex shrink-0 gap-1 pt-1">{t.palette.slice(1, 5).map((c, i) => <span key={i} className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ background: c }} />)}</div>
       </div>
     </article>
+    </Tilt>
   );
 }
 
@@ -234,15 +237,16 @@ export function TemplatesScreen({ templateId }: { templateId?: string }) {
   ) : null;
 
   return (
-    <div className="min-h-screen bg-salt text-ink dark:bg-denim-950 dark:text-salt">
+    <div className="min-h-screen bg-salt text-ink dark:bg-stealth dark:text-salt">
       <MarketingNav />
-      <section className="relative overflow-hidden border-b border-line bg-white pb-10 pt-28 dark:border-line-dark dark:bg-denim-900">
-        
+      <section className="grain relative isolate overflow-hidden border-b border-line bg-white pb-12 pt-28 dark:border-white/[.06] dark:bg-stealth">
+        <LightField />
+        <Particles className="hidden opacity-60 dark:block" density={0.5} />
         <div className="relative mx-auto max-w-7xl px-5">
-          <div className="t-eyebrow text-ink-faint">{list ? list.length : '50+'} professionally designed templates</div>
-          <h1 className="mt-4 max-w-3xl t-display text-[44px] leading-[1.02] sm:text-[68px]">Start with a design you love.</h1>
+          <div className="t-eyebrow text-venom-ink">{list ? list.length : '50+'} professionally designed templates</div>
+          <h1 className="mt-4 max-w-3xl t-display text-[44px] text-chrome sm:text-[68px]">Start with a design <span className="italic text-venom-ink">you love.</span></h1>
           <p className="mt-4 max-w-2xl text-lg text-ink-muted dark:text-denim-300">Every template is a complete, working website — real pages, bookings, stores and forms. Preview it, then make it yours in the editor or let AI adapt it to your business. {!user && 'No sign-up needed to start.'}</p>
-          <div className="mt-8 flex max-w-2xl items-center gap-2 rounded-2xl border border-line bg-salt/60 p-1.5 focus-within:border-denim-400 dark:border-line-dark-strong dark:bg-denim-950/60">
+          <div className="mt-8 flex max-w-2xl items-center gap-2 glass rounded-full p-1.5 shadow-metal transition focus-within:border-venom/50 focus-within:shadow-[0_0_0_4px_rgba(57,255,122,.12)]">
             <Search className="ml-3 h-5 w-5 shrink-0 text-ink-faint" />
             <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search templates — try “salon”, “dark”, “bookings” or “church”" className="h-11 w-full bg-transparent text-[15px] placeholder:text-ink-faint focus:outline-none" aria-label="Search templates" data-testid="template-search" />
             {q && <button onClick={() => setQ('')} className="rounded-lg p-2 text-ink-faint hover:text-ink" aria-label="Clear search"><X className="h-4 w-4" /></button>}
@@ -330,7 +334,7 @@ export function TemplatePicker({ selected, onSelect, onPreview }: { selected: st
               <Clickable onClick={() => onSelect(t.id)} label={`Choose ${t.name}`} pick={t.id}><div className="relative"><TemplateThumb id={t.id} ratio={0.62} /><TemplateBadges t={t} className="absolute left-2 top-2" /></div></Clickable>
               <div className="flex items-center justify-between gap-2 p-3">
                 <button onClick={() => onSelect(t.id)} className="min-w-0 text-left"><div className="truncate text-sm font-semibold">{t.name}</div><div className="truncate text-xs text-ink-faint">{t.category}</div></button>
-                <div className="flex shrink-0 items-center gap-1"><button onClick={() => onPreview(t.id)} className="rounded-md px-2 py-1 text-xs text-ink-muted hover:bg-salt hover:text-ink dark:hover:bg-denim-800">Preview</button>{selected === t.id && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-kumquat text-white"><Check className="h-3.5 w-3.5" /></span>}</div>
+                <div className="flex shrink-0 items-center gap-1"><button onClick={() => onPreview(t.id)} className="rounded-md px-2 py-1 text-xs text-ink-muted hover:bg-salt hover:text-ink dark:hover:bg-denim-800">Preview</button>{selected === t.id && <span className="flex h-6 w-6 items-center justify-center rounded-full bg-kumquat text-stealth"><Check className="h-3.5 w-3.5" /></span>}</div>
               </div>
             </div>
           ))}

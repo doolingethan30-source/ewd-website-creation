@@ -10,6 +10,7 @@ import { RequireAuth, useSession } from '@/ui/brand';
 import { Badge, Button, Card, Empty, PageHeader, SectionLabel, Spinner, cn, confirmDialog, timeAgo, toast } from '@/ui/kit';
 import { SiteThumb } from './marketing';
 import { DashboardLayout } from './dashboard-layout';
+import { Tilt } from '@/ui/fx';
 import { DomainWizard } from './domain-wizard';
 
 export function useSites() {
@@ -66,26 +67,26 @@ function DashboardInner() {
         description={sites?.length ? `You have ${sites.length} website${sites.length > 1 ? 's' : ''}${live ? `, ${live} live` : ''}.` : 'Let’s create your first website. It only takes a minute.'}
       />
 
-      <div className="mb-8 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-white dark:border-line-dark dark:bg-denim-900 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
           ['Websites', sites ? `${sites.length}` : '—', `of ${limit} on ${PLANS[user!.plan].name}`],
           ['Live', sites ? `${live}` : '—', live ? 'Published sites' : 'Nothing published yet'],
           ['Enquiries', `${subs.length}`, subs.length ? `Latest ${timeAgo(subs[0].createdAt)}` : 'Form submissions'],
           ['AI credits', `${user!.aiCreditsUsed}`, `of ${limitsFor(user).aiCreditsPerMonth} this month`],
         ].map(([l, v, d], k) => (
-          <div key={l} className={cn('p-5', k % 2 === 1 && 'border-l border-line dark:border-line-dark', k > 1 && 'border-t border-line dark:border-line-dark lg:border-t-0', k === 2 && 'lg:border-l')}>
+          <Tilt key={l} max={5} className="metal rounded-2xl p-5">
             <div className="text-xs font-medium text-ink-muted dark:text-denim-300">{l}</div>
             <div className="t-num mt-2 text-[26px] font-semibold leading-none tracking-[-.02em] text-ink dark:text-white">{v}</div>
             <div className="mt-1.5 truncate text-xs text-ink-faint">{d}</div>
-          </div>
+          </Tilt>
         ))}
       </div>
 
-      <form className="mb-12 rounded-2xl border border-line bg-white p-5 dark:border-line-dark dark:bg-denim-900 sm:p-6" onSubmit={(e) => { e.preventDefault(); try { sessionStorage.setItem('ewd:pending-prompt', prompt); } catch { /* ignore */ } nav.navigate('/new'); }}>
+      <form className="relative mb-12 overflow-hidden rounded-2xl border border-line bg-white p-5 shadow-card dark:border-venom/20 dark:bg-stealth-900 dark:bg-[linear-gradient(135deg,rgba(57,255,122,.08),rgba(17,21,19,0)_45%)] sm:p-6" onSubmit={(e) => { e.preventDefault(); try { sessionStorage.setItem('ewd:pending-prompt', prompt); } catch { /* ignore */ } nav.navigate('/new'); }}>
         <div className="flex flex-wrap items-baseline justify-between gap-2"><div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-kumquat" /><h2 className="t-heading text-ink dark:text-white">Generate a website with AI</h2></div><span className="text-xs text-ink-faint">Describe the business, town and pages you need</span></div>
         <div className="mt-4 flex flex-col gap-2 sm:flex-row">
           <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. A family dentist in Bloemfontein with online bookings" aria-label="Describe a new website" className="h-11 flex-1 rounded-lg border border-line bg-salt-50 px-3.5 text-[14.5px] text-ink placeholder:text-ink-faint transition focus:border-denim-400 focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-denim-500/[.12] dark:border-line-dark dark:bg-white/[.03] dark:text-white dark:focus:border-denim-300" />
-          <Button variant="accent" size="lg" type="submit">Generate <ArrowRight className="h-4 w-4" /></Button>
+          <Button variant="accent" size="lg" type="submit" className="!rounded-full font-semibold shadow-glow">Generate <ArrowRight className="h-4 w-4" /></Button>
         </div>
       </form>
 
@@ -95,7 +96,7 @@ function DashboardInner() {
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {sites.map((s) => (
-            <article key={s.id} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-lift dark:border-line-dark dark:bg-denim-900">
+            <Tilt key={s.id} max={4} className="rounded-2xl"><article className="sheen group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-[box-shadow,border-color] hover:shadow-pop dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:hover:border-venom/30">
               <Link href={`/editor/${s.id}`} className="relative block border-b border-line bg-salt-50 dark:border-line-dark" aria-label={`Edit ${s.name}`}>
                 <SiteThumb site={s} scale={0.28} height={196} />
                 <span className="absolute left-3 top-3"><Badge tone={s.status === 'published' ? 'success' : 'neutral'} dot className="!bg-white/95 shadow-card dark:!bg-denim-950/90">{s.status === 'published' ? 'Live' : 'Draft'}</Badge></span>
@@ -112,7 +113,7 @@ function DashboardInner() {
                 <Button size="xs" variant="ghost" onClick={() => nav.navigate(`/dashboard/sites/${s.id}`)} icon={<BarChart3 className="h-3.5 w-3.5" />}>Business</Button>
                 <Button size="xs" variant="secondary" onClick={() => nav.navigate(`/editor/${s.id}`)} icon={<Pencil className="h-3.5 w-3.5" />}>Edit</Button>
               </div>
-            </article>
+            </article></Tilt>
           ))}
           <button onClick={() => nav.navigate('/new')} className="flex min-h-[300px] flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line-strong text-ink-muted transition-colors hover:border-ink-faint hover:bg-white/50 hover:text-ink dark:border-line-dark-strong dark:text-denim-300 dark:hover:bg-white/[.02] dark:hover:text-white">
             <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-line bg-white shadow-card dark:border-line-dark dark:bg-white/5"><Plus className="h-4 w-4" /></span>

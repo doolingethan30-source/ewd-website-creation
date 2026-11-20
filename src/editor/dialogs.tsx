@@ -110,7 +110,7 @@ export function VersionsDialog({ open, onClose }: { open: boolean; onClose: () =
         <ol className="relative space-y-1 border-l border-line pl-4 dark:border-line-dark-strong">
           {items.map((v) => (
             <li key={v.id} className="group relative flex items-center gap-3 rounded-lg px-2 py-2 hover:bg-salt dark:hover:bg-denim-800">
-              <span className={cn('absolute -left-[25px] flex h-5 w-5 items-center justify-center rounded-full ring-4 ring-white dark:ring-denim-900', v.kind === 'publish' ? 'bg-emerald-500 text-white' : v.kind === 'ai' ? 'bg-kumquat text-white' : 'bg-denim-100 text-ink-soft')}>{icon(v.kind)}</span>
+              <span className={cn('absolute -left-[25px] flex h-5 w-5 items-center justify-center rounded-full ring-4 ring-white dark:ring-denim-900', v.kind === 'publish' ? 'bg-emerald-500 text-white' : v.kind === 'ai' ? 'bg-kumquat text-stealth' : 'bg-denim-100 text-ink-soft')}>{icon(v.kind)}</span>
               <div className="min-w-0 flex-1"><div className="truncate text-sm font-medium">{v.label}</div><div className="text-xs text-ink-faint">{timeAgo(v.createdAt)} · {v.snapshot.pages.length} pages</div></div>
               <Button size="xs" variant="secondary" className="opacity-0 group-hover:opacity-100" icon={<RotateCcw className="h-3 w-3" />} onClick={() => restore(v)}>Restore</Button>
             </li>
