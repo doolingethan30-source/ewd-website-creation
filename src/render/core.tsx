@@ -107,15 +107,30 @@ export function T({ k, as: Tag = 'span', className, placeholder, multiline, styl
   );
 }
 
+/** Thumbnails are shown ~3× smaller than the real site, so request a much smaller photo (saves memory on phones). */
+export function thumbSrc(src: string): string {
+  if (!/^https:\/\/images\.(unsplash|pexels)\.com\//.test(src)) return src;
+  return src.replace(/([?&])w=(\d+)/, (_, p, w) => `${p}w=${Math.min(+w, 640)}`).replace(/([?&])h=(\d+)/, (m, p, h) => {
+    const w = +(src.match(/[?&]w=(\d+)/)?.[1] ?? 0); return w > 640 ? `${p}h=${Math.round((+h * 640) / w)}` : m;
+  });
+}
+
 export function Img({ k, className, alt = '', style }: { k: string; className?: string; alt?: string; style?: CSSProperties }) {
-  const { editable, onPickImage } = useR();
+  const { editable, onPickImage, thumbnail } = useR();
   const block = useB();
-  const src = getPath(block.props, k);
+  const raw = getPath(block.props, k);
+  const src = raw && thumbnail ? thumbSrc(raw) : raw;
   const [failed, setFailed] = useState<string | null>(null);
   if (!src) return editable ? <div data-img={k} onClick={() => onPickImage?.(block.id, k)} className={className} style={{ ...style, background: 'var(--c-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 120, opacity: 0.7 }}>+ Add image</div> : null;
   // If a photo can't load (offline, removed), show a calm on-brand surface instead of a broken-image icon.
   if (failed === src) return <div role={alt ? 'img' : undefined} aria-label={alt || undefined} data-img={editable ? k : undefined} onClick={editable ? () => onPickImage?.(block.id, k) : undefined} className={className} style={{ ...style, background: 'linear-gradient(135deg, var(--c-surface), color-mix(in srgb, var(--c-accent) 16%, var(--c-surface)))', minHeight: 80, width: '100%', height: '100%' }} />;
   return <img src={src} alt={alt} className={className} style={style} loading="lazy" decoding="async" onError={() => setFailed(src)} data-img={editable ? k : undefined} onClick={editable ? () => onPickImage?.(block.id, k) : undefined} />;
+}
+
+/** Plain <img> for data-driven images (products, events, posts) — downsized automatically inside thumbnails. */
+export function PImg({ src, ...rest }: React.ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
+  const { thumbnail } = useR();
+  return <img src={thumbnail ? thumbSrc(src) : src} decoding="async" loading="lazy" {...rest} />;
 }
 
 export function A({ href, className, children, style, ...rest }: { href?: string; className?: string; children: ReactNode; style?: CSSProperties } & React.HTMLAttributes<HTMLAnchorElement>) {

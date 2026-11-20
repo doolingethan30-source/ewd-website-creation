@@ -73,8 +73,20 @@ body { font-family: Geist, 'Inter Tight', system-ui, -apple-system, 'Segoe UI', 
   .reveal.is-in { opacity: 1; transform: none; }
 
   /* 3D tilt card (driven by the Tilt component). */
-  .tilt { transform-style: preserve-3d; transition: transform .5s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+  .tilt { transition: transform .5s cubic-bezier(.2,.7,.2,1); }
+  @media (hover: hover) and (pointer: fine) { .tilt { transform-style: preserve-3d; will-change: transform; } }
   .tilt-pop { transform: translateZ(28px); }
+}
+
+/* Phones & tablets: keep the look, drop the GPU-heavy extras. iOS kills a tab that holds too many large
+   composited layers (blurs, blend modes, 3D contexts) — this was crashing the homepage while scrolling. */
+@media (pointer: coarse), (max-width: 640px) {
+  .blur-xl, .blur-2xl, .blur-3xl { filter: none !important; }
+  .grain::after { display: none; }
+  [class*="backdrop-blur"] { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .sheen::after, .spotlight::before { display: none; }
+  .glass { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(255,255,255,.94); }
+  .dark .glass { background: rgba(10,13,12,.94); }
 }
 
 @media (prefers-reduced-motion: reduce) {

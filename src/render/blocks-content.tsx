@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 void (0 as unknown as CSSProperties);
 import { FlowWave } from '@/three/FlowWave';
-import { A, Btn, Head, Img, T, useB, useR, videoEmbed } from './core';
+import { A, Btn, Head, Img, T, useB, useR, videoEmbed, PImg } from './core';
 import { biz } from '@/core/biz/defaults';
 import { defaultLang, langNative, langPath } from '@/core/i18n';
 
@@ -473,7 +473,7 @@ function Blog() {
       <div className="ewd-grid">
         {posts.map((p) => (
           <article key={p.id} className="ewd-post" onClick={() => !editable && onNavigate?.(`/blog/${p.slug}`)}>
-            <div className="ewd-ratio"><img src={p.cover} alt="" className="ewd-img" /></div>
+            <div className="ewd-ratio"><PImg src={p.cover} alt="" className="ewd-img" /></div>
             <div className="ewd-meta">{p.category ? <span className="ewd-chip">{p.category}</span> : null}{new Date(p.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })}{p.membersOnly ? ' · Members' : ''}</div>
             <h3>{p.title}</h3>
             <p className="ewd-muted" style={{ fontSize: 15 }}>{p.excerpt}</p>

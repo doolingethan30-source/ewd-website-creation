@@ -22,7 +22,7 @@ export function HeroLaptop({ templateId = 'brew-house' }: { templateId?: string 
         className="relative z-10 [transform-style:preserve-3d] transition-transform duration-300 ease-out"
         style={{ transform: `rotateX(${8 - p.y * 4}deg) rotateY(${-18 + p.x * 8}deg) rotateZ(1.5deg)` }}
       >
-        <div className="animate-float [transform-style:preserve-3d]">
+        <div className="animate-float max-sm:animate-none [transform-style:preserve-3d]">
           {/* lid */}
           <div className="relative rounded-[18px] p-[1.8%]" style={{ background: 'linear-gradient(155deg,#4B5551 0%,#1A1F1D 40%,#050706 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), 0 50px 90px -40px rgba(0,0,0,.95)' }}>
             <div className="relative aspect-[16/10] overflow-hidden rounded-[10px] bg-black">

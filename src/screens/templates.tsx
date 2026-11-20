@@ -56,6 +56,9 @@ function useInView<T extends HTMLElement>(margin = '300px') {
 }
 
 /** Live, scaled render of a template's home page — real sections, not a screenshot. */
+/** How many leading sections a thumbnail of this shape can show (nav + hero + a little more). */
+export const thumbBlockCount = (ratio: number) => (ratio <= 0.8 ? 3 : ratio <= 1.5 ? 4 : 6);
+
 export function TemplateThumb({ id, ratio = 0.72, pageIndex = 0, className }: { id: string; ratio?: number; pageIndex?: number; className?: string }) {
   const [ref, visible] = useInView<HTMLDivElement>();
   const [w, setW] = useState(0);
@@ -64,7 +67,9 @@ export function TemplateThumb({ id, ratio = 0.72, pageIndex = 0, className }: { 
     const el = ref.current; if (!el) return;
     const ro = new ResizeObserver(([e]) => setW(e.contentRect.width)); ro.observe(el); return () => ro.disconnect();
   }, [ref]);
-  const page = site ? site.pages[Math.min(pageIndex, site.pages.length - 1)] : null;
+  const full = site ? site.pages[Math.min(pageIndex, site.pages.length - 1)] : null;
+  // Only render the sections that can actually appear in the frame — the rest would still load photos.
+  const page = useMemo(() => full && { ...full, blocks: full.blocks.slice(0, thumbBlockCount(ratio)) }, [full, ratio]);
   return (
     <div ref={ref} className={cn('relative overflow-hidden bg-salt-200 dark:bg-denim-800', className)} style={{ aspectRatio: `1 / ${ratio}`, contain: 'layout paint' }}>
       {site && page && w > 0 ? (

@@ -4,7 +4,7 @@ import { biz, money } from '@/core/biz/defaults';
 import { computeTotals } from '@/core/biz/pricing';
 import { addDays, localNow, nights, prettyTime, type Slot } from '@/core/biz/slots';
 import type { Product, Site } from '@/core/types';
-import { A, CartCtx, Field, Head, NOT_LIVE, Notice, T, lineLabel, lineUnit, useB, useMember, useR, type CartLineUI } from './core';
+import { A, CartCtx, Field, Head, NOT_LIVE, Notice, T, lineLabel, lineUnit, useB, useMember, useR, type CartLineUI, PImg } from './core';
 import { orderingHoursText, orderingOpen } from '@/core/biz/engine';
 import { moduleOn } from '@/core/modules';
 import { trackPurchase } from '@/core/apps';
@@ -80,7 +80,7 @@ function ProductCard({ p, buttonLabel }: { p: Product; buttonLabel: string }) {
   return (
     <div className="ewd-product">
       <div className="ewd-ratio">
-        <img src={p.image} alt={p.name} className="ewd-img" loading="lazy" />
+        <PImg src={p.image} alt={p.name} className="ewd-img" loading="lazy" />
         {p.compareAtPrice && p.compareAtPrice > p.price && <span className="ewd-tag">Sale</span>}
         {p.type === 'digital' && <span className="ewd-tag alt">Digital</span>}
       </div>
@@ -217,7 +217,7 @@ export function CartDrawer({ lines, setLines, open, setOpen }: { lines: CartLine
             const v = x.product.variants?.find((y) => y.id === x.variantId);
             return (
               <div key={x.product.id + (x.variantId ?? '') + (x.modifiers ?? []).join(',')} className="ewd-line">
-                <img src={x.product.image} alt="" />
+                <PImg src={x.product.image} alt="" />
                 <div style={{ flex: 1 }}><b style={{ display: 'block', fontSize: 15 }}>{x.product.name}{v ? ` — ${v.name}` : ''}</b>{x.modifiers?.length ? <span className="ewd-muted" style={{ display: 'block', fontSize: 13 }}>{lineLabel(x)}</span> : null}<span className="ewd-muted" style={{ fontSize: 14 }}>{money(lineUnit(x), c.currency)}</span></div>
                 <div className="ewd-qty"><button aria-label="Decrease" onClick={() => setLines((l) => l.flatMap((y, j) => (j === i ? (y.qty > 1 ? [{ ...y, qty: y.qty - 1 }] : []) : [y])))}>−</button><span>{x.qty}</span><button aria-label="Increase" onClick={() => setLines((l) => l.map((y, j) => (j === i && y.qty < stockOf(y.product, y.variantId) ? { ...y, qty: y.qty + 1 } : y)))}>+</button></div>
               </div>
@@ -466,7 +466,7 @@ function EventCard({ ev }: { ev: ReturnType<typeof biz>['events'][number] }) {
           </form>
         )}
       </div>
-      {ev.image && <div className="ewd-ev-img"><img src={ev.image} alt="" className="ewd-img" /></div>}
+      {ev.image && <div className="ewd-ev-img"><PImg src={ev.image} alt="" className="ewd-img" /></div>}
     </article>
   );
 }
@@ -514,7 +514,7 @@ export function CollectionList() {
       <div className={props.layout === 'list' ? 'ewd-clist' : 'ewd-grid'}>
         {items.map((i) => (
           <article key={i.id} className="ewd-citem ewd-hover" onClick={() => !editable && (setOpen(i.id), setSent(false))}>
-            {imgF && i.data[imgF] && <div className="ewd-ratio"><img src={i.data[imgF]} alt="" className="ewd-img" loading="lazy" /></div>}
+            {imgF && i.data[imgF] && <div className="ewd-ratio"><PImg src={i.data[imgF]} alt="" className="ewd-img" loading="lazy" /></div>}
             <div className="ewd-citem-body">
               <h3 className="ewd-h3">{i.data[titleF]}</h3>
               <dl>{col.fields.filter((f) => f.key !== titleF && f.type !== 'image' && f.type !== 'longtext').slice(0, 4).map((f) => i.data[f.key] !== undefined && i.data[f.key] !== '' && <div key={f.key}><dt>{f.label}</dt><dd>{fmt(f, i.data[f.key])}</dd></div>)}</dl>
@@ -527,7 +527,7 @@ export function CollectionList() {
         <div className="ewd-drawer" onClick={() => setOpen(null)}>
           <div onClick={(e) => e.stopPropagation()} role="dialog" aria-label={String(item.data[titleF])}>
             <div className="ewd-drawer-head"><h3 className="ewd-h3">{item.data[titleF]}</h3><button className="ewd-x" onClick={() => setOpen(null)} aria-label="Close">×</button></div>
-            {imgF && item.data[imgF] && <img src={item.data[imgF]} alt="" style={{ borderRadius: 'var(--radius)', width: '100%' }} />}
+            {imgF && item.data[imgF] && <PImg src={item.data[imgF]} alt="" style={{ borderRadius: 'var(--radius)', width: '100%' }} />}
             <dl className="ewd-detail">{col.fields.filter((f) => f.key !== titleF && f.type !== 'image').map((f) => <div key={f.key}><dt>{f.label}</dt><dd style={{ whiteSpace: 'pre-line' }}>{fmt(f, item.data[f.key])}</dd></div>)}</dl>
             {props.enquiry !== false && (sent ? <div className="ewd-success">Thanks — we’ll be in touch shortly.</div> : (
               <form className="ewd-form" onSubmit={async (e) => { e.preventDefault(); const fd = new FormData(e.currentTarget); await onSubmitForm?.(`${col.name} enquiry`, { Item: String(item.data[titleF]), Name: String(fd.get('n')), Email: String(fd.get('e')), Message: String(fd.get('m')) }); setSent(true); }}>
@@ -676,7 +676,7 @@ export function Courses() {
         const done = c.lessons.filter((l) => m.progress[l.id]).length;
         return (
           <article key={c.id} className="ewd-card ewd-hover ewd-course-card" onClick={() => !editable && setOpenC(c.id)}>
-            {c.image && <div className="ewd-ratio" style={{ marginBottom: 14 }}><img src={c.image} alt="" className="ewd-img" /></div>}
+            {c.image && <div className="ewd-ratio" style={{ marginBottom: 14 }}><PImg src={c.image} alt="" className="ewd-img" /></div>}
             <h3 className="ewd-h3">{c.title}</h3><p className="ewd-muted" style={{ fontSize: 15, margin: '6px 0 12px' }}>{c.description}</p>
             <div className="ewd-progress"><span style={{ width: `${(done / Math.max(1, c.lessons.length)) * 100}%` }} /></div>
             <p className="ewd-meta">{c.lessons.length} lessons · {c.lessons.reduce((n, l) => n + l.minutes, 0)} min{m.token ? ` · ${done} done` : ' · Free for members'}</p>

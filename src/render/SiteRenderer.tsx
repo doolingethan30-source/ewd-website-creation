@@ -7,7 +7,7 @@ import { defaultLang, splitLang, translateSite } from '@/core/i18n';
 import type { Block, BlockStyle, Product, Site } from '@/core/types';
 import { BUSINESS_RENDERERS, CartDrawer, MembersGate, OrderBanner } from './blocks-business';
 import { CONTENT_RENDERERS } from './blocks-content';
-import { BlockCtx, CartCtx, Ctx, MemberCtx, videoEmbed, type CartLineUI, type MemberState, type RenderCtx } from './core';
+import { BlockCtx, CartCtx, Ctx, MemberCtx, videoEmbed, type CartLineUI, type MemberState, type RenderCtx, PImg } from './core';
 import { PAD, SITE_CSS } from './site-css';
 import { AppsRuntime, SitePopups } from './growth';
 
@@ -237,7 +237,7 @@ export function SiteRenderer(props: RenderCtx & { wrapBlock?: (block: Block, nod
                         <a href="/blog" className="ewd-meta" onClick={(e) => { e.preventDefault(); props.onNavigate?.(activeLang ? `/${activeLang}/blog` : '/blog'); }}>← All posts</a>
                         <div className="ewd-meta" style={{ marginTop: 24 }}>{post.category ? `${post.category} · ` : ''}{new Date(post.date).toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })} · {biz(site).cms.authors.find((a) => a.id === post.authorId)?.name ?? post.author}</div>
                         <h1 className="ewd-h2" style={{ marginTop: 10 }}>{post.title}</h1>
-                        <div className="ewd-ratio"><img src={post.cover} alt="" className="ewd-img" /></div>
+                        <div className="ewd-ratio"><PImg src={post.cover} alt="" className="ewd-img" /></div>
                         {post.membersOnly && !member.token ? <MembersGate site={site} /> : <div className="body">{post.content}</div>}
                         {post.tags?.length ? <div className="ewd-tags">{post.tags.map((t) => <span key={t} className="ewd-chip">#{t}</span>)}</div> : null}
                       </article>
