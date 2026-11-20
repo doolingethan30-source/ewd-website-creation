@@ -1,6 +1,7 @@
 'use client';
 import { ArrowRight, CalendarCheck, LayoutGrid, Megaphone, ShoppingBag, Sparkles, Zap } from 'lucide-react';
-import type { ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { Coffee, ShoppingCart } from 'lucide-react';
 import { Link } from '@/lib/nav';
 import { VenomRibbon } from '@/three/VenomRibbon';
 import { CountUp, Reveal, Tilt, usePointerParallax } from '@/ui/fx';
@@ -8,7 +9,7 @@ import { cn } from '@/ui/kit';
 import { TemplateThumb } from './templates';
 
 /** The hero centrepiece: a glossy laptop running a live EWD site, wrapped in a 3D Venom ribbon. */
-export function HeroLaptop({ templateId = 'morning-ritual' }: { templateId?: string }) {
+export function HeroLaptop({ templateId = 'brew-house' }: { templateId?: string }) {
   const p = usePointerParallax(1);
   return (
     <div className="relative mx-auto w-full max-w-[600px] [perspective:1800px]" aria-hidden>
@@ -23,7 +24,7 @@ export function HeroLaptop({ templateId = 'morning-ritual' }: { templateId?: str
           {/* lid */}
           <div className="relative rounded-[18px] p-[1.8%]" style={{ background: 'linear-gradient(155deg,#4B5551 0%,#1A1F1D 40%,#050706 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.22), inset 0 0 0 1px rgba(255,255,255,.05), 0 50px 90px -40px rgba(0,0,0,.95)' }}>
             <div className="relative aspect-[16/10] overflow-hidden rounded-[10px] bg-black">
-              <TemplateThumb id={templateId} ratio={0.625} className="!absolute inset-0 !bg-black" />
+              {templateId === 'brew-house' ? <BrewHouseScreen /> : <TemplateThumb id={templateId} ratio={0.625} className="!absolute inset-0 !bg-black" />}
               <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(118deg,rgba(255,255,255,.18)_0%,rgba(255,255,255,.04)_28%,transparent_42%,transparent_78%,rgba(255,255,255,.06)_100%)]" />
             </div>
             <span className="absolute left-1/2 top-[0.7%] h-1 w-1 -translate-x-1/2 rounded-full bg-black ring-1 ring-white/10" />
@@ -118,5 +119,82 @@ export function Icon3D({ icon: I, className }: { icon: typeof Zap; className?: s
       <span className="absolute inset-x-2 top-1 h-1/3 rounded-full bg-white/35 blur-[2px]" />
       <I className="relative h-6 w-6 text-stealth" strokeWidth={2.2} />
     </span>
+  );
+}
+
+
+/**
+ * "Brew House" — the dark café homepage shown on the hero laptop (a showcase design, drawn in code so it stays crisp at any size).
+ * Laid out at 1280×800 and scaled to fit the screen.
+ */
+export function BrewHouseScreen() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const ro = new ResizeObserver(([e]) => setScale(e.contentRect.width / 1280)); ro.observe(el); return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className="absolute inset-0 overflow-hidden bg-[#0b0d0c]">
+      {scale > 0 && (
+        <div className="absolute left-0 top-0 origin-top-left" style={{ width: 1280, height: 800, transform: `scale(${scale})` }}>
+          {/* moody café backdrop: warm bokeh, shelves, blurred plant */}
+          <div className="absolute inset-0" style={{ background: 'radial-gradient(60% 70% at 78% 40%, #2a2420 0%, #141210 45%, #0b0c0b 80%)' }} />
+          <div className="absolute inset-0 opacity-70" style={{ background: 'radial-gradient(circle at 62% 22%, rgba(255,190,120,.22) 0 26px, transparent 60px), radial-gradient(circle at 70% 30%, rgba(255,170,90,.18) 0 18px, transparent 46px), radial-gradient(circle at 56% 38%, rgba(255,200,140,.12) 0 22px, transparent 52px), radial-gradient(circle at 86% 18%, rgba(255,180,110,.16) 0 30px, transparent 70px)', filter: 'blur(6px)' }} />
+          <div className="absolute right-[230px] top-[150px] h-[10px] w-[300px] rounded bg-[#3a2f27]/70 blur-[3px]" />
+          <div className="absolute right-[250px] top-[250px] h-[10px] w-[260px] rounded bg-[#3a2f27]/60 blur-[3px]" />
+          {[0, 1, 2, 3].map((i) => <div key={i} className="absolute rounded-md bg-[#4a3b30]/60 blur-[4px]" style={{ right: 300 + i * 60, top: 100 + (i % 2) * 8, width: 34, height: 48 }} />)}
+          {/* plant */}
+          <div className="absolute right-[-40px] top-[40px] h-[420px] w-[360px] blur-[2px]">
+            {[[-30, 40, 160], [10, 90, 190], [40, 20, 150], [-60, 120, 140], [70, 110, 130], [-10, 170, 150]].map(([r, t, w], i) => (
+              <div key={i} className="absolute left-[120px] rounded-[100%_0] " style={{ top: t, width: w, height: w * 0.42, transform: `rotate(${r}deg)`, background: 'linear-gradient(135deg,#3f6b34,#1d3a1c 70%)', opacity: 0.85 }} />
+            ))}
+          </div>
+          {/* wooden table */}
+          <div className="absolute inset-x-[-40px] bottom-[-60px] h-[300px]" style={{ background: 'linear-gradient(180deg,#4a3022 0%,#2c1b12 60%,#1a100b 100%)', borderRadius: '50% 50% 0 0 / 30% 30% 0 0', transform: 'perspective(800px) rotateX(18deg)', boxShadow: 'inset 0 30px 60px rgba(0,0,0,.6)' }}>
+            <div className="absolute inset-0 opacity-30" style={{ background: 'repeating-linear-gradient(176deg, transparent 0 14px, rgba(0,0,0,.35) 15px 16px)' }} />
+          </div>
+          {/* left vignette for legibility */}
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(90deg, rgba(8,9,9,.95) 0%, rgba(8,9,9,.75) 38%, rgba(8,9,9,0) 62%)' }} />
+
+          {/* nav */}
+          <div className="absolute inset-x-0 top-0 flex h-[96px] items-center px-[72px] text-white">
+            <div className="flex items-center gap-3 text-[26px] font-semibold italic tracking-[-.01em]"><Coffee className="h-9 w-9" strokeWidth={1.8} />Brew House</div>
+            <div className="ml-auto flex items-center gap-12 text-[19px] font-medium text-white/90">{['Home', 'Menu', 'About', 'Contact'].map((l) => <span key={l}>{l}</span>)}<ShoppingCart className="ml-4 h-8 w-8 text-[#39FF7A]" strokeWidth={2} /></div>
+          </div>
+
+          {/* copy */}
+          <div className="absolute left-[72px] top-[230px] w-[760px] text-white">
+            <h2 className="text-[78px] font-bold italic leading-[1.02] tracking-[-.03em]" style={{ background: 'linear-gradient(180deg,#fff,#c9cfcc)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent' }}>Modern<br />Coffee Experience</h2>
+            <p className="mt-8 text-[24px] italic leading-snug text-white/85">Great coffee, good food<br />and a welcoming atmosphere.</p>
+            <span className="mt-10 inline-flex items-center gap-3 rounded-full bg-[#39FF7A] px-9 py-4 text-[22px] font-semibold italic text-[#0A0D0C] shadow-[0_10px_40px_-6px_rgba(57,255,122,.7)]">Order Online <ArrowRight className="h-6 w-6" /></span>
+          </div>
+
+          {/* latte */}
+          <svg viewBox="0 0 520 380" className="absolute bottom-[40px] right-[70px] w-[560px]" aria-hidden>
+            <defs>
+              <radialGradient id="bh-saucer" cx="50%" cy="40%" r="60%"><stop offset="0" stopColor="#d9dcdb" /><stop offset=".7" stopColor="#8f9593" /><stop offset="1" stopColor="#4c5250" /></radialGradient>
+              <linearGradient id="bh-cup" x1="0" x2="1"><stop offset="0" stopColor="#5d6361" /><stop offset=".35" stopColor="#b9bfbd" /><stop offset=".6" stopColor="#8a908e" /><stop offset="1" stopColor="#3f4442" /></linearGradient>
+              <radialGradient id="bh-crema" cx="50%" cy="50%" r="55%"><stop offset="0" stopColor="#e9c9a2" /><stop offset=".55" stopColor="#c08a5a" /><stop offset=".85" stopColor="#7a4a28" /><stop offset="1" stopColor="#4a2a15" /></radialGradient>
+              <filter id="bh-shadow" x="-20%" y="-20%" width="140%" height="160%"><feGaussianBlur stdDeviation="10" /></filter>
+            </defs>
+            <ellipse cx="260" cy="330" rx="230" ry="38" fill="#000" opacity=".55" filter="url(#bh-shadow)" />
+            <ellipse cx="260" cy="300" rx="235" ry="62" fill="url(#bh-saucer)" />
+            <ellipse cx="260" cy="292" rx="150" ry="34" fill="#6d7371" opacity=".5" />
+            {/* handle */}
+            <path d="M398 150 C470 140 480 230 400 250" fill="none" stroke="url(#bh-cup)" strokeWidth="26" strokeLinecap="round" />
+            {/* body */}
+            <path d="M92 118 Q96 270 180 296 Q260 318 340 296 Q424 270 428 118 Z" fill="url(#bh-cup)" />
+            <ellipse cx="260" cy="118" rx="168" ry="44" fill="#d4d9d7" />
+            <ellipse cx="260" cy="120" rx="154" ry="37" fill="url(#bh-crema)" />
+            {/* latte art: rosetta heart */}
+            <path d="M260 96 C230 92 205 108 212 124 C218 138 246 142 260 154 C274 142 302 138 308 124 C315 108 290 92 260 96 Z" fill="#f6e8d6" opacity=".95" />
+            <path d="M260 98 L260 152" stroke="#c99a6a" strokeWidth="2" opacity=".6" />
+            <path d="M232 112 Q260 120 288 112 M226 122 Q260 132 294 122" fill="none" stroke="#d8b48c" strokeWidth="2" opacity=".7" />
+            <path d="M112 130 Q120 250 190 280" fill="none" stroke="#fff" strokeOpacity=".25" strokeWidth="6" strokeLinecap="round" />
+          </svg>
+        </div>
+      )}
+    </div>
   );
 }
