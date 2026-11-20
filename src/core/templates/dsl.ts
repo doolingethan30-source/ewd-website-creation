@@ -23,6 +23,12 @@ export const st = (s: S = {}): BlockStyle => {
   return o;
 };
 const B = (type: BlockSpec['type'], props: Record<string, any>, s?: S): BlockSpec => ({ type, props, style: st(s) });
+
+/** Free Unsplash photo (Unsplash License — free for commercial use), sized and compressed by Unsplash's CDN. */
+export const photo = (id: string, w = 1600, h?: number) => `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}${h ? `&h=${h}` : ''}&q=80`;
+
+/** Shared micro-interactions for flagship templates (scoped to the site; disabled for reduced motion by the renderer). */
+export const PREMIUM_CSS = '& .ewd-btn{transition:transform .25s cubic-bezier(.2,.7,.2,1),box-shadow .25s,background-color .25s,color .25s}& .ewd-btn:hover{transform:translateY(-2px)}& .ewd-eyebrow{letter-spacing:.22em}& .ewd-bento-cell{transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s}& .ewd-bento-cell:hover{transform:translateY(-4px);box-shadow:0 30px 60px -32px rgba(0,0,0,.45)}';
 const L = (label: string, href: string) => ({ label, href });
 
 // ---------- blocks ----------
@@ -55,8 +61,8 @@ export const logos = (names: string[], title = 'Trusted by', s: S = {}) => B('lo
 export const quotes = (items: [string, string, string][], o: { variant?: 'cards' | 'spotlight' | 'marquee'; title?: string; avatars?: boolean } = {}, s: S = {}) =>
   B('testimonials', { variant: o.variant ?? 'cards', title: o.title ?? '', items: items.map(([quote, name, role], i) => ({ quote, name, role, avatar: o.avatars === false ? '' : `art:portrait:q${i}${name}:400x400` })) }, { anim: 'fade-up', ...s });
 
-export const team = (items: [string, string][], title = 'Meet the team', s: S = {}) =>
-  B('team', { title, items: items.map(([name, role]) => ({ name, role, photo: `art:portrait:t${name}:600x750` })) }, { align: 'center', anim: 'fade-up', stagger: true, ...s });
+export const team = (items: ([string, string] | [string, string, string])[], title = 'Meet the team', s: S = {}) =>
+  B('team', { title, items: items.map(([name, role, img]) => ({ name, role, photo: img ?? `art:portrait:t${name}:600x750` })) }, { align: 'center', anim: 'fade-up', stagger: true, ...s });
 
 export const faq = (items: [string, string][], title = 'Frequently asked questions', s: S = {}) => B('faq', { title, items: items.map(([q, a]) => ({ q, a })) }, s);
 

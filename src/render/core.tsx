@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useContext, useEffect, useRef, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Block, Page, Product, Site } from '@/core/types';
 import { langPath, splitLang } from '@/core/i18n';
 
@@ -111,8 +111,11 @@ export function Img({ k, className, alt = '', style }: { k: string; className?: 
   const { editable, onPickImage } = useR();
   const block = useB();
   const src = getPath(block.props, k);
+  const [failed, setFailed] = useState<string | null>(null);
   if (!src) return editable ? <div data-img={k} onClick={() => onPickImage?.(block.id, k)} className={className} style={{ ...style, background: 'var(--c-surface)', display: 'flex', alignItems: 'center', justifyContent: 'center', minHeight: 120, opacity: 0.7 }}>+ Add image</div> : null;
-  return <img src={src} alt={alt} className={className} style={style} loading="lazy" decoding="async" data-img={editable ? k : undefined} onClick={editable ? () => onPickImage?.(block.id, k) : undefined} />;
+  // If a photo can't load (offline, removed), show a calm on-brand surface instead of a broken-image icon.
+  if (failed === src) return <div role={alt ? 'img' : undefined} aria-label={alt || undefined} data-img={editable ? k : undefined} onClick={editable ? () => onPickImage?.(block.id, k) : undefined} className={className} style={{ ...style, background: 'linear-gradient(135deg, var(--c-surface), color-mix(in srgb, var(--c-accent) 16%, var(--c-surface)))', minHeight: 80, width: '100%', height: '100%' }} />;
+  return <img src={src} alt={alt} className={className} style={style} loading="lazy" decoding="async" onError={() => setFailed(src)} data-img={editable ? k : undefined} onClick={editable ? () => onPickImage?.(block.id, k) : undefined} />;
 }
 
 export function A({ href, className, children, style, ...rest }: { href?: string; className?: string; children: ReactNode; style?: CSSProperties } & React.HTMLAttributes<HTMLAnchorElement>) {

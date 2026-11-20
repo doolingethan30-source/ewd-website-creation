@@ -190,6 +190,9 @@ export const SITE_CSS = `
 .ewd-hover{transition:transform .35s cubic-bezier(.2,.7,.2,1),box-shadow .35s}
 .ewd-hover:hover{transform:translateY(-4px);box-shadow:0 24px 50px -28px rgba(10,20,40,.35)}
 .ewd-tilt{transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+.ewd-ratio img,.ewd-bento-img img,.ewd-citem img{transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.ewd-gallery figure:hover .ewd-ratio img,.ewd-citem:hover img,.ewd-product:hover .ewd-ratio img,.ewd-bento-cell:hover .ewd-bento-img img{transform:scale(1.045)}
+.ewd-bento-img img{width:100%;height:100%;object-fit:cover}
 .ewd-tilt:hover{transform:perspective(1200px) rotateY(-4deg) rotateX(2deg) scale(1.01)}
 @media (prefers-reduced-motion:reduce){.ewd-site *{animation:none!important;transition:none!important}.ewd-site [data-anim],.ewd-site [data-anim][data-stagger] .ewd-grid>*{opacity:1!important;transform:none!important;filter:none!important}}
 /* hero variants */

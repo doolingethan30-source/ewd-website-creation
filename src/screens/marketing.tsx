@@ -12,7 +12,7 @@ import { repo } from '@/data';
 import { SiteRenderer, findPage } from '@/render/SiteRenderer';
 import { FlowWave } from '@/three/FlowWave';
 import { Logo, LogoMark, ThemeToggle, useSession } from '@/ui/brand';
-import { BRAND_WAVE, DeviceShowcase, LightField, Particles, Reveal, Tilt } from '@/ui/fx';
+import { BRAND_WAVE, DeviceShowcase, LightField, Particles, Reveal, Tilt, WhenNear } from '@/ui/fx';
 import { TitaniumCore } from '@/three/TitaniumCore';
 import { FeatureRow, HeroLaptop, StatsRow, FeatureCards } from './landing-hero';
 import { Badge, Button, Segmented, cn } from '@/ui/kit';
@@ -82,8 +82,8 @@ export function MarketingFooter() {
 /** Real site render, scaled down — used for template thumbnails & showcases. */
 export function SiteThumb({ site, scale = 0.32, height = 300, className, pageIndex = 0 }: { site: Site; scale?: number; height?: number; className?: string; pageIndex?: number }) {
   return (
-    <div className={cn('relative overflow-hidden bg-white', className)} style={{ height }}>
-      <div className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: 1280, transform: `scale(${scale})` }} aria-hidden>
+    <div className={cn('relative overflow-hidden bg-white', className)} style={{ height, contain: 'layout paint' }}>
+      <div className="pointer-events-none absolute left-0 top-0 origin-top-left overflow-hidden" style={{ width: 1280, height: Math.ceil(height / scale) + 2, transform: `scale(${scale})`, contain: 'strict' }} aria-hidden>
         <SiteRenderer site={site} page={site.pages[pageIndex]} editable={false} thumbnail currentPath={site.pages[pageIndex].path} />
       </div>
     </div>
@@ -183,7 +183,7 @@ export function LandingScreen() {
       <MarketingNav dark />
       {/* HERO — FlowWave stays exactly as it was; the split layout, laptop and ribbon sit on top of it. */}
       <section className="grain relative isolate overflow-hidden bg-stealth pb-14 pt-28 text-white sm:pt-32 lg:pb-20">
-        <FlowWave className="opacity-90" colors={BRAND_WAVE} />
+        <WhenNear><FlowWave className="opacity-90" colors={BRAND_WAVE} /></WhenNear>
         <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(90deg,rgba(10,13,12,.94)_0%,rgba(10,13,12,.72)_42%,rgba(10,13,12,.35)_100%)]" />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-stealth" />
         <Particles className="opacity-70" density={0.7} />
@@ -240,7 +240,7 @@ export function LandingScreen() {
           <SectionIntro eyebrow="How it works" title={<>From a sentence to a business, online.</>} body="Most website builders hand you a blank canvas. EWD starts with a finished, considered site — then gets out of your way." />
           <div className="relative mt-6 h-[300px] sm:h-[360px]">
             <div className="absolute inset-[12%] rounded-full bg-[radial-gradient(closest-side,rgba(57,255,122,.18),transparent)] blur-2xl" />
-            <TitaniumCore className="absolute inset-0" fallback={<div className="flex h-full items-center justify-center"><LogoMark size={180} /></div>} />
+            <WhenNear margin="300px"><TitaniumCore className="absolute inset-0" fallback={<div className="flex h-full items-center justify-center"><LogoMark size={180} /></div>} /></WhenNear>
             <span className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 text-[11px] text-ink-faint dark:text-stealth-400">Drag to spin</span>
           </div>
         </div>
@@ -272,9 +272,10 @@ export function LandingScreen() {
         <div className="mx-auto max-w-[1200px] divide-y divide-line px-5 dark:divide-line-dark sm:px-8">
           <div className="grid items-center gap-14 py-24 lg:grid-cols-2">
             <SectionIntro eyebrow="Design" title={<>Art-directed by AI. <span className="text-venom-ink">Refined by you.</span></>} body="Every site is composed with a deliberate type pairing, palette, rhythm and motion — the decisions a design studio makes, applied to your business in seconds." />
-            <Reveal className="relative h-[380px] [perspective:1400px]">
+            <Reveal className="relative h-[300px] sm:h-[380px] lg:[perspective:1400px]">
               {FEATURED_TEMPLATES.slice(0, 3).map((t, k) => (
-                <div key={t.id} className="absolute w-[70%] transition-transform duration-700 hover:z-20 hover:[transform:translateZ(60px)_rotateY(0deg)]" style={{ left: `${k * 15}%`, top: `${k * 15}%`, zIndex: k + 1, transform: `rotateY(-14deg) rotateX(6deg) translateZ(${k * 20}px)` }}>
+                // Flat on phones/tablets (3D layers here crashed iOS); tilted stack on desktop only.
+                <div key={t.id} className="absolute w-[70%] transition-transform duration-700 lg:[transform:var(--t3d)] lg:hover:z-20 lg:hover:[transform:translateZ(60px)_rotateY(0deg)]" style={{ left: `${k * 15}%`, top: `${k * 15}%`, zIndex: k + 1, ['--t3d' as string]: `rotateY(-14deg) rotateX(6deg) translateZ(${k * 20}px)` }}>
                   <div className={cn('sheen overflow-hidden rounded-xl border border-line bg-white dark:border-white/10', k === 2 ? 'shadow-pop' : 'shadow-lift')}><TemplateThumb id={t.id} /></div>
                 </div>
               ))}
@@ -362,7 +363,7 @@ export function LandingScreen() {
 
       {/* CTA */}
       <section className="grain relative isolate overflow-hidden bg-stealth py-28 text-center text-white">
-        <FlowWave className="opacity-50" interactive={false} colors={BRAND_WAVE} />
+        <WhenNear><FlowWave className="opacity-50" interactive={false} colors={BRAND_WAVE} /></WhenNear>
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_70%_at_50%_50%,rgba(57,255,122,.10),transparent)]" />
         <Particles density={0.5} />
         <div className="relative mx-auto max-w-2xl px-5">

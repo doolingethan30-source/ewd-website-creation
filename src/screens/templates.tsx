@@ -9,6 +9,7 @@ import { Link, useNav } from '@/lib/nav';
 import { SiteRenderer, findPage } from '@/render/SiteRenderer';
 import { useSession } from '@/ui/brand';
 import { LightField, Particles, Tilt } from '@/ui/fx';
+import { isFlagship } from '@/core/templates';
 import { Badge, Button, Input, Select, Spinner, cn } from '@/ui/kit';
 import { MarketingFooter, MarketingNav } from './marketing';
 
@@ -65,9 +66,11 @@ export function TemplateThumb({ id, ratio = 0.72, pageIndex = 0, className }: { 
   }, [ref]);
   const page = site ? site.pages[Math.min(pageIndex, site.pages.length - 1)] : null;
   return (
-    <div ref={ref} className={cn('relative overflow-hidden bg-salt-200 dark:bg-denim-800', className)} style={{ aspectRatio: `1 / ${ratio}` }}>
+    <div ref={ref} className={cn('relative overflow-hidden bg-salt-200 dark:bg-denim-800', className)} style={{ aspectRatio: `1 / ${ratio}`, contain: 'layout paint' }}>
       {site && page && w > 0 ? (
-        <div className="pointer-events-none absolute left-0 top-0 origin-top-left" style={{ width: 1280, transform: `scale(${w / 1280})` }} aria-hidden>
+        // Clip the 1280px render to just the visible frame. Without this, the whole page
+        // (often 6000px+) is rasterised — and inside 3D transforms iOS runs out of memory.
+        <div className="pointer-events-none absolute left-0 top-0 origin-top-left overflow-hidden" style={{ width: 1280, height: Math.ceil(1280 * ratio) + 2, transform: `scale(${w / 1280})`, contain: 'strict' }} aria-hidden>
           <SiteRenderer site={site} page={page} editable={false} thumbnail currentPath={page.path} />
         </div>
       ) : <div className="absolute inset-0 animate-pulse bg-gradient-to-br from-salt to-salt-200 dark:from-denim-800 dark:to-denim-900" />}
@@ -91,26 +94,60 @@ export function TemplateBadges({ t, className }: { t: TemplateSummary; className
 }
 
 export function TemplateCard({ t, onPreview, onUse, compact }: { t: TemplateSummary; onPreview: () => void; onUse: () => void; compact?: boolean }) {
+  const signature = isFlagship(t.id);
   return (
-    <Tilt max={5} className="rounded-2xl">
+    <Tilt max={5} className="min-w-0 rounded-2xl">
     <article className="sheen group overflow-hidden rounded-2xl border border-line bg-white shadow-soft transition-[box-shadow,border-color] hover:shadow-pop dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:hover:border-venom/30" data-testid="template-card" data-template={t.id}>
       <div className="relative">
         <Clickable onClick={onPreview} label={`Preview ${t.name}`}><TemplateThumb id={t.id} /></Clickable>
-        <TemplateBadges t={t} className="pointer-events-none absolute left-3 top-3" />
-        <div className="absolute inset-x-0 bottom-0 flex translate-y-2 justify-center gap-2 bg-gradient-to-t from-stealth/80 to-transparent p-4 pt-10 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
-          <Button size="sm" variant="secondary" onClick={onPreview}>Preview</Button>
+        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {signature && <span className="rounded-full bg-stealth/85 px-2 py-0.5 text-[10.5px] font-semibold text-venom backdrop-blur ring-1 ring-venom/40">Signature</span>}
+          <TemplateBadges t={t} />
+        </div>
+        <span className="pointer-events-none absolute right-3 top-3 rounded-full bg-stealth/75 px-2 py-0.5 text-[10.5px] font-medium text-white backdrop-blur">{t.pageTitles.length} pages</span>
+        <div className="absolute inset-x-0 bottom-0 hidden translate-y-2 justify-center gap-2 bg-gradient-to-t from-stealth/85 to-transparent p-4 pt-12 opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 sm:flex">
+          <Button size="sm" variant="secondary" className="!rounded-full" onClick={onPreview}>Preview</Button>
           <Button size="sm" variant="accent" className="!rounded-full font-semibold" onClick={onUse}>Use template</Button>
         </div>
       </div>
-      <div className={cn('flex items-start justify-between gap-3', compact ? 'p-3' : 'p-4')}>
-        <div className="min-w-0">
-          <h3 className="truncate font-semibold">{t.name}</h3>
-          <p className="truncate text-xs text-ink-faint">{t.tagline}</p>
-          {!compact && <p className="mt-1.5 text-[11px] text-ink-faint">{t.category} · {t.pageTitles.length} pages</p>}
+      <div className={cn(compact ? 'p-3' : 'p-4')}>
+        <div className="flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <h3 className="truncate font-semibold">{t.name}</h3>
+            <p className="truncate text-xs text-ink-faint">{t.tagline}</p>
+          </div>
+          <div className="flex shrink-0 overflow-hidden rounded-full ring-1 ring-black/10 dark:ring-white/10" aria-label="Colour palette">{t.palette.slice(0, 5).map((c, i) => <span key={i} className="h-4 w-3" style={{ background: c }} />)}</div>
         </div>
-        <div className="flex shrink-0 gap-1 pt-1">{t.palette.slice(1, 5).map((c, i) => <span key={i} className="h-3.5 w-3.5 rounded-full ring-1 ring-black/10" style={{ background: c }} />)}</div>
+        {!compact && <p className="mt-2 truncate text-[11px] text-ink-faint">{t.category} · {t.pageTitles.join(' · ')}</p>}
+        <div className="mt-3 flex gap-2 sm:hidden"><Button size="sm" variant="secondary" className="flex-1 !rounded-full" onClick={onPreview}>Preview</Button><Button size="sm" variant="accent" className="flex-1 !rounded-full font-semibold" onClick={onUse}>Use</Button></div>
       </div>
     </article>
+    </Tilt>
+  );
+}
+
+/** Large showcase card for the Signature collection. */
+function SignatureCard({ t, onPreview, onUse }: { t: TemplateSummary; onPreview: () => void; onUse: () => void }) {
+  return (
+    <Tilt max={4} className="min-w-0 rounded-3xl">
+      <article className="sheen group overflow-hidden rounded-3xl border border-line bg-white shadow-card transition-[box-shadow,border-color] hover:shadow-pop dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:hover:border-venom/40" data-testid="signature-card" data-template={t.id}>
+        <div className="relative">
+          <Clickable onClick={onPreview} label={`Preview ${t.name}`}><TemplateThumb id={t.id} ratio={0.6} /></Clickable>
+          <span className="pointer-events-none absolute left-4 top-4 rounded-full bg-stealth/85 px-2.5 py-1 text-[11px] font-semibold text-venom ring-1 ring-venom/40 backdrop-blur">Signature</span>
+        </div>
+        <div className="p-5 sm:p-6">
+          <div className="flex items-start justify-between gap-4">
+            <div className="min-w-0">
+              <div className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] text-ink-faint"><span className="font-medium text-venom-ink">{t.category}</span><span>·</span><span>{t.pageTitles.length} pages</span><span>·</span><span>{t.styles.slice(0, 2).join(' · ')}</span></div>
+              <h3 className="text-[20px] font-semibold tracking-[-.02em] text-ink dark:text-white">{t.name}</h3>
+              <p className="text-[13.5px] text-ink-muted dark:text-stealth-300">{t.tagline}</p>
+            </div>
+            <div className="flex shrink-0 overflow-hidden rounded-full ring-1 ring-black/10 dark:ring-white/10" aria-label="Colour palette">{t.palette.map((c, i) => <span key={i} className="h-5 w-3.5 sm:w-4" style={{ background: c }} />)}</div>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">{t.pageTitles.map((p) => <span key={p} className="rounded-md border border-line px-1.5 py-0.5 text-[11px] text-ink-muted dark:border-white/10 dark:text-stealth-300">{p}</span>)}</div>
+          <div className="mt-5 flex gap-2"><Button variant="secondary" className="flex-1 !rounded-full sm:flex-none" onClick={onPreview}>Preview</Button><Button variant="accent" className="flex-1 !rounded-full font-semibold shadow-glow sm:flex-none" onClick={onUse}>Use template</Button></div>
+        </div>
+      </article>
     </Tilt>
   );
 }
@@ -289,7 +326,13 @@ export function TemplatesScreen({ templateId }: { templateId?: string }) {
 
           {!list ? <div className="flex justify-center py-24"><Spinner /></div> : browsing && sort === 'featured' ? (
             <>
-              {section('Featured', 'Hand-picked by our design team.', list.filter((t) => t.featured).sort((a, b) => b.popularity - a.popularity).slice(0, 6))}
+              {list.some((t) => isFlagship(t.id)) && (
+                <section className="mb-16">
+                  <div className="mb-5"><div className="t-eyebrow text-venom-ink">Signature collection</div><h2 className="mt-1 text-2xl font-semibold tracking-[-.02em]">Agency-grade, ready to launch</h2><p className="text-sm text-ink-faint">Complete multi-page websites with real photography, art direction and working bookings, stores and forms.</p></div>
+                  <div className="grid gap-6 lg:grid-cols-2" data-testid="signature-grid">{list.filter((t) => isFlagship(t.id)).sort((a, b) => b.popularity - a.popularity).map((t) => <SignatureCard key={t.id} t={t} onPreview={() => open(t.id)} onUse={() => use(t.id)} />)}</div>
+                </section>
+              )}
+              {section('Featured', 'Hand-picked by our design team.', list.filter((t) => t.featured && !isFlagship(t.id)).sort((a, b) => b.popularity - a.popularity).slice(0, 6))}
               {section('Popular right now', 'The templates people are building with most.', [...list].sort((a, b) => b.popularity - a.popularity).filter((t) => !t.featured).slice(0, 6))}
               {section('Recently added', 'Fresh designs, added to the library every month.', [...list].sort((a, b) => b.addedAt.localeCompare(a.addedAt)).slice(0, 6))}
               <section><div className="mb-5"><h2 className="text-xl font-semibold">All templates</h2><p className="text-sm text-ink-faint">Browse the full library.</p></div>

@@ -1,4 +1,4 @@
-import { about, bento, blog, booking, collection, contact, countdown, courses, cta, defineTemplate, events, faq, features, footer, gallery, header, hero, logos, marquee, members, nav, newsletter, page, pricing, quotes, stats, team, text, theme } from '../dsl';
+import { PREMIUM_CSS, about, bento, blog, booking, collection, contact, countdown, courses, cta, defineTemplate, events, faq, features, footer, gallery, header, hero, image, logos, marquee, members, nav, newsletter, page, photo, pricing, quotes, stats, team, text, theme } from '../dsl';
 
 const ev = (title: string, description: string, days: number, time: string, endTime: string, venue: string, image: string, tickets: { name: string; price: number; quantity: number }[], rsvpOnly = false) =>
   ({ title, description, start: `{{date:+${days}:${time}}}`, end: `{{date:+${days}:${endTime}}}`, venue, image, tickets, rsvpOnly, status: 'published' as const });
@@ -7,38 +7,66 @@ const appt = (name: string, duration: number, price: number, description: string
 // ============ CHURCHES & MINISTRIES ============
 export const graceCity = defineTemplate({
   id: 'grace-city', name: 'Grace City', tagline: 'Church & congregation', category: 'Churches & Ministries',
-  description: 'A warm, welcoming church site with service times, plan-a-visit, ministries, events with RSVP, sermons and online giving.',
-  industries: ['Church', 'Congregation', 'Parish'], styles: ['Warm', 'Classic'], keywords: ['church', 'worship', 'congregation', 'sermons', 'faith', 'christian', 'parish', 'ministry'],
-  features: ['events', 'blog', 'forms', 'newsletter'], defaultName: 'Grace City Church', featured: true, popularity: 88, addedAt: '2026-09-04',
-  palette: ['#1F2D3D', '#3D5A80', '#EAD7B7', '#FBF7F0', '#E07A3F'],
-  theme: theme({ primary: '#1F2D3D', accent: '#E07A3F', background: '#FFFDF9', surface: '#F5EEE2', text: '#1F2D3D', headingFont: 'Libre Baskerville', bodyFont: 'Nunito', radius: 'md' }),
-  globalStyles: { buttonStyle: 'pill', headingScale: 1.02 },
+  description: 'A warm, welcoming church site with real community photography: service times, plan-a-visit, ministries, events with RSVP, sermons and giving.',
+  industries: ['Church', 'Congregation', 'Parish'], styles: ['Warm', 'Classic', 'Editorial'], keywords: ['church', 'worship', 'congregation', 'sermons', 'faith', 'christian', 'parish', 'ministry'],
+  features: ['events', 'blog', 'forms', 'newsletter'], defaultName: 'Grace City Church', featured: true, popularity: 93, addedAt: '2026-11-20',
+  palette: ['#1B2735', '#3D5A80', '#EBDCC4', '#FBF8F2', '#D9733A'],
+  theme: theme({ primary: '#1B2735', accent: '#D9733A', background: '#FFFDF9', surface: '#F6EFE4', text: '#1B2735', headingFont: 'Fraunces', bodyFont: 'Nunito', radius: 'lg' }),
+  globalStyles: { buttonStyle: 'pill', headingScale: 1.1, sectionSpacing: 1.05, customCss: PREMIUM_CSS + '& .ewd-h1{font-weight:600;letter-spacing:-.025em}& .ewd-h2{font-weight:600}& .ewd-ratio{border-radius:22px}' },
   pages: [
     page('Home', '/', [
-      nav({ cta: ['Plan a visit', '/visit'] }),
-      hero({ layout: 'cover', eyebrow: 'Sundays · 08:30 & 10:30', title: 'You belong here.', sub: 'A church family{{at}} learning to love God, love people and serve our city — come as you are.', primary: ['Plan your visit', '/visit'], secondary: ['Watch online', '/sermons'], image: 'art:chapel:hero:1600x900' }, { full: true }),
-      features({ variant: 'cards', title: 'Find your place', items: [['⛪', 'Sunday services', 'Worship, teaching and kids’ church every week.'], ['👨‍👩‍👧', 'Grace Kids', 'Safe, fun Bible teaching from 0–12.'], ['🔥', 'Youth', 'Friday nights for high-schoolers.'], ['🤝', 'Life groups', 'Midweek groups in homes across the city.']] }),
-      events('This month', 'Everyone is welcome — RSVP so we can plan.', 3, { bg: 'muted' }),
-      about({ variant: 'overlap', eyebrow: 'Our story', title: 'A church for the city', text: 'What started as twelve people in a living room in 1998 is now a family of over 600. Through it all, our hope is the same: that everyone would know they are loved by God.', image: 'art:chapel:about', cta: ['What we believe', '/about'] }),
-      blog('Recent messages', 3, { bg: 'muted' }),
-      cta({ variant: 'boxed', title: 'Give generously', text: 'Your giving supports our feeding scheme, youth work and community outreach.', button: ['Give online', '/give'] }),
-      footer({ tagline: 'Love God. Love people. Serve our city.', socials: ['YouTube', 'Instagram', 'Facebook'] }),
+      nav({ variant: 'standard', cta: ['Plan a visit', '/visit'] }),
+      hero({ layout: 'cover', eyebrow: 'Sundays at 9:00 & 11:00{{at}}', title: 'You belong here.', sub: 'A church for real people with real questions. Come as you are — there’s a seat saved for you.', primary: ['Plan your visit', '/visit'], secondary: ['Watch online', '/sermons'], image: photo('1507692049790-de58290a4334', 2200) }, { full: true }),
+      features({ variant: 'cards', eyebrow: 'Join us', title: 'Gather with us this week', items: [['☀', 'Sunday services', '9:00 and 11:00 — kids’ church at both.'], ['✦', 'Youth', 'Fridays at 18:30 for Grades 8–12.'], ['◎', 'Small groups', 'Weeknight groups across the city.']] }, { pad: 'xl' }),
+      about({ variant: 'split', eyebrow: 'Our church', title: 'A family that looks out for each other.', text: 'We’re a church that loves Jesus, loves our city and loves people well. Whether you’ve been to church your whole life or never at all, you’ll find a place here. Replace this with your church’s own story.', image: photo('1491438590914-bc09fcaaf77a', 1400, 1100), side: 'left', cta: ['About us', '/about'] }, { bg: 'muted', pad: 'xl' }),
+      events('This month', 'Everyone is welcome — RSVP so we can plan.', 3),
+      bento({ eyebrow: 'Ministries', title: 'Find your people', items: [['Worship', 'Music that points to Jesus.', photo('1775400713633-e4b2b3577fb7', 1400), 'large'], ['Prayer', 'Every Wednesday at 06:00.', photo('1760367120345-2b96c53de838', 900), 'tall'], ['Outreach', 'Serving our neighbours.', photo('1582213782179-e0d53f98f2ca', 900), 'small'], ['Community', 'Life is better together.', photo('1565813086292-604790c8a97b', 900), 'small']] }, { bg: 'muted' }),
+      blog('Recent messages', 3),
+      cta({ variant: 'image', title: 'First time? We’d love to meet you.', text: 'Let us know you’re coming and we’ll save you a seat and a coffee.', button: ['Plan a visit', '/visit'], image: photo('1511632765486-a01980e01a18', 2000) }),
+      footer({ tagline: 'Love God. Love people. Serve the city.', socials: ['Instagram', 'Facebook', 'YouTube'] }),
     ]),
-    page('Plan a visit', '/visit', [nav({ cta: ['Plan a visit', '/visit'] }), header('Plan your visit', 'We’d love to welcome you this Sunday.', { layout: 'cover', image: 'art:chapel:v:1600x700' }), faq([['What time are services?', 'Sundays at 08:30 and 10:30. Each service is about 75 minutes.'], ['What should I wear?', 'Whatever you’re comfortable in.'], ['What about my kids?', 'Grace Kids runs during both services — check in at the kids’ desk.'], ['Where do I park?', 'Free parking on site and in the school grounds next door.']], 'What to expect'), contact({ title: 'Let us know you’re coming', text: 'We’ll save you a seat and meet you at the door.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Which Sunday?', 'text', false], ['Number of kids', 'text', false]], submit: 'I’m coming', form: 'Plan a visit' }, { bg: 'muted' }), footer({ socials: ['YouTube', 'Instagram'] })]),
-    page('About', '/about', [nav({ cta: ['Plan a visit', '/visit'] }), header('About us'), text('What we believe', 'We believe in one God — Father, Son and Holy Spirit. We believe the Bible is God’s word, that Jesus died and rose again so we can be forgiven, and that the church is called to love and serve the world.', { width: 'narrow' }), team([['Pastor Daniel Mokoena', 'Senior Pastor'], ['Ruth Mokoena', 'Women’s Ministry'], ['Sipho Zulu', 'Youth Pastor'], ['Anne Botha', 'Kids Pastor']], 'Our team', { bg: 'muted' }), footer({ socials: ['YouTube', 'Instagram'] })]),
-    page('Events', '/events', [nav({ cta: ['Plan a visit', '/visit'] }), header('Events'), events('Upcoming', '', 12), footer({ socials: ['YouTube', 'Instagram'] })]),
-    page('Sermons', '/sermons', [nav({ cta: ['Plan a visit', '/visit'] }), header('Sermons', 'Watch or listen anytime.'), blog('All messages', 12), newsletter('Weekly encouragement', 'Sunday’s message and the week ahead, in your inbox.', 'Subscribe', { bg: 'muted' }), footer({ socials: ['YouTube', 'Instagram'] })]),
-    page('Give', '/give', [nav({ cta: ['Plan a visit', '/visit'] }), header('Give', 'Thank you for your generosity.'), text('Ways to give', 'EFT: Grace City Church · FNB · Account 000 000 000 · Branch 250655 · Reference: your name\n\nSnapScan and card machines are available on Sundays.', { width: 'narrow', align: 'center' }), footer({ socials: ['YouTube', 'Instagram'] })]),
+    page('Plan a visit', '/visit', [
+      nav({ variant: 'standard', cta: ['Plan a visit', '/visit'] }),
+      header('Plan your visit', 'Everything you need to know before Sunday.', { layout: 'split', image: photo('1760367120345-35a4bbadf3cf', 1400), eyebrow: 'New here?' }),
+      features({ variant: 'numbered', items: [['', 'Arrive', 'Parking opens 30 minutes before each service.'], ['', 'Meet us', 'Look for the welcome team at the front doors.'], ['', 'Kids', 'Safe, fun kids’ church for ages 0–12.'], ['', 'Stay', 'Coffee and conversation after the service.']] }),
+      contact({ title: 'Let us know you’re coming', text: 'We’ll look out for you and answer any questions.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Which service?', 'text', false], ['Bringing kids? Ages?', 'text', false], ['Anything else', 'textarea', false]], submit: 'I’m coming', form: 'Plan a visit' }, { bg: 'muted' }),
+      footer({ tagline: 'Love God. Love people. Serve the city.', socials: ['Instagram', 'Facebook', 'YouTube'] }),
+    ]),
+    page('About', '/about', [
+      nav({ variant: 'standard', cta: ['Plan a visit', '/visit'] }),
+      header('About us', 'Who we are and what we believe.', { layout: 'cover', image: photo('1478147427282-58a87a120781', 2000) }),
+      text('What we believe', 'We believe in one God — Father, Son and Holy Spirit — and that Jesus changes everything. Replace this with your church’s statement of faith.', { width: 'narrow', pad: 'xl' }),
+      gallery({ variant: 'grid', images: [[photo('1550096141-7263640aa48c', 1200)], [photo('1529070538774-1843cb3265df', 1200)], [photo('1438232992991-995b7058bbb3', 1200)]] }, { bg: 'muted' }),
+      footer({ tagline: 'Love God. Love people. Serve the city.', socials: ['Instagram', 'Facebook', 'YouTube'] }),
+    ]),
+    page('Events', '/events', [
+      nav({ variant: 'standard', cta: ['Plan a visit', '/visit'] }),
+      header('Events', 'What’s happening at {{name}}.'),
+      events('Upcoming', '', 12),
+      footer({ tagline: 'Love God. Love people. Serve the city.', socials: ['Instagram', 'Facebook', 'YouTube'] }),
+    ]),
+    page('Sermons', '/sermons', [
+      nav({ variant: 'standard', cta: ['Plan a visit', '/visit'] }),
+      header('Messages', 'Catch up on recent Sunday messages.'),
+      blog('All messages', 12),
+      footer({ tagline: 'Love God. Love people. Serve the city.', socials: ['Instagram', 'Facebook', 'YouTube'] }),
+    ]),
+    page('Give', '/give', [
+      nav({ variant: 'standard', cta: ['Plan a visit', '/visit'] }),
+      header('Give', 'Thank you for partnering with us.', { layout: 'split', image: photo('1760367120244-8db5e65191a4', 1400) }),
+      text('Ways to give', 'Give in person on Sunday, by EFT, or online. Add your church’s banking details and giving link here.', { width: 'narrow', pad: 'xl' }),
+      footer({ tagline: 'Love God. Love people. Serve the city.', socials: ['Instagram', 'Facebook', 'YouTube'] }),
+    ]),
   ],
   business: { events: [
-    ev('Worship Night', 'An evening of worship and prayer for the whole church.', 9, '18:30', '21:00', 'Main auditorium', 'art:chapel:e1', [{ name: 'Free RSVP', price: 0, quantity: 400 }], true),
-    ev('Women’s Breakfast', 'Food, fellowship and a guest speaker.', 16, '08:30', '11:00', 'Church hall', 'art:coffee:e2', [{ name: 'Ticket', price: 120, quantity: 120 }]),
-    ev('Youth Camp', 'A weekend away for Grades 8–12.', 30, '16:00', '18:00', 'Magaliesberg', 'art:mountain:e3', [{ name: 'Camper', price: 850, quantity: 80 }]),
+    ev('Worship Night', 'An evening of worship and prayer for the whole church.', 9, '18:30', '21:00', 'Main auditorium', photo('1579975096649-e773152b04cb', 1200, 800), [{ name: 'Free RSVP', price: 0, quantity: 400 }], true),
+    ev('Women’s Breakfast', 'Food, fellowship and a guest speaker.', 16, '08:30', '11:00', 'Church hall', photo('1491438590914-bc09fcaaf77a', 1200, 800), [{ name: 'Ticket', price: 120, quantity: 120 }]),
+    ev('Youth Camp', 'A weekend away for Grades 8–12.', 30, '16:00', '18:00', 'Magaliesberg', photo('1511632765486-a01980e01a18', 1200, 800), [{ name: 'Camper', price: 850, quantity: 80 }]),
   ] },
   posts: [
-    { title: 'Hope that holds', excerpt: 'Romans 5 — Pastor Daniel Mokoena', content: 'Watch the full message on our YouTube channel.', cover: 'art:chapel:s1', author: 'Pastor Daniel', category: 'Sermons' },
-    { title: 'Loving your neighbour', excerpt: 'Luke 10 — Sipho Zulu', content: 'Watch the full message on our YouTube channel.', cover: 'art:photo:s2', author: 'Sipho Zulu', category: 'Sermons' },
-    { title: 'When God feels far away', excerpt: 'Psalm 13 — Ruth Mokoena', content: 'Watch the full message on our YouTube channel.', cover: 'art:mountain:s3', author: 'Ruth Mokoena', category: 'Sermons' },
+    { title: 'Hope that holds', excerpt: 'Romans 5', content: 'Watch the full message on our YouTube channel.', cover: photo('1438232992991-995b7058bbb3', 1200, 800), author: 'Lead Pastor', category: 'Sermons' },
+    { title: 'Loving your neighbour', excerpt: 'Luke 10', content: 'Watch the full message on our YouTube channel.', cover: photo('1565813086292-604790c8a97b', 1200, 800), author: 'Guest speaker', category: 'Sermons' },
+    { title: 'When God feels far away', excerpt: 'Psalm 13', content: 'Watch the full message on our YouTube channel.', cover: photo('1529070538774-1843cb3265df', 1200, 800), author: 'Lead Pastor', category: 'Sermons' },
   ],
 });
 

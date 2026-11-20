@@ -71,7 +71,7 @@ function Hero() {
     </div>
   );
   const shape = `ewd-shape-${props.imageShape ?? 'rect'}`;
-  const centerWrap = (node: React.ReactNode) => <div style={{ maxWidth: 820, marginInline: b.style.align === 'center' ? 'auto' : undefined }}>{node}</div>;
+  const centerWrap = (node: React.ReactNode) => <div className={b.style.align === 'center' ? 'ewd-center' : undefined} style={{ maxWidth: 820, marginInline: b.style.align === 'center' ? 'auto' : undefined }}>{node}</div>;
   if (layout === 'cover' || layout === 'video' || layout === 'wave') {
     const embed = layout === 'video' && props.videoUrl ? videoEmbed(props.videoUrl, true) : null;
     const direct = layout === 'video' && props.videoUrl && !embed;

@@ -16,6 +16,10 @@ export const LEGACY_TEMPLATE_IDS: Record<string, string> = {
 };
 export const resolveTemplateId = (id?: string) => (id ? LEGACY_TEMPLATE_IDS[id] ?? id : id);
 
+/** Signature collection: rebuilt to agency standard with real photography (Unsplash License). */
+export const FLAGSHIP_IDS = ['smoke-salt', 'fable-co', 'loom-thread', 'keystone', 'grace-city', 'iron-district', 'lumen', 'karoo-house'] as const;
+export const isFlagship = (id: string) => (FLAGSHIP_IDS as readonly string[]).includes(id);
+
 export const builtinTemplate = (id: string) => BUILTIN_TEMPLATES.find((t) => t.id === id);
 export * from './types';
 export { instantiateTemplate, siteToTemplate } from './instantiate';

@@ -125,12 +125,28 @@ export function Particles({ className, density = 1, color = '57,255,122' }: { cl
 }
 
 /** Soft cinematic light pools — big blurred gradients that slowly drift. */
+/**
+ * Mounts heavy children (WebGL scenes) only while they are within `margin` of the viewport and
+ * unmounts them once scrolled well away, so phones never hold several GPU contexts at once.
+ */
+export function WhenNear({ children, className, margin = '600px' }: { children: ReactNode; className?: string; margin?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    if (typeof IntersectionObserver === 'undefined') { setNear(true); return; }
+    const io = new IntersectionObserver(([e]) => setNear(e.isIntersecting), { rootMargin: margin });
+    io.observe(el); return () => io.disconnect();
+  }, [margin]);
+  return <div ref={ref} className={cn('absolute inset-0', className)}>{near ? children : null}</div>;
+}
+
 export function LightField({ className }: { className?: string }) {
   return (
     <div aria-hidden className={cn('pointer-events-none absolute inset-0 overflow-hidden', className)}>
-      <div className="absolute -left-[10%] top-[10%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(57,255,122,.10),transparent)] blur-2xl animate-float" />
-      <div className="absolute -right-[8%] top-[35%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(140,149,146,.14),transparent)] blur-2xl animate-float [animation-delay:-3s]" />
-      <div className="absolute bottom-[-20%] left-[30%] h-[480px] w-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(57,255,122,.06),transparent)] blur-2xl animate-float [animation-delay:-5s]" />
+      <div className="absolute -left-[10%] top-[10%] h-[520px] w-[520px] rounded-full bg-[radial-gradient(closest-side,rgba(57,255,122,.10),transparent)] blur-2xl animate-float max-sm:animate-none" />
+      <div className="absolute -right-[8%] top-[35%] h-[620px] w-[620px] rounded-full bg-[radial-gradient(closest-side,rgba(140,149,146,.14),transparent)] blur-2xl animate-float max-sm:animate-none [animation-delay:-3s]" />
+      <div className="absolute bottom-[-20%] left-[30%] h-[480px] w-[480px] rounded-full bg-[radial-gradient(closest-side,rgba(57,255,122,.06),transparent)] blur-2xl animate-float max-sm:animate-none [animation-delay:-5s]" />
     </div>
   );
 }
@@ -153,7 +169,7 @@ export function DeviceShowcase({ laptop, phone, tablet, className }: { laptop: R
       <div className="absolute inset-x-[8%] bottom-[2%] h-[18%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(57,255,122,.22),transparent)] blur-2xl" />
       <div className={cn('absolute inset-0 [transform-style:preserve-3d] transition-transform duration-[1200ms] ease-out', inView ? 'opacity-100' : 'opacity-0 [transform:translateY(30px)]')} style={{ transform: inView ? `rotateX(${rx}deg) rotateY(${ry}deg)` : undefined, transitionProperty: 'opacity' }}>
         {/* Laptop */}
-        <div className="absolute left-[12%] top-[6%] w-[70%] animate-float [transform-style:preserve-3d]">
+        <div className="absolute left-[12%] top-[6%] w-[70%] animate-float max-sm:animate-none [transform-style:preserve-3d]">
           <div className="relative [transform-style:preserve-3d]">
             {/* lid */}
             <div className="relative origin-bottom rounded-[14px] p-[1.6%] [transform:rotateX(-4deg)]" style={{ background: 'linear-gradient(160deg,#3A423F 0%,#1A1F1D 45%,#0A0D0C 100%)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 40px 80px -30px rgba(0,0,0,.8)' }}>
@@ -172,7 +188,7 @@ export function DeviceShowcase({ laptop, phone, tablet, className }: { laptop: R
         </div>
         {/* Tablet */}
         {tablet && (
-          <div className="absolute right-[1%] top-[24%] w-[22%] animate-float [animation-delay:-2.5s] [transform:translateZ(60px)_rotateY(-8deg)]">
+          <div className="absolute right-[1%] top-[24%] w-[22%] animate-float max-sm:animate-none [animation-delay:-2.5s] [transform:translateZ(60px)_rotateY(-8deg)]">
             <div className="rounded-[16px] p-[5%]" style={{ background: 'linear-gradient(150deg,#4B5551,#111513)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.18), 0 30px 60px -20px rgba(0,0,0,.85)' }}>
               <div className="relative aspect-[3/4] overflow-hidden rounded-[9px] bg-black">{tablet}<div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,.14),transparent_40%)]" /></div>
             </div>
@@ -180,17 +196,17 @@ export function DeviceShowcase({ laptop, phone, tablet, className }: { laptop: R
         )}
         {/* Phone */}
         {phone && (
-          <div className="absolute bottom-[8%] left-[2%] w-[15%] animate-float [animation-delay:-4s] [transform:translateZ(90px)_rotateY(10deg)]">
+          <div className="absolute bottom-[8%] left-[2%] w-[15%] animate-float max-sm:animate-none [animation-delay:-4s] [transform:translateZ(90px)_rotateY(10deg)]">
             <div className="rounded-[18px] p-[6%]" style={{ background: 'linear-gradient(150deg,#6B7470,#151A18)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,.22), 0 30px 60px -18px rgba(0,0,0,.9)' }}>
               <div className="relative aspect-[9/19] overflow-hidden rounded-[13px] bg-black">{phone}<span className="absolute left-1/2 top-[2.5%] h-[3.5%] w-[34%] -translate-x-1/2 rounded-full bg-black" /><div className="pointer-events-none absolute inset-0 bg-[linear-gradient(120deg,rgba(255,255,255,.16),transparent_45%)]" /></div>
             </div>
           </div>
         )}
         {/* Floating status chips */}
-        <div className="absolute right-[10%] top-[2%] animate-float [animation-delay:-1s] [transform:translateZ(120px)]">
+        <div className="absolute right-[10%] top-[2%] animate-float max-sm:animate-none [animation-delay:-1s] [transform:translateZ(120px)]">
           <div className="glass flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-medium text-ink shadow-lift dark:text-white"><span className="h-1.5 w-1.5 rounded-full bg-venom shadow-[0_0_10px_rgba(57,255,122,.9)]" />Published · SSL active</div>
         </div>
-        <div className="absolute bottom-[14%] right-[20%] animate-float [animation-delay:-3.5s] [transform:translateZ(140px)]">
+        <div className="absolute bottom-[14%] right-[20%] animate-float max-sm:animate-none [animation-delay:-3.5s] [transform:translateZ(140px)]">
           <div className="glass rounded-xl px-3 py-2 text-[11px] text-ink shadow-lift dark:text-white"><div className="t-eyebrow text-[9px] text-ink-faint dark:text-stealth-300">AI quality check</div><div className="mt-0.5 font-medium">13 of 13 passed</div></div>
         </div>
       </div>

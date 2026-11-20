@@ -1,4 +1,4 @@
-import { about, bento, blog, booking, contact, cta, defineTemplate, faq, features, footer, gallery, header, hero, logos, marquee, nav, newsletter, page, pricing, quotes, stats, team, text, theme } from '../dsl';
+import { PREMIUM_CSS, about, bento, blog, booking, contact, cta, defineTemplate, events, faq, features, footer, gallery, header, hero, image, logos, marquee, nav, newsletter, page, photo, pricing, products, quotes, stats, team, text, theme } from '../dsl';
 
 const appt = (name: string, duration: number, price: number, description: string, deposit = 0) => ({ name, description, kind: 'appointment' as const, duration, price, deposit, capacity: 1, staffIds: [] as string[], schedule: [], bufferMinutes: 10, active: true });
 const klass = (name: string, duration: number, price: number, capacity: number, schedule: [number, string][], description: string) => ({ name, description, kind: 'class' as const, duration, price, deposit: 0, capacity, staffIds: [], schedule: schedule.map(([day, time]) => ({ day, time })), bufferMinutes: 0, active: true });
@@ -7,27 +7,47 @@ const staff = (name: string, role: string) => ({ name, role, photo: `art:portrai
 // ============ FITNESS & WELLNESS ============
 export const ironDistrict = defineTemplate({
   id: 'iron-district', name: 'Iron District', tagline: 'Gym & strength club', category: 'Fitness & Wellness',
-  description: 'A loud, high-contrast gym site with class timetable booking, membership pricing, coaches and a free-trial offer.',
+  description: 'A loud, high-contrast gym site with gritty training photography, programme cards, live class booking, membership pricing, coaches and a free-trial offer.',
   industries: ['Gym', 'CrossFit', 'Strength training'], styles: ['Bold', 'Dark'], keywords: ['gym', 'fitness', 'crossfit', 'strength', 'personal trainer', 'bootcamp', 'training', 'workout'],
-  features: ['bookings', 'pricing'], defaultName: 'Iron District', featured: true, popularity: 85, addedAt: '2026-09-07',
-  palette: ['#0A0A0A', '#1F1F1F', '#5A5A5A', '#141414', '#FFD400'],
-  theme: theme({ primary: '#0A0A0A', accent: '#FFD400', background: '#0E0E0E', surface: '#181818', text: '#F2F2F2', headingFont: 'Bebas Neue', bodyFont: 'Barlow Condensed', radius: 'none' }),
-  globalStyles: { buttonStyle: 'sharp', headingScale: 1.12, customCss: '& .ewd-h1,& .ewd-h2,& .ewd-h3{text-transform:uppercase;font-weight:400;letter-spacing:.02em} & .ewd-btn-primary{color:#0A0A0A!important} & .ewd-lead{font-size:20px}' },
+  features: ['bookings', 'pricing'], defaultName: 'Iron District', featured: true, popularity: 92, addedAt: '2026-11-20',
+  palette: ['#0A0A0A', '#1C1C1C', '#5A5A5A', '#121212', '#FFD400'],
+  theme: theme({ primary: '#0A0A0A', accent: '#FFD400', background: '#0C0C0C', surface: '#161616', text: '#F2F2F2', headingFont: 'Bebas Neue', bodyFont: 'Barlow Condensed', radius: 'none' }),
+  globalStyles: { buttonStyle: 'sharp', headingScale: 1.35, customCss: PREMIUM_CSS + '& .ewd-h1,& .ewd-h2{text-transform:uppercase;letter-spacing:.01em;line-height:.92}& .ewd-btn{text-transform:uppercase;letter-spacing:.12em;font-weight:700}& .ewd-btn-primary{color:#0A0A0A}& .ewd-ratio img,& .ewd-bento-img img{filter:grayscale(.35) contrast(1.1)}& .ewd-bento-cell:hover .ewd-bento-img img{filter:none}' },
   pages: [
     page('Home', '/', [
       nav({ variant: 'dark', cta: ['Free trial', '/classes'] }),
-      hero({ layout: 'cover', eyebrow: 'Strength · Conditioning · Community', title: 'Stronger every single week.', sub: 'Coached classes, open gym and serious equipment. Your first week is free.', primary: ['Claim your free week', '/classes'], secondary: ['Memberships', '/memberships'], image: 'art:fitness:hero:1600x900' }, { full: true }),
-      marquee(['No contracts', 'Open 5am – 9pm', 'Coached every class', 'First week free'], { sep: '///', speed: 20 }, { bg: 'accent' }),
-      features({ variant: 'cards', title: 'Train your way', items: [['🏋️', 'Strength', 'Barbell programming for real progress.'], ['🔥', 'HIIT Conditioning', '45 minutes. Max effort. Every muscle.'], ['🥊', 'Boxing', 'Pads, bags and footwork.'], ['🧘', 'Mobility', 'Recover harder than you train.']] }),
-      stats([['1,200+', 'Members'], ['18', 'Classes a week'], ['9', 'Certified coaches'], ['5am', 'Doors open']], { variant: 'divided' }, { bg: 'muted' }),
-      quotes([['Lost 14 kg and gained a family. Best decision I’ve ever made.', 'Bongani M.', 'Member since 2023'], ['The coaches actually care about your form. No ego, just results.', 'Tasneem A.', 'Member since 2024']], { variant: 'cards' }),
-      cta({ variant: 'image', title: 'Your first week is on us', button: ['Book a free class', '/classes'], image: 'art:fitness:cta:1600x700' }),
-      footer({ variant: 'wordmark', socials: ['Instagram', 'TikTok'] }),
+      hero({ layout: 'cover', eyebrow: 'Strength · Conditioning · Community', title: 'Stronger every week.', sub: 'Coached classes, serious equipment and people who show up{{at}}. Your first week is on us.', primary: ['Claim your free week', '/classes'], secondary: ['See memberships', '/memberships'], image: photo('1517836357463-d25dfeac3438', 2200) }, { full: true }),
+      marquee(['No contracts', 'Coached every session', 'Open 05:00–21:00', 'First week free'], { sep: '■' }, { bg: 'accent' }),
+      bento({ eyebrow: 'Programmes', title: 'Train with purpose', items: [['Strength', 'Barbell programming for real, measurable progress.', photo('1605296867304-46d5465a13f1', 1400), 'large'], ['Conditioning', '45 minutes. Max effort.', photo('1758875569612-94d5e0f1a35f', 900), 'tall'], ['Boxing', 'Pads, bags and footwork.', photo('1526506118085-60ce8714f8c5', 900), 'small'], ['Open gym', 'Your session, our equipment.', photo('1689877020200-403d8542d95d', 900), 'small']] }, { pad: 'xl' }),
+      about({ variant: 'banner', eyebrow: 'The floor', title: 'Built for lifting.', text: 'Competition plates, calibrated bars, sleds, rigs and plenty of space. Everything you need — nothing you don’t.', image: photo('1778828494354-9b717d36dc99', 2000) }),
+      booking('This week’s classes', 'class', 'Book any class — your first week is free.', { bg: 'muted' }),
+      cta({ variant: 'image', title: 'Your first week is free.', text: 'No card. No contract. Just show up.', button: ['Start today', '/classes'], image: photo('1772450014622-1c209d012c2e', 2000) }),
+      footer({ variant: 'wordmark', tagline: 'Strength & conditioning club.', socials: ['Instagram', 'TikTok'] }),
     ]),
-    page('Classes', '/classes', [nav({ variant: 'dark', cta: ['Free trial', '/classes'] }), header('Class timetable', 'Book a spot — 16 per class.', { layout: 'minimal' }, { bg: 'default' }), booking('Book a class', 'class', 'Your first week is free — choose any class.'), footer({ variant: 'wordmark', socials: ['Instagram'] })]),
-    page('Memberships', '/memberships', [nav({ variant: 'dark', cta: ['Free trial', '/classes'] }), header('Memberships', 'No contracts. Cancel with 30 days’ notice.', {}, { bg: 'default' }), pricing({ plans: [{ name: 'Open gym', price: 'R450', period: '/month', features: ['24/7 gym access', 'Free weights & machines', 'App programming'], cta: ['Join', '/contact'] }, { name: 'Unlimited', price: 'R750', period: '/month', features: ['All classes', 'Open gym', 'Monthly InBody scan', 'Bring a friend free'], featured: true, cta: ['Join', '/contact'] }, { name: 'Personal training', price: 'R1,950', period: '/month', features: ['4 PT sessions', 'Custom nutrition plan', 'Unlimited classes'], cta: ['Join', '/contact'] }] }), faq([['Do I need experience?', 'No — every class is scaled to your level.'], ['Is there parking?', 'Yes, 60 free bays.']], 'FAQ', { bg: 'muted' }), footer({ variant: 'wordmark', socials: ['Instagram'] })]),
-    page('Coaches', '/coaches', [nav({ variant: 'dark', cta: ['Free trial', '/classes'] }), header('Coaches', 'Certified. Experienced. Slightly scary.', {}, { bg: 'default' }), team([['Jaco Steyn', 'Head Coach'], ['Lindiwe Khoza', 'Strength Coach'], ['Marco Rossi', 'Boxing Coach'], ['Amahle Sithole', 'Mobility Coach']], ''), footer({ variant: 'wordmark', socials: ['Instagram'] })]),
-    page('Contact', '/contact', [nav({ variant: 'dark' }), contact({ title: 'Join Iron District', form: 'Membership enquiry' }), footer({ variant: 'wordmark', socials: ['Instagram'] })]),
+    page('Classes', '/classes', [
+      nav({ variant: 'dark', cta: ['Free trial', '/classes'] }),
+      header('Classes', 'Coached sessions for every level.', { layout: 'cover', image: photo('1761839258420-5c3e2f2e2a74', 2000) }),
+      booking('Book a class', 'class', 'Your first week is free — choose any class.'),
+      footer({ variant: 'wordmark', tagline: 'Strength & conditioning club.', socials: ['Instagram', 'TikTok'] }),
+    ]),
+    page('Memberships', '/memberships', [
+      nav({ variant: 'dark', cta: ['Free trial', '/classes'] }),
+      header('Memberships', 'Simple pricing. Cancel any time.'),
+      pricing({ plans: [{ name: 'Open gym', price: 'R450', period: '/month', features: ['Open gym access', 'Free weights & machines', 'App programming'], cta: ['Join', '/contact'] }, { name: 'Unlimited', price: 'R750', period: '/month', features: ['All classes', 'Open gym', 'Monthly progress check-in', 'Bring a friend free'], featured: true, cta: ['Join', '/contact'] }, { name: 'Personal training', price: 'R1 800', period: '/month', features: ['4 one-on-one sessions', 'Custom programme', 'Nutrition guidance'], cta: ['Enquire', '/contact'] }] }),
+      faq([['Is there a joining fee?', 'No joining fee and no contracts.'], ['Can I freeze my membership?', 'Yes — up to two months a year.'], ['I’m a beginner. Is that OK?', 'Absolutely. Every class is coached and scaled to you.']], 'Questions', { bg: 'muted' }),
+      footer({ variant: 'wordmark', tagline: 'Strength & conditioning club.', socials: ['Instagram', 'TikTok'] }),
+    ]),
+    page('Coaches', '/coaches', [
+      nav({ variant: 'dark', cta: ['Free trial', '/classes'] }),
+      header('Coaches', 'Qualified, experienced and invested in your progress.'),
+      team([['Coach Thabo', 'Head coach · Strength', photo('1581009146145-b5ef050c2e1e', 800, 1000)], ['Coach Mia', 'Conditioning', photo('1722925541142-5db2668ca492', 800, 1000)], ['Coach Leon', 'Boxing', photo('1526506118085-60ce8714f8c5', 800, 1000)]], ''),
+      footer({ variant: 'wordmark', tagline: 'Strength & conditioning club.', socials: ['Instagram', 'TikTok'] }),
+    ]),
+    page('Contact', '/contact', [
+      nav({ variant: 'dark' }),
+      contact({ title: 'Join the club', text: 'Tell us your goals and we’ll set up your first week.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', true], ['Your goals', 'textarea', false]], submit: 'Get started', form: 'Membership enquiry' }),
+      footer({ variant: 'wordmark', tagline: 'Strength & conditioning club.', socials: ['Instagram', 'TikTok'] }),
+    ]),
   ],
   business: { services: [
     klass('HIIT Conditioning', 45, 0, 16, [[1, '05:30'], [3, '05:30'], [5, '05:30'], [2, '18:00'], [4, '18:00']], 'High-intensity interval training.'),
