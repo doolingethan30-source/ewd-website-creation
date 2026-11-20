@@ -84,7 +84,7 @@ export const ignite = defineTemplate({
       hero({ layout: 'wave', eyebrow: 'Fridays · 18:30 · Grades 8–12', title: 'Faith. Friends. Fire.', sub: 'The best night of your week — games, worship, real talk and food. Bring a friend.', primary: ['Get camp tickets', '/events'], secondary: ['Info for parents', '/parents'] }, { full: true }),
       marquee(['Friday nights', 'Summer camp', 'Small groups', 'Worship', 'Pizza'], { sep: '🔥', speed: 18 }, { bg: 'accent' }),
       countdown('Summer camp starts in', 'Four days, 300 students, one life-changing weekend.', 40, ['Book your spot', '/events'], { bg: 'muted' }),
-      bento({ title: 'What we do', items: [['Friday Nights', 'Games, worship and a message that’s real.', 'art:stage:b1', 'large'], ['Small Groups', 'Same people, every week, going deeper.', 'art:mesh:b2', 'tall'], ['Camps', 'Two camps a year you’ll never forget.', 'art:mountain:b3', 'wide'], ['Serve', 'Outreach days across the city.', '', 'small']] }),
+      bento({ title: 'What we do', items: [['Friday Nights', 'Games, worship and a message that’s real.', photo('1459749411175-04bf5292ceea', 1000), 'large'], ['Small Groups', 'Same people, every week, going deeper.', 'art:mesh:b2', 'tall'], ['Camps', 'Two camps a year you’ll never forget.', photo('1547471080-7cc2caa01a7e', 1000), 'wide'], ['Serve', 'Outreach days across the city.', '', 'small']] }),
       events('Coming up', '', 4),
       footer({ variant: 'wordmark', socials: ['Instagram', 'TikTok', 'YouTube'], bg: 'default' }),
     ]),
@@ -92,8 +92,8 @@ export const ignite = defineTemplate({
     page('Parents', '/parents', [nav({ variant: 'floating', cta: ['Camp tickets', '/events'] }), header('For parents', 'Everything you need to know.', {}, { bg: 'default' }), faq([['Is it safe?', 'All leaders are screened, trained and police-cleared. We follow a strict safeguarding policy.'], ['What time does it finish?', 'Friday nights end at 21:00. Please collect your child at the front entrance.'], ['Does it cost anything?', 'Friday nights are free. Camps have a fee — bursaries are available.']]), contact({ title: 'Questions? Talk to our youth pastor', form: 'Parent enquiry' }, { bg: 'muted' }), footer({ variant: 'wordmark', socials: ['Instagram'], bg: 'default' })]),
   ],
   business: { events: [
-    ev('Summer Camp', 'Four days of adventure, worship and friendship.', 40, '15:00', '17:00', 'Hartbeespoort Camp', 'art:mountain:e1', [{ name: 'Early bird', price: 1250, quantity: 150 }, { name: 'Standard', price: 1450, quantity: 150 }]),
-    ev('Glow Party Friday', 'Wear white. Bring a friend.', 5, '18:30', '21:00', 'Youth hall', 'art:stage:e2', [{ name: 'Free entry', price: 0, quantity: 300 }], true),
+    ev('Summer Camp', 'Four days of adventure, worship and friendship.', 40, '15:00', '17:00', 'Hartbeespoort Camp', photo('1535940360221-641a69c43bac', 1000), [{ name: 'Early bird', price: 1250, quantity: 150 }, { name: 'Standard', price: 1450, quantity: 150 }]),
+    ev('Glow Party Friday', 'Wear white. Bring a friend.', 5, '18:30', '21:00', 'Youth hall', photo('1563841930606-67e2bce48b78', 1000), [{ name: 'Free entry', price: 0, quantity: 300 }], true),
   ] },
 });
 
@@ -108,24 +108,24 @@ export const livingWaters = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Donate', '/give'] }),
-      hero({ layout: 'framed', eyebrow: 'Clean water · Food security · Hope', title: 'Every community deserves living water.', sub: 'We drill boreholes, run feeding schemes and support local churches across rural Southern Africa.', primary: ['Give today', '/give'], secondary: ['Our impact', '/impact'], image: 'art:photo:hero:1600x900' }, { pad: 'md', full: true }),
+      hero({ layout: 'framed', eyebrow: 'Clean water · Food security · Hope', title: 'Every community deserves living water.', sub: 'We drill boreholes, run feeding schemes and support local churches across rural Southern Africa.', primary: ['Give today', '/give'], secondary: ['Our impact', '/impact'], image: photo('1470229722913-7c0e2dbbafd3', 1600) }, { pad: 'md', full: true }),
       stats([['142', 'Boreholes drilled'], ['38,000', 'People with clean water'], ['1.2M', 'Meals served'], ['89c', 'Of every R1 to the field']], { variant: 'divided' }),
-      about({ variant: 'banner', eyebrow: 'Stories', title: '“Now my children go to school instead of walking for water.”', text: 'Before the borehole, Mama Nomsa’s daughters walked 6 km each morning to fetch water. Today they’re top of their class. This is what your giving makes possible.', image: 'art:photo:story' }, { bg: 'muted' }),
+      about({ variant: 'banner', eyebrow: 'Stories', title: '“Now my children go to school instead of walking for water.”', text: 'Before the borehole, Mama Nomsa’s daughters walked 6 km each morning to fetch water. Today they’re top of their class. This is what your giving makes possible.', image: photo('1565035010268-a3816f98589a', 1600) }, { bg: 'muted' }),
       pricing({ title: 'Choose your impact', plans: [{ name: 'Feed a child', price: 'R150', period: '/month', features: ['20 nutritious meals', 'Monthly update'], cta: ['Give', '/give'] }, { name: 'Water champion', price: 'R500', period: '/month', features: ['Maintains a borehole', 'Quarterly field report', 'Name on the plaque'], featured: true, cta: ['Give', '/give'] }, { name: 'Fund a borehole', price: 'R85,000', period: 'once-off', features: ['Water for 300 people', 'Opening ceremony invite', 'Photo & GPS report'], cta: ['Contact us', '/contact'] }] }),
       blog('Field updates', 3, { bg: 'muted' }),
       newsletter('Stories of hope', 'A monthly email from the field.', 'Subscribe'),
       footer({ tagline: 'Registered NPO · Section 18A tax receipts issued.', socials: ['Facebook', 'Instagram', 'YouTube'] }),
     ]),
-    page('Impact', '/impact', [nav({ cta: ['Donate', '/give'] }), header('Our impact', 'Transparent, measurable and local.'), features({ variant: 'numbered', items: [['01', 'Clean water', 'Solar-powered boreholes maintained by trained local teams.'], ['02', 'Food security', 'Daily meals at 24 early-childhood centres.'], ['03', 'Church partnership', 'Equipping 60 rural pastors as community leaders.']] }), gallery({ variant: 'carousel', images: [['art:photo:i1'], ['art:mountain:i2'], ['art:photo:i3'], ['art:beach:i4']] }, { bg: 'muted' }), footer({ socials: ['Facebook'] })]),
+    page('Impact', '/impact', [nav({ cta: ['Donate', '/give'] }), header('Our impact', 'Transparent, measurable and local.'), features({ variant: 'numbered', items: [['01', 'Clean water', 'Solar-powered boreholes maintained by trained local teams.'], ['02', 'Food security', 'Daily meals at 24 early-childhood centres.'], ['03', 'Church partnership', 'Equipping 60 rural pastors as community leaders.']] }), gallery({ variant: 'carousel', images: [[photo('1514525253161-7a46d19cd819', 1000)], [photo('1621139261252-27d1a67449f4', 1000)], [photo('1576514129883-2f1d47a65da6', 1000)], [photo('1603477849227-705c424d1d80', 1000)]] }, { bg: 'muted' }), footer({ socials: ['Facebook'] })]),
     page('Give', '/give', [nav(), header('Give', 'Section 18A tax certificates issued for all South African donations.'), text('Bank details', 'Living Waters Ministries NPC · Your bank · Account number · Reference: your email', { align: 'center', width: 'narrow' }), contact({ title: 'Set up a monthly gift', fields: [['Name', 'text', true], ['Email', 'email', true], ['Monthly amount', 'text', true], ['Message', 'textarea', false]], submit: 'Start giving', form: 'Donation pledge' }, { bg: 'muted' }), footer({ socials: ['Facebook'] })]),
     page('Updates', '/blog', [nav({ cta: ['Donate', '/give'] }), header('Field updates'), blog('All updates', 9), footer({ socials: ['Facebook'] })]),
     page('Volunteer', '/contact', [nav({ cta: ['Donate', '/give'] }), contact({ title: 'Volunteer with us', text: 'Join an outreach trip or help from home.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', false], ['How would you like to help?', 'textarea', true]], form: 'Volunteer' }), footer({ socials: ['Facebook'] })]),
   ],
   navExclude: ['/give'],
   posts: [
-    { title: 'Borehole #142 is flowing!', excerpt: 'Celebrating with the community of Ga-Mashashane.', content: 'Last week the whole village gathered as water reached the surface.', cover: 'art:photo:u1', author: 'Field team' },
-    { title: 'Winter feeding drive', excerpt: '10,000 extra meals this July.', content: 'Thanks to you, no child went hungry this winter.', cover: 'art:plate:u2', author: 'Field team' },
-    { title: 'Training pastors as community leaders', excerpt: 'Our third leadership school.', content: '24 pastors graduated this month.', cover: 'art:books:u3', author: 'Field team' },
+    { title: 'Borehole #142 is flowing!', excerpt: 'Celebrating with the community of Ga-Mashashane.', content: 'Last week the whole village gathered as water reached the surface.', cover: photo('1524368535928-5b5e00ddc76b', 1000), author: 'Field team' },
+    { title: 'Winter feeding drive', excerpt: '10,000 extra meals this July.', content: 'Thanks to you, no child went hungry this winter.', cover: photo('1414235077428-338989a2e8c0', 1000), author: 'Field team' },
+    { title: 'Training pastors as community leaders', excerpt: 'Our third leadership school.', content: '24 pastors graduated this month.', cover: photo('1577896851231-70ef18881754', 1000), author: 'Field team' },
   ],
 });
 
@@ -141,7 +141,7 @@ export const brightMinds = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Apply now', '/admissions'] }),
-      hero({ layout: 'collage', eyebrow: 'Grade R – Grade 7 · Admissions open for 2027', title: 'Where curious kids become confident learners.', sub: 'Small classes, inspiring teachers and room to play, explore and grow{{at}}.', primary: ['Book a school tour', '/admissions'], secondary: ['Our programmes', '/programmes'], image: 'art:books:h1', image2: 'art:pattern:h2', image3: 'art:portrait:h3' }),
+      hero({ layout: 'collage', eyebrow: 'Grade R – Grade 7 · Admissions open for 2027', title: 'Where curious kids become confident learners.', sub: 'Small classes, inspiring teachers and room to play, explore and grow{{at}}.', primary: ['Book a school tour', '/admissions'], secondary: ['Our programmes', '/programmes'], image: photo('1509062522246-3755977927d7', 1000), image2: 'art:pattern:h2', image3: 'art:portrait:h3' }),
       stats([['1:18', 'Teacher ratio'], ['100%', 'Matric pass (sister school)'], ['24', 'Extra-murals'], ['6 ha', 'Green campus']], { variant: 'cards' }),
       features({ variant: 'cards', title: 'Learning, the joyful way', items: [['📚', 'Strong foundations', 'Literacy and numeracy that build lifelong confidence.'], ['🔬', 'STEM labs', 'Robotics, coding and science from Grade 1.'], ['🎨', 'Arts & music', 'Every child learns an instrument.'], ['⚽', 'Sport', 'Swimming, netball, soccer and cricket.']] }, { bg: 'muted' }),
       events('Open days & events', '', 3),
@@ -149,14 +149,14 @@ export const brightMinds = defineTemplate({
       cta({ variant: 'split', title: 'Come and see us in action', text: 'Tours every Tuesday and Thursday morning.', button: ['Book a tour', '/admissions'] }, { bg: 'primary' }),
       footer({ tagline: 'An independent primary school.', socials: ['Facebook', 'Instagram'] }),
     ]),
-    page('Programmes', '/programmes', [nav({ cta: ['Apply now', '/admissions'] }), header('Programmes', 'From Grade R to Grade 7.'), features({ variant: 'numbered', items: [['R', 'Foundation phase', 'Play-based learning with phonics and number sense.'], ['4', 'Intermediate phase', 'Project-based learning across subjects.'], ['7', 'Senior phase', 'High-school readiness and leadership.']] }), gallery({ variant: 'grid', title: 'Campus life', images: [['art:books:g1'], ['art:pattern:g2'], ['art:fitness:g3'], ['art:interior:g4'], ['art:botanical:g5'], ['art:photo:g6']] }, { bg: 'muted' }), footer({ socials: ['Facebook'] })]),
+    page('Programmes', '/programmes', [nav({ cta: ['Apply now', '/admissions'] }), header('Programmes', 'From Grade R to Grade 7.'), features({ variant: 'numbered', items: [['R', 'Foundation phase', 'Play-based learning with phonics and number sense.'], ['4', 'Intermediate phase', 'Project-based learning across subjects.'], ['7', 'Senior phase', 'High-school readiness and leadership.']] }), gallery({ variant: 'grid', title: 'Campus life', images: [[photo('1581726707445-75cbe4efc586', 1000)], ['art:pattern:g2'], [photo('1570616969692-54d6ba3d0397', 1000)], [photo('1524178232363-1fb2b075b655', 1000)], [photo('1584589167171-541ce45f1eea', 1000)], [photo('1561089489-f13d5e730d72', 1000)]] }, { bg: 'muted' }), footer({ socials: ['Facebook'] })]),
     page('Admissions', '/admissions', [nav(), header('Admissions', 'Applications for 2027 close 30 June.'), pricing({ title: 'Annual fees (2027)', plans: [{ name: 'Grade R', price: 'R48,000', period: '/year', features: ['Half-day option available', 'Aftercare optional'] }, { name: 'Grades 1–3', price: 'R62,000', period: '/year', features: ['Includes stationery', 'Swimming lessons'], featured: true }, { name: 'Grades 4–7', price: 'R71,000', period: '/year', features: ['Includes iPad programme', 'Camps'] }] }), contact({ title: 'Admissions enquiry', fields: [['Parent name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', true], ['Child’s name & grade', 'text', true], ['Questions', 'textarea', false]], submit: 'Send enquiry', form: 'Admissions' }, { bg: 'muted' }), footer({ socials: ['Facebook'] })]),
     page('News', '/blog', [nav({ cta: ['Apply now', '/admissions'] }), header('School news'), blog('Latest news', 9), footer({ socials: ['Facebook'] })]),
   ],
-  business: { events: [ev('Open Day', 'Meet teachers, tour classrooms and enjoy a coffee.', 12, '09:00', '12:00', 'Main campus', 'art:books:e1', [{ name: 'Free RSVP', price: 0, quantity: 150 }], true), ev('Grade R Info Evening', 'Everything new parents need to know.', 20, '18:00', '19:30', 'School hall', 'art:pattern:e2', [{ name: 'Free RSVP', price: 0, quantity: 80 }], true)] },
+  business: { events: [ev('Open Day', 'Meet teachers, tour classrooms and enjoy a coffee.', 12, '09:00', '12:00', 'Main campus', photo('1638957835514-224c57ffe617', 1000), [{ name: 'Free RSVP', price: 0, quantity: 150 }], true), ev('Grade R Info Evening', 'Everything new parents need to know.', 20, '18:00', '19:30', 'School hall', 'art:pattern:e2', [{ name: 'Free RSVP', price: 0, quantity: 80 }], true)] },
   posts: [
     { title: 'Robotics team wins provincial final', excerpt: 'Our Grade 6s take gold!', content: 'Congratulations to our robotics team.', cover: 'art:dashboard:n1', author: 'Principal' },
-    { title: 'Swimming gala results', excerpt: 'A splashing success.', content: 'Well done to every swimmer.', cover: 'art:beach:n2', author: 'Sports department' },
+    { title: 'Swimming gala results', excerpt: 'A splashing success.', content: 'Well done to every swimmer.', cover: photo('1535262412227-85541e910204', 1000), author: 'Sports department' },
   ],
 });
 
@@ -205,7 +205,7 @@ export const linguaLab = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Book a lesson', '/book'] }),
-      hero({ layout: 'split', eyebrow: 'Online & in person', title: 'Lessons that finally make it click.', sub: 'One-on-one tutoring in maths, science and languages — from Grade 4 to adult learners.', primary: ['Book a trial lesson', '/book'], secondary: ['Pricing', '/pricing'], image: 'art:books:hero', shape: 'blob' }),
+      hero({ layout: 'split', eyebrow: 'Online & in person', title: 'Lessons that finally make it click.', sub: 'One-on-one tutoring in maths, science and languages — from Grade 4 to adult learners.', primary: ['Book a trial lesson', '/book'], secondary: ['Pricing', '/pricing'], image: photo('1527822618093-743f3e57977c', 1600), shape: 'blob' }),
       features({ variant: 'cards', title: 'Subjects', items: [['➗', 'Mathematics', 'Grades 4–12, including Maths Literacy.'], ['🧪', 'Physical Science', 'Exam prep and concept clarity.'], ['🗣️', 'English & Afrikaans', 'Reading, writing and conversation.'], ['🌍', 'French, Spanish & isiZulu', 'Conversational courses for all ages.']] }, { bg: 'muted' }),
       stats([['+21%', 'Average mark improvement'], ['350+', 'Learners'], ['4.9★', 'Parent rating']], { variant: 'plain' }),
       team([['Ms Lerato Dlamini', 'Maths & Science'], ['Mr Johan Smit', 'Afrikaans'], ['Mme Claire Dubois', 'French'], ['Mr Sanele Ngcobo', 'isiZulu']], 'Our tutors', { bg: 'muted' }),
@@ -231,10 +231,10 @@ export const soundwave = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'minimal', cta: ['Tickets', '/tickets'] }),
-      hero({ layout: 'cover', eyebrow: '3 days · 4 stages · 60 artists', title: 'Turn it up.', sub: 'The biggest weekend of the summer returns{{at}}. Camping, art, food and music until sunrise.', primary: ['Get tickets', '/tickets'], secondary: ['Line-up', '/lineup'], image: 'art:stage:hero:1600x900' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: '3 days · 4 stages · 60 artists', title: 'Turn it up.', sub: 'The biggest weekend of the summer returns{{at}}. Camping, art, food and music until sunrise.', primary: ['Get tickets', '/tickets'], secondary: ['Line-up', '/lineup'], image: photo('1540039155733-5bb30b53aa14', 1600) }, { full: true }),
       marquee(['Black Coffee', 'Sho Madjozi', 'Goldfish', 'Msaki', 'Shortstraw', 'Desmond & The Tutus', 'Nasty C'], { sep: '✺', speed: 24 }, { bg: 'accent' }),
       countdown('Gates open in', 'Early-bird tickets almost gone.', 60, ['Grab tickets', '/tickets'], { pad: 'lg' }),
-      bento({ items: [['Four stages', 'House, hip-hop, indie and acoustic.', 'art:stage:b1', 'large'], ['Camping', 'Glamping tents & caravan sites.', 'art:mountain:b2', 'tall'], ['Food village', '40 vendors, vegan friendly.', '', 'small'], ['Art trail', 'Installations by local artists.', 'art:pattern:b4', 'wide']] }, { bg: 'muted' }),
+      bento({ items: [['Four stages', 'House, hip-hop, indie and acoustic.', photo('1506157786151-b8491531f063', 1000), 'large'], ['Camping', 'Glamping tents & caravan sites.', photo('1646199805006-30626c687037', 1000), 'tall'], ['Food village', '40 vendors, vegan friendly.', '', 'small'], ['Art trail', 'Installations by local artists.', 'art:pattern:b4', 'wide']] }, { bg: 'muted' }),
       events('Tickets', 'All prices include booking fees. No refunds; transfers allowed.', 3),
       newsletter('Be first in line', 'Line-up drops, ticket releases and secret sets.', 'Notify me', { bg: 'accent' }),
       footer({ variant: 'wordmark', socials: ['Instagram', 'TikTok', 'X'], bg: 'default' }),
@@ -243,9 +243,9 @@ export const soundwave = defineTemplate({
     page('Tickets', '/tickets', [nav({ variant: 'minimal' }), header('Tickets', 'Choose your pass.', {}, { bg: 'default' }), events('Passes', '', 6), faq([['Is there an age limit?', '18+ only. Valid ID required.'], ['Can I bring my own drinks?', 'No outside alcohol. Water bottles welcome — free refill stations on site.'], ['Is it cashless?', 'Yes, card and tap-to-pay only.']], 'FAQ', { bg: 'muted' }), footer({ variant: 'wordmark', socials: ['Instagram'], bg: 'default' })]),
   ],
   business: { events: [
-    ev('Weekend Pass', 'Friday to Sunday, all stages.', 60, '12:00', '23:59', 'Festival grounds', 'art:stage:t1', [{ name: 'Early bird', price: 1450, quantity: 1000 }, { name: 'General', price: 1850, quantity: 4000 }, { name: 'VIP', price: 3900, quantity: 300 }]),
-    ev('Saturday Day Pass', 'Saturday only.', 61, '12:00', '23:59', 'Festival grounds', 'art:stage:t2', [{ name: 'Day pass', price: 850, quantity: 2000 }]),
-    ev('Camping add-on', 'Pitch your tent for the weekend.', 60, '10:00', '12:00', 'Camp village', 'art:mountain:t3', [{ name: 'Camping', price: 450, quantity: 800 }]),
+    ev('Weekend Pass', 'Friday to Sunday, all stages.', 60, '12:00', '23:59', 'Festival grounds', photo('1558620013-a08999547a36', 1000), [{ name: 'Early bird', price: 1450, quantity: 1000 }, { name: 'General', price: 1850, quantity: 4000 }, { name: 'VIP', price: 3900, quantity: 300 }]),
+    ev('Saturday Day Pass', 'Saturday only.', 61, '12:00', '23:59', 'Festival grounds', photo('1488036106564-87ecb155bb15', 1000), [{ name: 'Day pass', price: 850, quantity: 2000 }]),
+    ev('Camping add-on', 'Pitch your tent for the weekend.', 60, '10:00', '12:00', 'Camp village', photo('1673285226140-5371467671a2', 1000), [{ name: 'Camping', price: 450, quantity: 800 }]),
   ] },
 });
 
@@ -260,7 +260,7 @@ export const futureForward = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Register', '/tickets'] }),
-      hero({ layout: 'editorial', eyebrow: '14–15 May · Cape Town ICC', title: 'Africa’s summit for builders of the future.', sub: 'Two days of talks, workshops and connections on AI, fintech and climate tech. 2,000 founders, investors and operators.', primary: ['Register now', '/tickets'], secondary: ['View agenda', '/agenda'], image: 'art:stage:hero' }),
+      hero({ layout: 'editorial', eyebrow: '14–15 May · Cape Town ICC', title: 'Africa’s summit for builders of the future.', sub: 'Two days of talks, workshops and connections on AI, fintech and climate tech. 2,000 founders, investors and operators.', primary: ['Register now', '/tickets'], secondary: ['View agenda', '/agenda'], image: photo('1470229538611-16ba8c7ffbd7', 1600) }),
       stats([['2,000', 'Attendees'], ['80', 'Speakers'], ['40', 'Workshops'], ['300', 'Investors']], { variant: 'divided' }, { bg: 'muted' }),
       team([['Dr Aisha Bello', 'CEO, Kora AI'], ['Ryan Naidoo', 'Partner, Savannah VC'], ['Zanele Mbeki', 'Founder, SunGrid'], ['Tomás Ferreira', 'CTO, PayLoop']], 'Featured speakers'),
       logos(['Northwind', 'Kestrel Bank', 'Cloudnine', 'Lumio Group', 'Brightline'], 'Partners'),
@@ -270,7 +270,7 @@ export const futureForward = defineTemplate({
     page('Agenda', '/agenda', [nav({ cta: ['Register', '/tickets'] }), header('Agenda', 'Day one · 14 May'), features({ variant: 'list', items: [['08:30', 'Registration & coffee', 'Foyer'], ['09:30', 'Opening keynote: The African AI decade', 'Dr Aisha Bello · Main hall'], ['11:00', 'Panel: Funding in a tight market', 'Savannah VC, Knife Capital · Main hall'], ['14:00', 'Workshops', 'Five parallel tracks'], ['17:30', 'Networking drinks', 'Terrace']] }), footer({ socials: ['LinkedIn'] })]),
     page('Tickets', '/tickets', [nav(), header('Tickets'), events('Choose a pass', '', 6), contact({ title: 'Group bookings & sponsorship', form: 'Sponsorship' }, { bg: 'muted' }), footer({ socials: ['LinkedIn'] })]),
   ],
-  business: { events: [ev('Future Forward Summit 2-day pass', 'Full access to talks, workshops and networking.', 90, '08:30', '18:00', 'Cape Town ICC', 'art:stage:c1', [{ name: 'Startup', price: 2900, quantity: 600 }, { name: 'Standard', price: 5900, quantity: 1200 }, { name: 'Investor', price: 9500, quantity: 200 }])] },
+  business: { events: [ev('Future Forward Summit 2-day pass', 'Full access to talks, workshops and networking.', 90, '08:30', '18:00', 'Cape Town ICC', photo('1499364615650-ec38552f4f34', 1000), [{ name: 'Startup', price: 2900, quantity: 600 }, { name: 'Standard', price: 5900, quantity: 1200 }, { name: 'Investor', price: 9500, quantity: 200 }])] },
 });
 
 export const velvet = defineTemplate({
@@ -284,14 +284,14 @@ export const velvet = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'centered', cta: ['Enquire', '/contact'] }),
-      hero({ layout: 'split', eyebrow: 'Weddings · Celebrations · Corporate', title: 'Unforgettable, down to the last detail.', sub: 'Full planning, design and on-the-day coordination for events that feel effortless.', primary: ['Start planning', '/contact'], secondary: ['Portfolio', '/portfolio'], image: 'art:botanical:hero', shape: 'arch' }),
-      gallery({ variant: 'masonry', images: [['art:botanical:g1'], ['art:interior:g2'], ['art:plate:g3'], ['art:photo:g4'], ['art:botanical:g5']] }, { bg: 'muted' }),
+      hero({ layout: 'split', eyebrow: 'Weddings · Celebrations · Corporate', title: 'Unforgettable, down to the last detail.', sub: 'Full planning, design and on-the-day coordination for events that feel effortless.', primary: ['Start planning', '/contact'], secondary: ['Portfolio', '/portfolio'], image: photo('1520854221256-17451cc331bf', 1600), shape: 'arch' }),
+      gallery({ variant: 'masonry', images: [[photo('1532712938310-34cb3982ef74', 1000)], [photo('1606744888344-493238951221', 1000)], [photo('1572715376701-98568319fd0b', 1000)], [photo('1573676048035-9c2a72b6a12a', 1000)], [photo('1537633552985-df8429e8048b', 1000)]] }, { bg: 'muted' }),
       features({ variant: 'numbered', title: 'How we work', items: [['I', 'Discover', 'Your story, style and priorities.'], ['II', 'Design', 'Mood boards, floor plans and suppliers.'], ['III', 'Deliver', 'We run the day so you can live it.']] }),
       quotes([['Velvet turned our vision into something more beautiful than we imagined.', 'Naledi & Chris', 'Wedding, Stellenbosch'], ['Our product launch was flawless.', 'Marketing Director', 'Luxury retail brand']], { variant: 'spotlight', avatars: false }, { bg: 'muted' }),
-      cta({ variant: 'image', title: 'Now booking 2027', button: ['Enquire', '/contact'], image: 'art:botanical:cta:1600x700' }),
+      cta({ variant: 'image', title: 'Now booking 2027', button: ['Enquire', '/contact'], image: photo('1604017011826-d3b4c23f8914', 1600) }),
       footer({ variant: 'compact', socials: ['Instagram', 'Pinterest'] }),
     ]),
-    page('Portfolio', '/portfolio', [nav({ variant: 'centered', cta: ['Enquire', '/contact'] }), header('Portfolio'), gallery({ variant: 'grid', images: [['art:botanical:p1', 'Garden wedding'], ['art:interior:p2', 'Gala dinner'], ['art:plate:p3', 'Long-table dinner'], ['art:stage:p4', 'Product launch'], ['art:botanical:p5', 'Elopement'], ['art:photo:p6', 'Vineyard reception']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
+    page('Portfolio', '/portfolio', [nav({ variant: 'centered', cta: ['Enquire', '/contact'] }), header('Portfolio'), gallery({ variant: 'grid', images: [[photo('1519741196428-6a2175fa2557', 1000), 'Garden wedding'], [photo('1618219908412-a29a1bb7b86e', 1000), 'Gala dinner'], [photo('1476224203421-9ac39bcb3327', 1000), 'Long-table dinner'], [photo('1515175192010-cf3250992719', 1000), 'Product launch'], [photo('1623783356340-95375aac85ce', 1000), 'Elopement'], [photo('1533091090875-1ff4acc497dd', 1000), 'Vineyard reception']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Packages', '/packages', [nav({ variant: 'centered', cta: ['Enquire', '/contact'] }), header('Planning packages'), pricing({ plans: [{ name: 'Day coordination', price: 'R15,000', features: ['Supplier liaison', 'Run sheet', 'On-the-day team'], cta: ['Enquire', '/contact'] }, { name: 'Partial planning', price: 'R35,000', features: ['Supplier sourcing', 'Design concept', 'Budget management', 'Day coordination'], featured: true, cta: ['Enquire', '/contact'] }, { name: 'Full planning', price: 'From R65,000', features: ['Everything, start to finish', 'Unlimited meetings', 'Bespoke design'], cta: ['Enquire', '/contact'] }] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Contact', '/contact', [nav({ variant: 'centered' }), contact({ title: 'Tell us about your event', fields: [['Name', 'text', true], ['Email', 'email', true], ['Phone', 'tel', true], ['Event type & date', 'text', true], ['Guest count & budget', 'text', false], ['Your vision', 'textarea', false]], submit: 'Send enquiry', form: 'Event enquiry' }), footer({ variant: 'compact', socials: ['Instagram'] })]),
   ],

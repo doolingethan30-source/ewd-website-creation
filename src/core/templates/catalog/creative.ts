@@ -107,7 +107,7 @@ export const signalGrowth = defineTemplate({
       footer({ tagline: 'Performance marketing for growing businesses.', socials: ['LinkedIn', 'Instagram'] }),
     ]),
     page('Pricing', '/pricing', [nav({ cta: ['Free audit', '/audit'] }), header('Packages', 'Month-to-month. Ad spend billed separately.'), pricing({ plans: [{ name: 'Local', price: 'R6,500', period: '/mo', features: ['Google Business Profile', 'Local SEO', 'Google Ads (1 campaign)', 'Monthly report'] }, { name: 'Growth', price: 'R14,900', period: '/mo', features: ['Everything in Local', 'Meta & TikTok ads', '8 social creatives', 'Live dashboard', 'Fortnightly call'], featured: true }, { name: 'Scale', price: 'R29,000', period: '/mo', features: ['Everything in Growth', 'Content & link building', 'CRO testing', 'Dedicated strategist'] }] }), faq([['Is there a minimum term?', 'No lock-in. We earn your business every month.'], ['What ad budget do I need?', 'We recommend at least R5,000/month to start.']], 'FAQs', { bg: 'muted' }), footer({ socials: ['LinkedIn'] })]),
-    page('Results', '/results', [nav({ cta: ['Free audit', '/audit'] }), header('Case studies', 'Real numbers from real clients.'), bento({ items: [['Swart Engineering', 'Leads +212% in 4 months via Google Ads and SEO.', 'art:dashboard:c1', 'large'], ['Bloom Florists', 'ROAS 5.1× on Mother’s Day campaigns.', 'art:botanical:c2', 'tall'], ['Urban Gym', '400 new members from TikTok.', 'art:fitness:c3', 'wide'], ['Cape Motors', 'Cost per test drive -38%.', '', 'small']] }), footer({ socials: ['LinkedIn'] })]),
+    page('Results', '/results', [nav({ cta: ['Free audit', '/audit'] }), header('Case studies', 'Real numbers from real clients.'), bento({ items: [['Swart Engineering', 'Leads +212% in 4 months via Google Ads and SEO.', 'art:dashboard:c1', 'large'], ['Bloom Florists', 'ROAS 5.1× on Mother’s Day campaigns.', photo('1503149779833-1de50ebe5f8a', 1000), 'tall'], ['Urban Gym', '400 new members from TikTok.', photo('1579454566790-f9e5697ddf36', 1000), 'wide'], ['Cape Motors', 'Cost per test drive -38%.', '', 'small']] }), footer({ socials: ['LinkedIn'] })]),
     page('Free audit', '/audit', [nav(), contact({ title: 'Get your free marketing audit', text: 'We’ll review your website, ads and search presence and send a video walkthrough within 3 days.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Website', 'text', true], ['Monthly marketing budget', 'text', false], ['Biggest challenge', 'textarea', false]], submit: 'Request audit', form: 'Free audit' }), footer({ socials: ['LinkedIn'] })]),
   ],
   navExclude: ['/audit'],
@@ -166,14 +166,14 @@ export const frameStudio = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'centered', cta: ['Check my date', '/contact'] }),
-      hero({ layout: 'collage', eyebrow: 'Wedding photography', title: 'For the moments you’ll want to live again.', sub: 'Natural, timeless wedding photography for couples who care more about feeling than posing.', primary: ['Check my date', '/contact'], secondary: ['View weddings', '/weddings'], image: 'art:portrait:h1', image2: 'art:botanical:h2', image3: 'art:photo:h3' }),
+      hero({ layout: 'collage', eyebrow: 'Wedding photography', title: 'For the moments you’ll want to live again.', sub: 'Natural, timeless wedding photography for couples who care more about feeling than posing.', primary: ['Check my date', '/contact'], secondary: ['View weddings', '/weddings'], image: 'art:portrait:h1', image2: photo('1598764557991-b9f211b73b81', 1000), image3: photo('1617724975854-70b5d0cedb0a', 1000) }),
       quotes([['We cried looking at our gallery. You captured every feeling of the day.', 'Ayesha & Daniel', 'Franschhoek'], ['Calm, kind and so talented. Our families still talk about her.', 'Kim & Sipho', 'Magaliesberg']], { variant: 'spotlight' }, { bg: 'muted' }),
-      gallery({ variant: 'carousel', title: 'Recent weddings', images: [['art:photo:g1', 'Ayesha & Daniel'], ['art:portrait:g2', 'Kim & Sipho'], ['art:botanical:g3', 'Lerato & James'], ['art:mountain:g4', 'Elopement in the Berg']] }),
+      gallery({ variant: 'carousel', title: 'Recent weddings', images: [[photo('1622277430358-f4d134452e2e', 1000), 'Ayesha & Daniel'], ['art:portrait:g2', 'Kim & Sipho'], [photo('1470058869958-2a77ade41c02', 1000), 'Lerato & James'], [photo('1708203793477-fdc9532830ac', 1000), 'Elopement in the Berg']] }),
       about({ title: 'Hello, I’m Claire', text: 'I’ve photographed more than 180 weddings across South Africa. I believe the best photographs happen when you forget I’m there.', image: 'art:portrait:me', shape: 'arch', side: 'right', cta: ['Get to know me', '/about'] }),
-      cta({ variant: 'image', title: 'Now booking 2027 weddings', button: ['Check my date', '/contact'], image: 'art:photo:cta:1600x700' }),
+      cta({ variant: 'image', title: 'Now booking 2027 weddings', button: ['Check my date', '/contact'], image: photo('1563808599481-34a342e44508', 1600) }),
       footer({ variant: 'compact', socials: ['Instagram', 'Pinterest'] }),
     ]),
-    page('Weddings', '/weddings', [nav({ variant: 'centered', cta: ['Check my date', '/contact'] }), header('Real weddings', 'Stories from the last few seasons.'), gallery({ variant: 'masonry', images: [['art:portrait:w1'], ['art:photo:w2'], ['art:botanical:w3'], ['art:portrait:w4'], ['art:photo:w5'], ['art:mountain:w6']] }), footer({ variant: 'compact', socials: ['Instagram', 'Pinterest'] })]),
+    page('Weddings', '/weddings', [nav({ variant: 'centered', cta: ['Check my date', '/contact'] }), header('Real weddings', 'Stories from the last few seasons.'), gallery({ variant: 'masonry', images: [['art:portrait:w1'], [photo('1612883833766-7930d960e16f', 1000)], [photo('1518531933037-91b2f5f229cc', 1000)], ['art:portrait:w4'], [photo('1532454781337-fc3edff34f91', 1000)], [photo('1673285226383-08a92159b5d3', 1000)]] }), footer({ variant: 'compact', socials: ['Instagram', 'Pinterest'] })]),
     page('Collections', '/collections', [nav({ variant: 'centered', cta: ['Check my date', '/contact'] }), header('Collections', 'Every collection includes an online gallery and print rights.'), pricing({ plans: [{ name: 'Elopement', price: 'R9,500', features: ['Up to 3 hours', '200+ images', 'Online gallery'], cta: ['Enquire', '/contact'] }, { name: 'Classic', price: 'R18,500', features: ['8 hours', '600+ images', 'Second shooter', 'Engagement shoot'], featured: true, cta: ['Enquire', '/contact'] }, { name: 'Heirloom', price: 'R27,000', features: ['Full day', 'Second shooter', 'Engagement shoot', 'Fine-art album'], cta: ['Enquire', '/contact'] }] }), faq([['Do you travel?', 'Yes — travel within 100 km is included.'], ['When will we receive our photos?', 'A sneak peek in 48 hours, the full gallery in 6 weeks.']], 'Questions', { bg: 'muted' }), footer({ variant: 'compact', socials: ['Instagram', 'Pinterest'] })]),
     page('About', '/about', [nav({ variant: 'centered', cta: ['Check my date', '/contact'] }), header('About Claire'), about({ variant: 'overlap', title: 'A storyteller first', text: 'Before photography I was a journalist. I still approach weddings the same way — looking for the real story, the in-between moments, the glances nobody else sees.', image: 'art:portrait:ab' }), footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Contact', '/contact', [nav({ variant: 'centered' }), contact({ title: 'Check my date', fields: [['Your names', 'text', true], ['Email', 'email', true], ['Wedding date', 'text', true], ['Venue', 'text', false], ['Tell me about your day', 'textarea', false]], submit: 'Send enquiry', form: 'Wedding enquiry' }), footer({ variant: 'compact', socials: ['Instagram'] })]),
@@ -198,7 +198,7 @@ export const canvasFolio = defineTemplate({
       cta({ variant: 'boxed', title: 'Got a project in mind?', text: 'Commissions open for 2027.', button: ['Let’s chat', '/contact'] }),
       footer({ variant: 'compact', socials: ['Instagram', 'Dribbble', 'TikTok'] }),
     ]),
-    page('Work', '/work', [nav({ cta: ['Hire me', '/contact'] }), header('Work', 'Editorial, publishing, packaging and murals.'), gallery({ variant: 'grid', images: [['art:pattern:w1', 'Book cover'], ['art:mesh:w2', 'Album art'], ['art:pattern:w3', 'Mural'], ['art:botanical:w4', 'Packaging'], ['art:pattern:w5', 'Editorial'], ['art:mesh:w6', 'Character design']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
+    page('Work', '/work', [nav({ cta: ['Hire me', '/contact'] }), header('Work', 'Editorial, publishing, packaging and murals.'), gallery({ variant: 'grid', images: [['art:pattern:w1', 'Book cover'], ['art:mesh:w2', 'Album art'], ['art:pattern:w3', 'Mural'], [photo('1536882240095-0379873feb4e', 1000), 'Packaging'], ['art:pattern:w5', 'Editorial'], ['art:mesh:w6', 'Character design']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Shop', '/shop', [nav({ cta: ['Hire me', '/contact'] }), header('Shop', 'Giclée prints, stickers and tote bags.'), products('All items', 12, { filters: true }), footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Contact', '/contact', [nav(), contact({ title: 'Let’s make something', fields: [['Name', 'text', true], ['Email', 'email', true], ['Project type', 'text', false], ['Budget & timeline', 'text', false], ['Tell me more', 'textarea', true]], form: 'Commission' }), footer({ variant: 'compact', socials: ['Instagram'] })]),
   ],
@@ -238,7 +238,7 @@ export const elevate = defineTemplate({
   navExclude: ['/book'],
   business: { services: [appt('Discovery call', 20, 0, 'A free chat to see if we’re a fit.'), appt('Clarity Session', 90, 1800, 'A 90-minute deep dive.', 900)] },
   posts: [
-    { title: 'How to say no without guilt', excerpt: 'Boundaries are a leadership skill.', content: 'Saying no is how you protect your yes. Here are three scripts I use with clients.', cover: 'art:botanical:p1', author: '{{name}}' },
+    { title: 'How to say no without guilt', excerpt: 'Boundaries are a leadership skill.', content: 'Saying no is how you protect your yes. Here are three scripts I use with clients.', cover: photo('1592150621744-aca64f48394a', 1000), author: '{{name}}' },
     { title: 'Episode 12: Leading through uncertainty', excerpt: 'A conversation with three CEOs.', content: 'Listen to this week’s episode.', cover: 'art:mesh:p2', author: '{{name}}' },
   ],
 });
@@ -254,7 +254,7 @@ export const keynote = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'minimal', cta: ['Book David', '/booking'] }),
-      hero({ layout: 'cover', eyebrow: 'Keynote speaker · Bestselling author', title: 'Ideas that move rooms.', sub: 'Talks on resilience, innovation and leading through change — delivered to 300,000+ people on four continents.', primary: ['Book David to speak', '/booking'], secondary: ['Watch the showreel', '/talks'], image: 'art:stage:hero:1600x900' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: 'Keynote speaker · Bestselling author', title: 'Ideas that move rooms.', sub: 'Talks on resilience, innovation and leading through change — delivered to 300,000+ people on four continents.', primary: ['Book David to speak', '/booking'], secondary: ['Watch the showreel', '/talks'], image: photo('1459749411175-04bf5292ceea', 1600) }, { full: true }),
       logos(['Brightline', 'Halden Advisory', 'Signal Mobile', 'Ideas Summit', 'Oakridge Life', 'Northwind'], 'Has spoken for', { bg: 'default' }),
       features({ variant: 'numbered', eyebrow: 'Keynotes', title: 'Signature talks', items: [['01', 'The Comeback Code', 'What elite athletes and founders know about bouncing back.'], ['02', 'Unstuck', 'Practical innovation for teams that feel stuck.'], ['03', 'Lead Loud', 'Leadership, courage and culture in a noisy world.']] }),
       about({ variant: 'banner', eyebrow: 'The book', title: '“The Comeback Code” — out now', text: 'A national bestseller on resilience, now in its fourth printing. Signed copies available in the shop.', image: 'art:books:book', cta: ['Order a signed copy', '/shop'] }, { bg: 'muted' }),
@@ -262,7 +262,7 @@ export const keynote = defineTemplate({
       cta({ variant: 'center', title: 'Make your next event unforgettable.', button: ['Check availability', '/booking'] }, { bg: 'accent' }),
       footer({ variant: 'wordmark', socials: ['LinkedIn', 'YouTube', 'Instagram'], bg: 'default' }),
     ]),
-    page('Talks', '/talks', [nav({ variant: 'minimal', cta: ['Book David', '/booking'] }), header('Talks', 'Keynotes, workshops and fireside chats.', {}, { bg: 'default' }), { type: 'video', props: { title: 'Showreel', url: '', poster: 'art:stage:reel:1600x900' }, style: { paddingY: 'lg' } }, quotes([['The highest-rated session in our conference’s history.', 'Events Director', 'Halden Advisory Africa'], ['Electric. Our team is still quoting him.', 'Head of People', 'Signal Mobile']], { variant: 'cards', avatars: false }), footer({ variant: 'wordmark', socials: ['LinkedIn', 'YouTube'], bg: 'default' })]),
+    page('Talks', '/talks', [nav({ variant: 'minimal', cta: ['Book David', '/booking'] }), header('Talks', 'Keynotes, workshops and fireside chats.', {}, { bg: 'default' }), { type: 'video', props: { title: 'Showreel', url: '', poster: photo('1563841930606-67e2bce48b78', 1000) }, style: { paddingY: 'lg' } }, quotes([['The highest-rated session in our conference’s history.', 'Events Director', 'Halden Advisory Africa'], ['Electric. Our team is still quoting him.', 'Head of People', 'Signal Mobile']], { variant: 'cards', avatars: false }), footer({ variant: 'wordmark', socials: ['LinkedIn', 'YouTube'], bg: 'default' })]),
     page('Shop', '/shop', [nav({ variant: 'minimal', cta: ['Book David', '/booking'] }), header('Shop', 'Books and courses.', {}, { bg: 'default' }), products('Books & more', 6), footer({ variant: 'wordmark', socials: ['LinkedIn'], bg: 'default' })]),
     page('Booking', '/booking', [nav({ variant: 'minimal' }), contact({ title: 'Booking enquiry', text: 'Fees from R45,000 for keynotes in South Africa. International enquiries welcome.', fields: [['Name', 'text', true], ['Organisation', 'text', true], ['Email', 'email', true], ['Event date & city', 'text', true], ['Audience size & theme', 'textarea', false]], submit: 'Check availability', form: 'Speaking enquiry' }), footer({ variant: 'wordmark', socials: ['LinkedIn'], bg: 'default' })]),
   ],
@@ -273,7 +273,7 @@ export const keynote = defineTemplate({
     { name: 'Comeback Code online course', price: 1450, description: '6 video modules and workbook.', image: 'art:dashboard:b3:800x800', category: 'Courses', type: 'digital' },
   ],
   business: { events: [
-    { title: 'Leadership Summit — Johannesburg', description: 'Opening keynote: Lead Loud.', start: '{{date:+18:09:00}}', end: '{{date:+18:10:00}}', venue: 'Sandton Convention Centre', image: 'art:stage:e1', tickets: [{ name: 'General', price: 950, quantity: 400 }], rsvpOnly: false, status: 'published' },
+    { title: 'Leadership Summit — Johannesburg', description: 'Opening keynote: Lead Loud.', start: '{{date:+18:09:00}}', end: '{{date:+18:10:00}}', venue: 'Sandton Convention Centre', image: photo('1470229722913-7c0e2dbbafd3', 1000), tickets: [{ name: 'General', price: 950, quantity: 400 }], rsvpOnly: false, status: 'published' },
     { title: 'Book signing — Cape Town', description: 'Meet David and get your book signed.', start: '{{date:+32:17:30}}', end: '{{date:+32:19:00}}', venue: 'The Book Lounge', image: 'art:books:e2', tickets: [{ name: 'Free RSVP', price: 0, quantity: 80 }], rsvpOnly: true, status: 'published' },
   ] },
 });
@@ -302,14 +302,14 @@ export const creatorHub = defineTemplate({
   ],
   products: [
     { name: 'Chaotic Good hoodie', price: 690, description: 'Heavyweight, embroidered.', image: 'art:fashion:m1:800x800', category: 'Apparel', variantLabel: 'Size', variants: ['S', 'M', 'L', 'XL'].map((n) => ({ id: n, name: n, price: 690, stock: 20 })) },
-    { name: 'Spice blend trio', price: 180, description: 'My go-to seasonings from the channel.', image: 'art:bottle:m2:800x800', category: 'Kitchen' },
-    { name: 'Cap', price: 320, description: 'Dad cap, one size.', image: 'art:product:m3:800x800', category: 'Apparel' },
-    { name: 'Travel guide e-book', price: 120, description: '50 hidden gems across South Africa.', image: 'art:plane:m4:800x800', category: 'Digital', type: 'digital' },
+    { name: 'Spice blend trio', price: 180, description: 'My go-to seasonings from the channel.', image: photo('1633171036157-78d53387fdc0', 1000), category: 'Kitchen' },
+    { name: 'Cap', price: 320, description: 'Dad cap, one size.', image: photo('1484704849700-f032a568e944', 1000), category: 'Apparel' },
+    { name: 'Travel guide e-book', price: 120, description: '50 hidden gems across South Africa.', image: photo('1500835556837-99ac94a94552', 1000), category: 'Digital', type: 'digital' },
   ],
   posts: [
-    { title: 'I ate only R50 meals for a week', excerpt: 'Budget food challenge — Johannesburg edition.', content: 'Watch the full video on YouTube.', cover: 'art:food:v1', author: '{{name}}' },
-    { title: 'Zanzibar in 72 hours', excerpt: 'Spice tours, sunsets and the best street food.', content: 'Watch the travel vlog.', cover: 'art:beach:v2', author: '{{name}}' },
-    { title: 'Trying every bunny chow in Durban', excerpt: 'The definitive ranking.', content: 'Who wins? Watch to find out.', cover: 'art:plate:v3', author: '{{name}}' },
+    { title: 'I ate only R50 meals for a week', excerpt: 'Budget food challenge — Johannesburg edition.', content: 'Watch the full video on YouTube.', cover: photo('1564759296729-771e78c26df7', 1000), author: '{{name}}' },
+    { title: 'Zanzibar in 72 hours', excerpt: 'Spice tours, sunsets and the best street food.', content: 'Watch the travel vlog.', cover: photo('1507525428034-b723cf961d3e', 1000), author: '{{name}}' },
+    { title: 'Trying every bunny chow in Durban', excerpt: 'The definitive ranking.', content: 'Who wins? Watch to find out.', cover: photo('1565895405140-6b9830a88c19', 1000), author: '{{name}}' },
   ],
 });
 

@@ -1,4 +1,4 @@
-import { about, bento, blog, booking, collection, contact, cta, defineTemplate, faq, features, footer, gallery, header, hero, logos, marquee, nav, newsletter, page, pricing, quotes, stats, team, text, theme } from '../dsl';
+import { about, bento, blog, booking, collection, contact, cta, defineTemplate, faq, features, footer, gallery, header, hero, logos, marquee, nav, newsletter, page, pricing, quotes, stats, team, text, theme, photo } from '../dsl';
 
 const appt = (name: string, duration: number, price: number, description: string, deposit = 0) => ({ name, description, kind: 'appointment' as const, duration, price, deposit, capacity: 2, staffIds: [], schedule: [], bufferMinutes: 15, active: true });
 
@@ -21,25 +21,25 @@ export const bedrock = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'dark', cta: ['Request a quote', '/quote'] }),
-      hero({ layout: 'cover', eyebrow: 'CIDB Grade 7 · Est. 1996', title: 'Built right. Built to last.', sub: 'Commercial, industrial and residential construction delivered on time, on budget and safely.', primary: ['Request a quote', '/quote'], secondary: ['Our projects', '/projects'], image: 'art:crane:hero:1600x900' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: 'CIDB Grade 7 · Est. 1996', title: 'Built right. Built to last.', sub: 'Commercial, industrial and residential construction delivered on time, on budget and safely.', primary: ['Request a quote', '/quote'], secondary: ['Our projects', '/projects'], image: photo('1541888946425-d81bb19240f5', 1600) }, { full: true }),
       stats([['28', 'Years building'], ['600+', 'Projects completed'], ['2.1M', 'Hours without LTI'], ['CIDB 7', 'Grading']], { variant: 'divided' }, { bg: 'accent' }),
       features({ variant: 'cards', eyebrow: 'Services', title: 'What we build', items: [['🏗', 'Commercial', 'Offices, retail centres and fit-outs.'], ['🏭', 'Industrial', 'Warehouses, factories and steel structures.'], ['🏠', 'Residential', 'Housing developments and custom homes.'], ['🛣', 'Civils', 'Roads, stormwater and bulk services.']] }),
       collection('projects', 'Recent projects', { layout: 'grid', enquiry: false }, { bg: 'muted' }),
-      about({ variant: 'overlap', title: 'Safety is not negotiable', text: 'ISO 45001 certified with a dedicated SHE team on every site. Our people go home safely — every day.', image: 'art:crane:safety', cta: ['About us', '/about'] }),
+      about({ variant: 'overlap', title: 'Safety is not negotiable', text: 'ISO 45001 certified with a dedicated SHE team on every site. Our people go home safely — every day.', image: photo('1587582423116-ec07293f0395', 1000), cta: ['About us', '/about'] }),
       logos(['Cornerstone Property', 'Daily Fresh', 'Coastline Logistics', 'Summit Estates', 'Highveld Energy'], 'Trusted by'),
       cta({ variant: 'split', title: 'Planning a build?', text: 'Send us your drawings for a detailed quote within 5 working days.', button: ['Request a quote', '/quote'] }, { bg: 'dark' }),
       footer({ tagline: 'Commercial, industrial & residential construction.', socials: ['LinkedIn', 'Facebook'] }),
     ]),
-    page('Projects', '/projects', [nav({ variant: 'dark', cta: ['Request a quote', '/quote'] }), header('Projects', 'A selection of our work.', { layout: 'cover', image: 'art:crane:ph:1600x700' }), collection('projects', 'All projects', { filter: 'type', filters: true, enquiry: false }), footer({ socials: ['LinkedIn'] })]),
-    page('About', '/about', [nav({ variant: 'dark', cta: ['Request a quote', '/quote'] }), header('About Bedrock', 'Family-owned. Engineer-led.'), about({ variant: 'banner', title: 'Three decades of building our country', text: 'Founded by civil engineer Johan Erasmus in 1996, Bedrock has grown into a 350-person contractor known for quality, integrity and safety.', image: 'art:architecture:ab' }), team([['Johan Erasmus', 'Managing Director'], ['Thabiso Molefe', 'Operations Director'], ['Karen Lötter', 'SHE Manager'], ['Vusi Ndlovu', 'Senior Site Agent']], 'Leadership', { bg: 'muted' }), footer({ socials: ['LinkedIn'] })]),
+    page('Projects', '/projects', [nav({ variant: 'dark', cta: ['Request a quote', '/quote'] }), header('Projects', 'A selection of our work.', { layout: 'cover', image: photo('1535732759880-bbd5c7265e3f', 1000) }), collection('projects', 'All projects', { filter: 'type', filters: true, enquiry: false }), footer({ socials: ['LinkedIn'] })]),
+    page('About', '/about', [nav({ variant: 'dark', cta: ['Request a quote', '/quote'] }), header('About Bedrock', 'Family-owned. Engineer-led.'), about({ variant: 'banner', title: 'Three decades of building our country', text: 'Founded by civil engineer Johan Erasmus in 1996, Bedrock has grown into a 350-person contractor known for quality, integrity and safety.', image: photo('1483366774565-c783b9f70e2c', 1000) }), team([['Johan Erasmus', 'Managing Director'], ['Thabiso Molefe', 'Operations Director'], ['Karen Lötter', 'SHE Manager'], ['Vusi Ndlovu', 'Senior Site Agent']], 'Leadership', { bg: 'muted' }), footer({ socials: ['LinkedIn'] })]),
     page('Quote', '/quote', [nav({ variant: 'dark' }), contact({ title: 'Request a quote', text: 'Tell us about your project. Attach drawings by replying to our confirmation email.', fields: [['Name', 'text', true], ['Company', 'text', false], ['Email', 'email', true], ['Phone', 'tel', true], ['Project type & location', 'text', true], ['Scope & timeline', 'textarea', true]], submit: 'Request quote', form: 'Quote request' }), footer({ socials: ['LinkedIn'] })]),
   ],
   navExclude: ['/quote'],
   business: { collections: [{ name: 'Projects', slug: 'projects', fields: PROJECT_FIELDS, items: [
-    proj('Riverside Office Park', 'Commercial', 2025, 'Kimberley', 'art:architecture:p1', '12,000 m² A-grade offices with basement parking.'),
-    proj('Northern Cape Distribution Centre', 'Industrial', 2024, 'Upington', 'art:crane:p2', '28,000 m² warehouse with cold storage.'),
-    proj('Hillview Estate — Phase 2', 'Residential', 2025, 'Bloemfontein', 'art:house:p3', '64 freestanding homes.'),
-    proj('Galeshewe Community Library', 'Cultural', 2023, 'Kimberley', 'art:architecture:p4', 'A light-filled public library and learning centre.'),
+    proj('Riverside Office Park', 'Commercial', 2025, 'Kimberley', photo('1611816055460-618287c870bd', 1000), '12,000 m² A-grade offices with basement parking.'),
+    proj('Northern Cape Distribution Centre', 'Industrial', 2024, 'Upington', photo('1589939705384-5185137a7f0f', 1000), '28,000 m² warehouse with cold storage.'),
+    proj('Hillview Estate — Phase 2', 'Residential', 2025, 'Bloemfontein', photo('1605276373954-0c4a0dac5b12', 1000), '64 freestanding homes.'),
+    proj('Galeshewe Community Library', 'Cultural', 2023, 'Kimberley', photo('1543071293-d91175a68672', 1000), 'A light-filled public library and learning centre.'),
   ] }] },
 });
 
@@ -55,21 +55,21 @@ export const linea = defineTemplate({
     page('Home', '/', [
       nav({ variant: 'minimal', cta: ['Contact', '/contact'] }),
       hero({ layout: 'minimal', eyebrow: '— Architecture & interiors', title: 'Buildings shaped by light, landscape and the people who use them.', primary: ['Selected projects', '/projects'] }, { align: 'left', pad: 'xl' }),
-      { type: 'image', props: { src: 'art:architecture:hero:1600x800', alt: '', caption: 'Karoo Retreat, 2025', width: 'full' }, style: { paddingY: 'none' } },
+      { type: 'image', props: { src: photo('1567943183748-3a7542120c90', 1600), alt: '', caption: 'Karoo Retreat, 2025', width: 'full' }, style: { paddingY: 'none' } },
       collection('projects', 'Selected projects', { layout: 'grid', enquiry: false }),
       text('Studio', 'Línea is a twelve-person practice working across residential, cultural and hospitality projects. We believe good architecture is quiet, durable and specific to its place.', { width: 'narrow', pad: 'xl', bg: 'muted' }),
       features({ variant: 'list', title: 'Recognition', items: [['2025', 'SAIA Award of Merit', 'Karoo Retreat'], ['2024', 'World Architecture Festival — shortlist', 'Galeshewe Library'], ['2023', 'Corobrik Architectural Student of the Year — mentor', '']] }),
       footer({ variant: 'compact', socials: ['Instagram', 'LinkedIn'], bg: 'default' }),
     ]),
     page('Projects', '/projects', [nav({ variant: 'minimal', cta: ['Contact', '/contact'] }), header('Projects', '', { layout: 'minimal' }, { bg: 'default', align: 'left' }), collection('projects', 'All work', { filter: 'type', filters: true, enquiry: false }), footer({ variant: 'compact', socials: ['Instagram'], bg: 'default' })]),
-    page('Studio', '/studio', [nav({ variant: 'minimal', cta: ['Contact', '/contact'] }), header('Studio', '', {}, { bg: 'default', align: 'left' }), about({ variant: 'banner', title: 'Process', text: 'Every project begins on site — walking, sketching, measuring the sun. From there we work closely with clients, engineers and craftspeople to build with honesty and care.', image: 'art:architecture:st' }), team([['Ana Ferreira', 'Founding Director'], ['Thabo Nkosi', 'Director'], ['Lien Pham', 'Associate']], 'People', { bg: 'muted' }), footer({ variant: 'compact', socials: ['Instagram'], bg: 'default' })]),
+    page('Studio', '/studio', [nav({ variant: 'minimal', cta: ['Contact', '/contact'] }), header('Studio', '', {}, { bg: 'default', align: 'left' }), about({ variant: 'banner', title: 'Process', text: 'Every project begins on site — walking, sketching, measuring the sun. From there we work closely with clients, engineers and craftspeople to build with honesty and care.', image: photo('1560419450-a53fe3b90211', 1000) }), team([['Ana Ferreira', 'Founding Director'], ['Thabo Nkosi', 'Director'], ['Lien Pham', 'Associate']], 'People', { bg: 'muted' }), footer({ variant: 'compact', socials: ['Instagram'], bg: 'default' })]),
     page('Contact', '/contact', [nav({ variant: 'minimal' }), contact({ title: 'New projects', text: 'We take on a limited number of commissions each year.', form: 'Commission enquiry' }), footer({ variant: 'compact', socials: ['Instagram'], bg: 'default' })]),
   ],
   business: { collections: [{ name: 'Projects', slug: 'projects', fields: PROJECT_FIELDS, items: [
-    proj('Karoo Retreat', 'Residential', 2025, 'Prince Albert', 'art:architecture:l1', 'A rammed-earth house set low in the landscape.'),
-    proj('Galeshewe Library', 'Cultural', 2024, 'Kimberley', 'art:architecture:l2', 'A civic building with a shaded reading courtyard.'),
-    proj('Fynbos Lodge', 'Hospitality', 2023, 'Overberg', 'art:house:l3', 'Twelve timber suites among the fynbos.'),
-    proj('Salt River Studios', 'Commercial', 2022, 'Cape Town', 'art:skyline:l4', 'Adaptive reuse of a 1930s warehouse.'),
+    proj('Karoo Retreat', 'Residential', 2025, 'Prince Albert', photo('1523274158540-2aa98c15ec26', 1000), 'A rammed-earth house set low in the landscape.'),
+    proj('Galeshewe Library', 'Cultural', 2024, 'Kimberley', photo('1554793000-245d3a3c2a51', 1000), 'A civic building with a shaded reading courtyard.'),
+    proj('Fynbos Lodge', 'Hospitality', 2023, 'Overberg', photo('1628744448840-55bdb2497bd4', 1000), 'Twelve timber suites among the fynbos.'),
+    proj('Salt River Studios', 'Commercial', 2022, 'Cape Town', photo('1512531123205-560f5974e686', 1000), 'Adaptive reuse of a 1930s warehouse.'),
   ] }] },
 });
 
@@ -84,14 +84,14 @@ export const solidGround = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Free quote', '/contact'] }),
-      hero({ layout: 'split', eyebrow: 'Kitchens · Bathrooms · Extensions', title: 'Renovations done properly, the first time.', sub: 'Qualified, insured tradespeople with fixed quotes and a 5-year workmanship guarantee.', primary: ['Get a free quote', '/contact'], secondary: ['See our work', '/work'], image: 'art:house:hero', shape: 'framed' }),
+      hero({ layout: 'split', eyebrow: 'Kitchens · Bathrooms · Extensions', title: 'Renovations done properly, the first time.', sub: 'Qualified, insured tradespeople with fixed quotes and a 5-year workmanship guarantee.', primary: ['Get a free quote', '/contact'], secondary: ['See our work', '/work'], image: photo('1628744448839-a475cc0e90c3', 1600), shape: 'framed' }),
       features({ variant: 'cards', title: 'Services', items: [['🛁', 'Bathrooms', 'Complete bathroom remodels in 10 days.'], ['🍳', 'Kitchens', 'Design, cabinetry and installation.'], ['🧱', 'Extensions', 'Plans, approvals and building.'], ['🔧', 'Plumbing & electrical', 'COC-certified repairs and upgrades.']] }),
       features({ variant: 'numbered', title: 'How it works', items: [['1', 'Free site visit', 'We measure, listen and advise.'], ['2', 'Fixed quote', 'Clear pricing, no surprises.'], ['3', 'Build', 'A dedicated project lead and daily updates.'], ['4', 'Handover', 'Clean site and a 5-year guarantee.']] }, { bg: 'muted' }),
       quotes([['Our bathroom was finished a day early and the site was spotless every evening.', 'Yolanda P.', 'Homeowner'], ['Fair price, great communication, beautiful kitchen.', 'Craig M.', 'Homeowner'], ['They found and fixed a leak three other companies missed.', 'Thembi K.', 'Homeowner']], { variant: 'cards' }),
       cta({ variant: 'boxed', title: 'Get your free, no-obligation quote', button: ['Book a site visit', '/contact'] }),
       footer({ variant: 'columns', tagline: 'Renovations & home services.', socials: ['Facebook', 'Instagram'] }),
     ]),
-    page('Our work', '/work', [nav({ cta: ['Free quote', '/contact'] }), header('Our work', 'Before & after.'), gallery({ variant: 'grid', images: [['art:interior:w1', 'Kitchen — after'], ['art:house:w2', 'Extension'], ['art:interior:w3', 'Bathroom — after'], ['art:architecture:w4', 'Patio'], ['art:interior:w5', 'Open-plan living'], ['art:house:w6', 'Facade refresh']] }), footer({ socials: ['Facebook'] })]),
+    page('Our work', '/work', [nav({ cta: ['Free quote', '/contact'] }), header('Our work', 'Before & after.'), gallery({ variant: 'grid', images: [[photo('1618221195710-dd6b41faaea6', 1000), 'Kitchen — after'], [photo('1627141234469-24711efb373c', 1000), 'Extension'], [photo('1618220179428-22790b461013', 1000), 'Bathroom — after'], [photo('1488972685288-c3fd157d7c7a', 1000), 'Patio'], [photo('1586023492125-27b2c045efd7', 1000), 'Open-plan living'], [photo('1628624747271-4df6ca1e1ba3', 1000), 'Facade refresh']] }), footer({ socials: ['Facebook'] })]),
     page('Contact', '/contact', [nav(), contact({ title: 'Book a free site visit', fields: [['Name', 'text', true], ['Phone', 'tel', true], ['Email', 'email', true], ['Suburb', 'text', true], ['What do you need done?', 'textarea', true]], submit: 'Request visit', form: 'Quote request' }), faq([['Are you insured?', 'Yes — full public liability and contract works insurance.'], ['Do you offer a guarantee?', '5 years on workmanship.']], 'FAQs', { bg: 'muted' }), footer({ socials: ['Facebook'] })]),
   ],
 });
@@ -200,11 +200,11 @@ export const apex = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'dark', cta: ['View stock', '/stock'] }),
-      hero({ layout: 'cover', eyebrow: 'Quality pre-owned · Finance available', title: 'Drive away happy.', sub: 'Over 200 inspected vehicles, finance approval in 30 minutes and a 12-month warranty on every car.', primary: ['Browse stock', '/stock'], secondary: ['Value my trade-in', '/trade-in'], image: 'art:car:hero:1600x900' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: 'Quality pre-owned · Finance available', title: 'Drive away happy.', sub: 'Over 200 inspected vehicles, finance approval in 30 minutes and a 12-month warranty on every car.', primary: ['Browse stock', '/stock'], secondary: ['Value my trade-in', '/trade-in'], image: photo('1656685299734-52a0bb4425aa', 1600) }, { full: true }),
       collection('vehicles', 'Featured vehicles', { layout: 'grid', enquiry: true }),
       features({ variant: 'cards', title: 'The Apex promise', items: [['✔', '150-point inspection', 'Every vehicle checked by qualified technicians.'], ['🛡', '12-month warranty', 'Peace of mind included.'], ['💳', 'Finance in 30 minutes', 'We work with all major banks.'], ['🔁', '7-day exchange', 'Not happy? Swap it.']] }, { bg: 'muted' }),
       stats([['200+', 'Cars in stock'], ['4.8★', 'Google rating'], ['15,000', 'Happy customers'], ['30 min', 'Finance approval']], { variant: 'divided' }, { bg: 'dark' }),
-      cta({ variant: 'image', title: 'Book your vehicle service', text: 'All makes. Same-day collection.', button: ['Book a service', '/service'], image: 'art:car:cta:1600x700' }),
+      cta({ variant: 'image', title: 'Book your vehicle service', text: 'All makes. Same-day collection.', button: ['Book a service', '/service'], image: photo('1643142314913-0cf633d9bbb5', 1600) }),
       footer({ tagline: 'Quality pre-owned vehicles.', socials: ['Facebook', 'Instagram', 'YouTube'] }),
     ]),
     page('Stock', '/stock', [nav({ variant: 'dark', cta: ['View stock', '/stock'] }), header('Vehicles in stock', 'Filter by body type. Prices include VAT.'), collection('vehicles', 'All vehicles', { filter: 'type', filters: true, enquiry: true }), footer({ socials: ['Facebook'] })]),
@@ -215,12 +215,12 @@ export const apex = defineTemplate({
   business: {
     services: [appt('Minor service', 120, 1950, 'Oil, filters and safety check.'), appt('Major service', 240, 4200, 'Full manufacturer service.', 500), appt('Diagnostics', 60, 650, 'Computer diagnostics and report.')],
     collections: [{ name: 'Vehicles', slug: 'vehicles', fields: VEHICLE_FIELDS, items: [
-      car('2023 Toyota Fortuner 2.8 GD-6', 'SUV', 689900, 2023, 28000, 'Diesel', 'art:car:v1', 'One owner, full service history.'),
-      car('2022 VW Polo 1.0 TSI Life', 'Hatchback', 289900, 2022, 41000, 'Petrol', 'art:car:v2', 'Low mileage, balance of warranty.'),
-      car('2021 BMW 320i M Sport', 'Sedan', 529900, 2021, 52000, 'Petrol', 'art:car:v3', 'Sunroof, M Sport package.'),
-      car('2023 Ford Ranger 2.0 Wildtrak', 'Bakkie', 749900, 2023, 19000, 'Diesel', 'art:car:v4', 'Tow bar, canopy.'),
-      car('2024 BYD Atto 3', 'SUV', 719900, 2024, 6000, 'Electric', 'art:car:v5', '420 km range, as new.'),
-      car('2020 Mercedes-AMG C43 Coupé', 'Coupé', 849900, 2020, 48000, 'Petrol', 'art:car:v6', 'Burmester sound, panoramic roof.'),
+      car('2023 Toyota Fortuner 2.8 GD-6', 'SUV', 689900, 2023, 28000, 'Diesel', photo('1653565217811-85b41bcd1edb', 1000), 'One owner, full service history.'),
+      car('2022 VW Polo 1.0 TSI Life', 'Hatchback', 289900, 2022, 41000, 'Petrol', photo('1652453456448-d2bba6580587', 1000), 'Low mileage, balance of warranty.'),
+      car('2021 BMW 320i M Sport', 'Sedan', 529900, 2021, 52000, 'Petrol', photo('1632081831947-24ffdea2cd04', 1000), 'Sunroof, M Sport package.'),
+      car('2023 Ford Ranger 2.0 Wildtrak', 'Bakkie', 749900, 2023, 19000, 'Diesel', photo('1600191763437-4262cefe23ab', 1000), 'Tow bar, canopy.'),
+      car('2024 BYD Atto 3', 'SUV', 719900, 2024, 6000, 'Electric', photo('1620591310117-2a7946e5dc29', 1000), '420 km range, as new.'),
+      car('2020 Mercedes-AMG C43 Coupé', 'Coupé', 849900, 2020, 48000, 'Petrol', photo('1620591310080-8814036ba471', 1000), 'Burmester sound, panoramic roof.'),
     ] }],
   },
 });
@@ -236,7 +236,7 @@ export const torque = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Book a service', '/book'] }),
-      hero({ layout: 'split', eyebrow: 'All makes & models · RMI approved', title: 'Honest repairs. Fair prices. No surprises.', sub: 'Services, brakes, clutches, diagnostics and tyres — with a written quote before we touch your car.', primary: ['Book online', '/book'], secondary: ['Prices', '/prices'], image: 'art:car:hero' }),
+      hero({ layout: 'split', eyebrow: 'All makes & models · RMI approved', title: 'Honest repairs. Fair prices. No surprises.', sub: 'Services, brakes, clutches, diagnostics and tyres — with a written quote before we touch your car.', primary: ['Book online', '/book'], secondary: ['Prices', '/prices'], image: photo('1643142314017-126b776f066a', 1600) }),
       marquee(['Free safety check', 'Courtesy shuttle', '12-month parts warranty', 'Open Saturdays'], { sep: '⚙', speed: 26 }, { bg: 'accent' }),
       features({ variant: 'cards', title: 'What we fix', items: [['🛠', 'Services', 'Minor and major services that keep your warranty.'], ['🛑', 'Brakes & clutches', 'Pads, discs, clutch kits.'], ['💻', 'Diagnostics', 'Dealer-level computer diagnostics.'], ['🛞', 'Tyres & alignment', 'All brands, best prices.']] }),
       quotes([['Quoted R2,000 less than the dealer and done the same day.', 'Ruan P.', 'Customer'], ['Finally, a mechanic I trust.', 'Nomvula K.', 'Customer']], { variant: 'cards' }, { bg: 'muted' }),
@@ -262,9 +262,9 @@ export const shine = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Book now', '/book'] }),
-      hero({ layout: 'framed', eyebrow: 'Paint correction · Ceramic · PPF', title: 'Showroom shine. Every time.', sub: 'Obsessive detailing for people who love their cars. Mobile service or at our studio.', primary: ['Book a detail', '/book'], secondary: ['Packages', '/packages'], image: 'art:car:hero:1600x900' }, { full: true, pad: 'md' }),
-      bento({ items: [['Ceramic coating', '5-year hydrophobic protection.', 'art:car:b1', 'large'], ['Paint correction', 'Swirls and scratches, gone.', 'art:mesh:b2', 'tall'], ['Interior deep clean', 'Leather, fabric and odour.', '', 'small'], ['PPF', 'Invisible stone-chip armour.', '', 'small']] }),
-      gallery({ variant: 'carousel', title: 'Recent work', images: [['art:car:g1', 'Porsche 911 — ceramic'], ['art:car:g2', 'Golf R — correction'], ['art:car:g3', 'Range Rover — PPF'], ['art:car:g4', 'BMW M3 — full detail']] }, { bg: 'muted' }),
+      hero({ layout: 'framed', eyebrow: 'Paint correction · Ceramic · PPF', title: 'Showroom shine. Every time.', sub: 'Obsessive detailing for people who love their cars. Mobile service or at our studio.', primary: ['Book a detail', '/book'], secondary: ['Packages', '/packages'], image: photo('1620591309146-f5b0dc646b28', 1600) }, { full: true, pad: 'md' }),
+      bento({ items: [['Ceramic coating', '5-year hydrophobic protection.', photo('1707002752319-2eca7b2f3551', 1000), 'large'], ['Paint correction', 'Swirls and scratches, gone.', 'art:mesh:b2', 'tall'], ['Interior deep clean', 'Leather, fabric and odour.', '', 'small'], ['PPF', 'Invisible stone-chip armour.', '', 'small']] }),
+      gallery({ variant: 'carousel', title: 'Recent work', images: [[photo('1656685299543-251a83a0411d', 1000), 'Porsche 911 — ceramic'], [photo('1591415969410-e9443b9a28c2', 1000), 'Golf R — correction'], [photo('1622481179813-ed558d70bc2a', 1000), 'Range Rover — PPF'], [photo('1656685299734-52a0bb4425aa', 1000), 'BMW M3 — full detail']] }, { bg: 'muted' }),
       quotes([['My 8-year-old car looks newer than when I bought it.', 'Dylan F.', 'Client'], ['Meticulous. Worth every cent.', 'Priya N.', 'Client']], { variant: 'spotlight' }),
       footer({ variant: 'compact', socials: ['Instagram', 'TikTok'], bg: 'default' }),
     ]),

@@ -67,10 +67,10 @@ export const stillPoint = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'minimal', cta: ['Book a class', '/classes'] }),
-      hero({ layout: 'split', eyebrow: 'Yoga · Breath · Rest', title: 'Come home to your breath.', sub: 'A small, light-filled studio{{at}} offering slow flow, yin and meditation for every body.', primary: ['Book your first class', '/classes'], secondary: ['New here?', '/about'], image: 'art:spa:hero', shape: 'arch', side: 'left' }),
+      hero({ layout: 'split', eyebrow: 'Yoga · Breath · Rest', title: 'Come home to your breath.', sub: 'A small, light-filled studio{{at}} offering slow flow, yin and meditation for every body.', primary: ['Book your first class', '/classes'], secondary: ['New here?', '/about'], image: photo('1620733723572-11c53f73a416', 1600), shape: 'arch', side: 'left' }),
       text('Your first class is free', 'No experience needed. Mats, blocks and herbal tea provided.', { align: 'center', width: 'narrow', bg: 'muted', pad: 'md' }),
       features({ variant: 'minimal', title: 'Classes', items: [['〰', 'Slow Flow', 'Mindful vinyasa to build strength and ease.'], ['☾', 'Yin & Restore', 'Long holds, deep release, total calm.'], ['◯', 'Meditation', 'Guided practice for a quieter mind.'], ['△', 'Prenatal', 'Gentle yoga for every trimester.']] }),
-      about({ variant: 'banner', title: 'A space to slow down', text: 'We keep classes small — never more than 14 — so teachers can see you, adjust you and help you build a practice that lasts.', image: 'art:botanical:space' }),
+      about({ variant: 'banner', title: 'A space to slow down', text: 'We keep classes small — never more than 14 — so teachers can see you, adjust you and help you build a practice that lasts.', image: photo('1544161515-4ab6ce6db874', 1000) }),
       quotes([['The most peaceful hour of my week.', 'Nadia', 'Student'], ['Warm teachers, beautiful space, and I sleep so much better.', 'Peter', 'Student']], { variant: 'cards' }, { bg: 'muted' }),
       newsletter('Gentle reminders', 'Monthly notes on practice, new classes and retreats.', 'Subscribe'),
       footer({ variant: 'compact', socials: ['Instagram'], bg: 'muted' }),
@@ -98,9 +98,9 @@ export const pulsePilates = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Book now', '/book'] }),
-      hero({ layout: 'centered', eyebrow: 'Intro offer: 3 classes for R399', title: 'Strong core. Good mood. Every time.', sub: 'Reformer Pilates in small groups of 10, with instructors who know your name.', primary: ['Grab the intro offer', '/book'], secondary: ['Pricing', '/pricing'], image: 'art:fitness:hero:1600x700' }),
-      bento({ items: [['Reformer Flow', 'Full-body, low impact, high burn.', 'art:fitness:b1', 'large'], ['Jump Board', 'Cardio meets Pilates.', 'art:pattern:b2', 'tall'], ['Barre Fusion', 'Ballet-inspired sculpt.', '', 'small'], ['Mat Pilates', 'Back to basics.', '', 'small']] }),
-      gallery({ variant: 'carousel', title: 'Inside the studio', images: [['art:interior:g1'], ['art:fitness:g2'], ['art:botanical:g3'], ['art:interior:g4']] }, { bg: 'muted' }),
+      hero({ layout: 'centered', eyebrow: 'Intro offer: 3 classes for R399', title: 'Strong core. Good mood. Every time.', sub: 'Reformer Pilates in small groups of 10, with instructors who know your name.', primary: ['Grab the intro offer', '/book'], secondary: ['Pricing', '/pricing'], image: photo('1552196527-bffef41ef674', 1600) }),
+      bento({ items: [['Reformer Flow', 'Full-body, low impact, high burn.', photo('1715780463401-b9ef0567943e', 1000), 'large'], ['Jump Board', 'Cardio meets Pilates.', 'art:pattern:b2', 'tall'], ['Barre Fusion', 'Ballet-inspired sculpt.', '', 'small'], ['Mat Pilates', 'Back to basics.', '', 'small']] }),
+      gallery({ variant: 'carousel', title: 'Inside the studio', images: [[photo('1717500252297-b09508db7ceb', 1000)], [photo('1713201435382-bb915a39be16', 1000)], [photo('1530049478161-0780526964f4', 1000)], [photo('1717500252709-05a73fc4f1da', 1000)]] }, { bg: 'muted' }),
       quotes([['I’ve tried every gym. Pulse is the only place I actually look forward to.', 'Chloe', 'Member'], ['My back pain is gone after two months.', 'Andile', 'Member'], ['The playlists alone are worth it.', 'Sam', 'Member']], { variant: 'marquee' }),
       cta({ variant: 'boxed', title: 'New here? Start for R399.', text: 'Three reformer classes to use within 30 days.', button: ['Book your first class', '/book'] }),
       footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
@@ -127,12 +127,12 @@ export const maisonBelle = defineTemplate({
       nav({ variant: 'centered', cta: ['Book', '/book'] }),
       hero({ layout: 'editorial', eyebrow: 'Hair atelier', title: 'Effortless hair, expertly made.', sub: 'Colour specialists, precision cutting and the best blow-dry{{at}}.', primary: ['Book an appointment', '/book'], secondary: ['Services & prices', '/services'], image: 'art:portrait:hero' }),
       features({ variant: 'list', title: 'Signature services', items: [['—', 'Lived-in colour', 'Balayage and babylights that grow out beautifully.'], ['—', 'Precision cuts', 'Tailored to your face, texture and lifestyle.'], ['—', 'Bridal & events', 'Trials, on-site styling and veils.']] }, { bg: 'muted' }),
-      gallery({ variant: 'masonry', images: [['art:portrait:g1'], ['art:portrait:g2'], ['art:bottle:g3'], ['art:portrait:g4'], ['art:interior:g5']] }),
+      gallery({ variant: 'masonry', images: [['art:portrait:g1'], ['art:portrait:g2'], [photo('1615540732559-882b276c6786', 1000)], ['art:portrait:g4'], [photo('1632345031435-8727f6897d53', 1000)]] }),
       team([['Isabelle Roux', 'Creative Director'], ['Kamo Phiri', 'Colour Specialist'], ['Yusuf Khan', 'Senior Stylist']], 'Our stylists', { bg: 'muted' }),
       cta({ variant: 'split', title: 'Ready for your best hair yet?', button: ['Book online', '/book'] }),
       footer({ variant: 'columns', tagline: 'Hair atelier. Tuesday – Saturday.', socials: ['Instagram', 'Pinterest'] }),
     ]),
-    page('Services', '/services', [nav({ variant: 'centered', cta: ['Book', '/book'] }), header('Services & prices', 'Prices vary by stylist level and hair length.', { layout: 'editorial', image: 'art:bottle:sv' }, { bg: 'default' }), pricing({ plans: [{ name: 'Cut & style', price: 'From R450', features: ['Consultation', 'Wash & treatment', 'Cut & blow-dry'], cta: ['Book', '/book'] }, { name: 'Balayage', price: 'From R1,650', features: ['Hand-painted colour', 'Toner & gloss', 'Bond-building treatment', 'Blow-dry'], featured: true, cta: ['Book', '/book'] }, { name: 'Bridal', price: 'From R2,200', features: ['Trial session', 'Day-of styling', 'On-site available'], cta: ['Enquire', '/contact'] }] }), footer({ tagline: 'Hair atelier.', socials: ['Instagram'] })]),
+    page('Services', '/services', [nav({ variant: 'centered', cta: ['Book', '/book'] }), header('Services & prices', 'Prices vary by stylist level and hair length.', { layout: 'editorial', image: photo('1643123158858-eac2aabaa1ec', 1000) }, { bg: 'default' }), pricing({ plans: [{ name: 'Cut & style', price: 'From R450', features: ['Consultation', 'Wash & treatment', 'Cut & blow-dry'], cta: ['Book', '/book'] }, { name: 'Balayage', price: 'From R1,650', features: ['Hand-painted colour', 'Toner & gloss', 'Bond-building treatment', 'Blow-dry'], featured: true, cta: ['Book', '/book'] }, { name: 'Bridal', price: 'From R2,200', features: ['Trial session', 'Day-of styling', 'On-site available'], cta: ['Enquire', '/contact'] }] }), footer({ tagline: 'Hair atelier.', socials: ['Instagram'] })]),
     page('Book', '/book', [nav({ variant: 'centered' }), booking('Book an appointment', 'appointment', 'Choose a service and stylist. A deposit applies to colour services.'), footer({ tagline: 'Hair atelier.', socials: ['Instagram'] })]),
     page('Contact', '/contact', [nav({ variant: 'centered', cta: ['Book', '/book'] }), contact({ title: 'Visit the salon', text: 'Tue–Fri 09:00–18:00 · Sat 08:00–15:00' }), footer({ tagline: 'Hair atelier.', socials: ['Instagram'] })]),
   ],
@@ -154,14 +154,14 @@ export const polished = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Book now', '/book'] }),
-      hero({ layout: 'split', eyebrow: 'Gel · Acrylic · Nail art · Lashes', title: 'Tiny canvases, big personality.', sub: 'Long-lasting gel, custom nail art and lash lifts in a bright, happy studio. Walk-ins welcome!', primary: ['Book an appointment', '/book'], secondary: ['See our art', '/gallery'], image: 'art:botanical:hero', shape: 'blob' }),
+      hero({ layout: 'split', eyebrow: 'Gel · Acrylic · Nail art · Lashes', title: 'Tiny canvases, big personality.', sub: 'Long-lasting gel, custom nail art and lash lifts in a bright, happy studio. Walk-ins welcome!', primary: ['Book an appointment', '/book'], secondary: ['See our art', '/gallery'], image: photo('1604654894610-df63bc536371', 1600), shape: 'blob' }),
       marquee(['Gel manicure R280', 'Nail art from R20/nail', 'Lash lift R450', 'Pedi & bubbles Fridays'], { sep: '💅', speed: 30 }, { bg: 'accent' }),
-      gallery({ variant: 'grid', title: 'Fresh sets this week', images: [['art:pattern:g1'], ['art:botanical:g2'], ['art:pattern:g3'], ['art:mesh:g4'], ['art:pattern:g5'], ['art:botanical:g6']] }),
+      gallery({ variant: 'grid', title: 'Fresh sets this week', images: [['art:pattern:g1'], [photo('1610992015762-45dca7fa3a85', 1000)], ['art:pattern:g3'], ['art:mesh:g4'], ['art:pattern:g5'], [photo('1690749138086-7422f71dc159', 1000)]] }),
       pricing({ title: 'Price list', plans: [{ name: 'Hands', price: 'From R220', features: ['Classic manicure R220', 'Gel overlay R280', 'Acrylic full set R420'], cta: ['Book', '/book'] }, { name: 'Feet', price: 'From R260', features: ['Express pedi R260', 'Gel pedi R340', 'Spa pedi R420'], cta: ['Book', '/book'], featured: true }, { name: 'Lashes & brows', price: 'From R180', features: ['Brow tint & shape R180', 'Lash lift & tint R450', 'Classic extensions R650'], cta: ['Book', '/book'] }] }, { bg: 'muted' }),
       newsletter('Join Polished Perks', 'Every 6th visit is half price. Plus birthday treats!', 'Join for free'),
       footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
     ]),
-    page('Gallery', '/gallery', [nav({ cta: ['Book now', '/book'] }), header('Nail art gallery', 'Screenshot your favourite and show us!'), gallery({ variant: 'masonry', images: [['art:pattern:a1'], ['art:botanical:a2'], ['art:mesh:a3'], ['art:pattern:a4'], ['art:botanical:a5'], ['art:pattern:a6'], ['art:mesh:a7']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
+    page('Gallery', '/gallery', [nav({ cta: ['Book now', '/book'] }), header('Nail art gallery', 'Screenshot your favourite and show us!'), gallery({ variant: 'masonry', images: [['art:pattern:a1'], [photo('1633681926022-84c23e8cb2d6', 1000)], ['art:mesh:a3'], ['art:pattern:a4'], [photo('1619607146034-5a05296c8f9a', 1000)], ['art:pattern:a6'], ['art:mesh:a7']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Book', '/book', [nav(), booking('Book your appointment', 'appointment'), footer({ variant: 'compact', socials: ['Instagram'] })]),
   ],
   navExclude: ['/book'],
@@ -179,23 +179,23 @@ export const serenity = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'minimal', cta: ['Book a treatment', '/book'] }),
-      hero({ layout: 'cover', eyebrow: 'A sanctuary in the city', title: 'Breathe out. You’re here now.', sub: 'Massages, facials and rituals using organic African botanicals.', primary: ['Book a treatment', '/book'], secondary: ['Spa menu', '/treatments'], image: 'art:spa:hero:1600x900' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: 'A sanctuary in the city', title: 'Breathe out. You’re here now.', sub: 'Massages, facials and rituals using organic African botanicals.', primary: ['Book a treatment', '/book'], secondary: ['Spa menu', '/treatments'], image: photo('1639162906614-0603b0ae95fd', 1600) }, { full: true }),
       features({ variant: 'minimal', title: 'Treatments', items: [['◌', 'Massage', 'Swedish, deep tissue and hot stone.'], ['◌', 'Facials', 'Results-driven, gentle and glowing.'], ['◌', 'Body rituals', 'Scrubs and wraps with rooibos and marula.'], ['◌', 'Couples', 'Share the calm in our double suite.']] }),
-      about({ variant: 'overlap', title: 'Slow beauty', text: 'Every treatment begins with a footbath, a cup of buchu tea and a few minutes of quiet. Nothing is rushed here.', image: 'art:spa:about' }, { bg: 'muted' }),
+      about({ variant: 'overlap', title: 'Slow beauty', text: 'Every treatment begins with a footbath, a cup of buchu tea and a few minutes of quiet. Nothing is rushed here.', image: photo('1598901986949-f593ff2a31a6', 1600) }, { bg: 'muted' }),
       pricing({ title: 'Spa packages', plans: [{ name: 'Unwind', price: 'R950', features: ['60-min massage', 'Express facial', 'Tea & treats'], cta: ['Book', '/book'] }, { name: 'Escape', price: 'R1,650', features: ['90-min hot stone massage', 'Signature facial', 'Light lunch', 'Pool access'], featured: true, cta: ['Book', '/book'] }, { name: 'Together', price: 'R2,900', features: ['Couples massage', 'Bubbly & chocolates', 'Private suite'], cta: ['Book', '/book'] }] }),
       cta({ variant: 'boxed', title: 'Give the gift of calm', text: 'Gift vouchers delivered instantly by email.', button: ['Buy a voucher', '/vouchers'] }),
       footer({ variant: 'compact', socials: ['Instagram', 'Facebook'] }),
     ]),
-    page('Treatments', '/treatments', [nav({ variant: 'minimal', cta: ['Book a treatment', '/book'] }), header('Spa menu', 'Arrive 15 minutes early to unwind.', { layout: 'cover', image: 'art:spa:tm:1600x700' }), features({ variant: 'list', items: [['60′', 'Swedish massage — R620', 'Flowing strokes to relax body and mind.'], ['90′', 'Hot stone massage — R890', 'Warm basalt stones melt away tension.'], ['60′', 'Signature facial — R680', 'Cleanse, exfoliate, mask and massage.'], ['45′', 'Rooibos body scrub — R480', 'Polishes and nourishes the skin.']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
+    page('Treatments', '/treatments', [nav({ variant: 'minimal', cta: ['Book a treatment', '/book'] }), header('Spa menu', 'Arrive 15 minutes early to unwind.', { layout: 'cover', image: photo('1600334129128-685c5582fd35', 1000) }), features({ variant: 'list', items: [['60′', 'Swedish massage — R620', 'Flowing strokes to relax body and mind.'], ['90′', 'Hot stone massage — R890', 'Warm basalt stones melt away tension.'], ['60′', 'Signature facial — R680', 'Cleanse, exfoliate, mask and massage.'], ['45′', 'Rooibos body scrub — R480', 'Polishes and nourishes the skin.']] }), footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Vouchers', '/vouchers', [nav({ variant: 'minimal', cta: ['Book a treatment', '/book'] }), header('Gift vouchers'), { type: 'products', props: { title: 'Choose a voucher', limit: 6, buttonLabel: 'Buy voucher', category: '', showFilters: false }, style: { paddingY: 'lg' } }, footer({ variant: 'compact', socials: ['Instagram'] })]),
     page('Book', '/book', [nav({ variant: 'minimal' }), booking('Book your treatment', 'appointment'), footer({ variant: 'compact', socials: ['Instagram'] })]),
   ],
   navExclude: ['/book'],
   business: { services: [appt('Swedish massage', 60, 620, 'Full-body relaxation.'), appt('Hot stone massage', 90, 890, 'Warm stones and deep relaxation.', 300), appt('Signature facial', 60, 680, 'Our most-loved facial.')] },
   products: [
-    { name: 'R500 gift voucher', price: 500, description: 'Valid for 12 months on any treatment.', image: 'art:spa:v1:800x800', category: 'Vouchers', type: 'digital' },
-    { name: 'Escape package voucher', price: 1650, description: 'Our signature half-day package.', image: 'art:botanical:v2:800x800', category: 'Vouchers', type: 'digital' },
-    { name: 'Couples voucher', price: 2900, description: 'For two, with bubbly.', image: 'art:spa:v3:800x800', category: 'Vouchers', type: 'digital' },
+    { name: 'R500 gift voucher', price: 500, description: 'Valid for 12 months on any treatment.', image: photo('1540555700478-4be289fbecef', 1000), category: 'Vouchers', type: 'digital' },
+    { name: 'Escape package voucher', price: 1650, description: 'Our signature half-day package.', image: photo('1570172619644-dfd03ed5d881', 1000), category: 'Vouchers', type: 'digital' },
+    { name: 'Couples voucher', price: 2900, description: 'For two, with bubbly.', image: photo('1600334089648-b0d9d3028eb2', 1000), category: 'Vouchers', type: 'digital' },
   ],
 });
 
@@ -211,7 +211,7 @@ export const carePoint = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Book appointment', '/book'] }),
-      hero({ layout: 'split', eyebrow: 'Accepting new patients', title: 'Caring for your whole family, for life.', sub: 'Same-day appointments, unhurried consultations and doctors who listen. Most medical aids accepted.', primary: ['Book an appointment', '/book'], secondary: ['Our services', '/services'], image: 'art:medical:hero' }),
+      hero({ layout: 'split', eyebrow: 'Accepting new patients', title: 'Caring for your whole family, for life.', sub: 'Same-day appointments, unhurried consultations and doctors who listen. Most medical aids accepted.', primary: ['Book an appointment', '/book'], secondary: ['Our services', '/services'], image: photo('1576091160550-2173dba999ef', 1600) }),
       stats([['Same day', 'Appointments'], ['6', 'Doctors'], ['Mon–Sat', 'Open'], ['All', 'Major medical aids']], { variant: 'cards' }),
       features({ variant: 'cards', eyebrow: 'Services', title: 'How we can help', items: [['🩺', 'General practice', 'Check-ups, illness and chronic care.'], ['👶', 'Child health', 'Vaccinations and growth monitoring.'], ['💉', 'Travel clinic', 'Vaccines and advice before you go.'], ['🧪', 'On-site pathology', 'Blood tests without the trip.']] }, { bg: 'muted' }),
       team([['Dr Nandi Mkhize', 'General Practitioner'], ['Dr Pieter Louw', 'General Practitioner'], ['Dr Farah Ismail', 'Paediatrics'], ['Sr Grace Mokoena', 'Practice Nurse']], 'Our team'),
@@ -238,7 +238,7 @@ export const brightSmile = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Book a check-up', '/book'] }),
-      hero({ layout: 'centered', eyebrow: 'New patient special: R650 check-up, clean & x-rays', title: 'Dentistry that makes you smile.', sub: 'Gentle, modern dental care for the whole family — with a team that’s great with nervous patients.', primary: ['Book a check-up', '/book'], secondary: ['Treatments', '/treatments'], image: 'art:medical:hero:1600x700' }),
+      hero({ layout: 'centered', eyebrow: 'New patient special: R650 check-up, clean & x-rays', title: 'Dentistry that makes you smile.', sub: 'Gentle, modern dental care for the whole family — with a team that’s great with nervous patients.', primary: ['Book a check-up', '/book'], secondary: ['Treatments', '/treatments'], image: photo('1638202993928-7267aad84c31', 1600) }),
       features({ variant: 'cards', title: 'Treatments', items: [['✨', 'Whitening', 'In-chair or take-home kits.'], ['😁', 'Clear aligners', 'Straighten teeth discreetly.'], ['🦷', 'Implants', 'Natural-looking, permanent replacements.'], ['🧒', 'Kids’ dentistry', 'Fun, gentle first visits.']] }),
       about({ title: 'Nervous about the dentist?', text: 'You’re not alone. We take things slowly, explain every step and offer sedation options. Many of our happiest patients once hadn’t visited a dentist in years.', image: 'art:portrait:about', shape: 'blob', side: 'right' }, { bg: 'muted' }),
       quotes([['I used to dread the dentist. Now my kids ask when we’re going back!', 'Refilwe M.', 'Patient'], ['Painless, professional and they finish on time.', 'Gerhard B.', 'Patient']], { variant: 'cards' }),

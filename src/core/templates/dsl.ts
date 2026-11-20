@@ -121,5 +121,9 @@ export function defineTemplate(d: Def): TemplateDef {
     return b;
   };
   const pages = d.pages.map((p) => ({ ...p, blocks: p.blocks.map(fix) }));
-  return { popularity: 50, addedAt: '2026-10-01', featured: false, premium: false, ...rest, pages, status: 'published', source: 'builtin', version: 1 };
+  // Every template gets the same premium hover/motion polish (buttons lift, cards and images respond).
+  const gs: any = (rest as any).globalStyles ?? {};
+  const css: string = gs.customCss ?? '';
+  const globalStyles = { ...gs, customCss: css.includes('.ewd-bento-cell:hover') ? css : PREMIUM_CSS + css };
+  return { popularity: 50, addedAt: '2026-10-01', featured: false, premium: false, ...rest, globalStyles, pages, status: 'published', source: 'builtin', version: 1 };
 }

@@ -80,10 +80,10 @@ export const morningRitual = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Order ahead', '/shop'] }),
-      hero({ layout: 'split', eyebrow: 'Roasted here, every Tuesday', title: 'Good coffee, slow mornings.', sub: 'Single-origin espresso, flaky pastries and a sunny corner table{{at}}. Open daily from 6:30.', primary: ['See the menu', '/menu'], secondary: ['Order beans', '/shop'], image: 'art:coffee:hero', shape: 'circle' }),
+      hero({ layout: 'split', eyebrow: 'Roasted here, every Tuesday', title: 'Good coffee, slow mornings.', sub: 'Single-origin espresso, flaky pastries and a sunny corner table{{at}}. Open daily from 6:30.', primary: ['See the menu', '/menu'], secondary: ['Order beans', '/shop'], image: photo('1509042239860-f550ce710b93', 1600), shape: 'circle' }),
       marquee(['Flat white', 'Cardamom bun', 'Cold brew', 'Sourdough toast', 'Matcha latte', 'Almond croissant'], { sep: '☕', speed: 30 }, { bg: 'accent' }),
       features({ variant: 'cards', title: 'Made with care', items: [['☕', 'Roasted in-house', 'Small-batch roasting means every cup is fresh.'], ['🥐', 'Baked at 4am', 'Croissants, buns and loaves straight from our oven.'], ['🌱', 'Plant milks, no extra cost', 'Oat, almond and soy — always free.']] }),
-      about({ title: 'A neighbourhood living room', text: 'We opened {{name}} because our street needed a place to slow down. Bring a book, meet a friend, or just watch the world go by with a proper cup.', image: 'art:interior:about', shape: 'arch', side: 'right' }, { bg: 'muted' }),
+      about({ title: 'A neighbourhood living room', text: 'We opened {{name}} because our street needed a place to slow down. Bring a book, meet a friend, or just watch the world go by with a proper cup.', image: photo('1542372147193-a7aca54189cd', 1600), shape: 'arch', side: 'right' }, { bg: 'muted' }),
       stats([['06:30', 'Doors open'], ['4.9★', 'Google rating'], ['12', 'Origins roasted']], { variant: 'plain' }),
       newsletter('Free coffee on your birthday', 'Join our list for new roasts, events and a birthday treat.', 'Count me in', { bg: 'dark' }),
       footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
@@ -113,10 +113,10 @@ export const morningRitual = defineTemplate({
     dish('Sourdough & avo', 'Breakfast', 95, 'Lime, chilli, dukkah, poached egg', true), dish('Big breakfast', 'Breakfast', 125, 'Eggs, boerewors, mushrooms, toast'),
   ] }] },
   products: [
-    { name: 'House Espresso Blend 250g', price: 145, description: 'Chocolate, caramel and red apple.', image: 'art:coffee:p1:800x800', category: 'Coffee', variantLabel: 'Grind', variants: [{ id: 'wb', name: 'Whole bean', price: 145, stock: 30 }, { id: 'fp', name: 'Plunger', price: 145, stock: 30 }, { id: 'es', name: 'Espresso', price: 145, stock: 30 }] },
-    { name: 'Ethiopia Yirgacheffe 250g', price: 175, description: 'Jasmine, bergamot, peach.', image: 'art:coffee:p2:800x800', category: 'Coffee' },
-    { name: 'Coffee subscription', price: 320, description: 'Two bags of our roaster’s choice every month.', image: 'art:coffee:p3:800x800', category: 'Coffee', type: 'subscription', interval: 'month' },
-    { name: 'Ceramic cup', price: 220, description: 'Hand-thrown by a local potter.', image: 'art:product:p4:800x800', category: 'Merch' },
+    { name: 'House Espresso Blend 250g', price: 145, description: 'Chocolate, caramel and red apple.', image: photo('1447933601403-0c6688de566e', 1000), category: 'Coffee', variantLabel: 'Grind', variants: [{ id: 'wb', name: 'Whole bean', price: 145, stock: 30 }, { id: 'fp', name: 'Plunger', price: 145, stock: 30 }, { id: 'es', name: 'Espresso', price: 145, stock: 30 }] },
+    { name: 'Ethiopia Yirgacheffe 250g', price: 175, description: 'Jasmine, bergamot, peach.', image: photo('1495474472287-4d71bcdd2085', 1000), category: 'Coffee' },
+    { name: 'Coffee subscription', price: 320, description: 'Two bags of our roaster’s choice every month.', image: photo('1511920170033-f8396924c348', 1000), category: 'Coffee', type: 'subscription', interval: 'month' },
+    { name: 'Ceramic cup', price: 220, description: 'Hand-thrown by a local potter.', image: photo('1541167760496-1628856ab772', 1000), category: 'Merch' },
   ],
 });
 
@@ -131,10 +131,10 @@ export const verde = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Catering', '/catering'] }),
-      hero({ layout: 'collage', eyebrow: '100% plant-based', title: 'Food that makes you feel good.', sub: 'Colourful bowls, cold-pressed juices and catering that converts the sceptics.', primary: ['See the menu', '/menu'], secondary: ['Book catering', '/catering'], image: 'art:food:h1', image2: 'art:botanical:h2', image3: 'art:plate:h3' }),
+      hero({ layout: 'collage', eyebrow: '100% plant-based', title: 'Food that makes you feel good.', sub: 'Colourful bowls, cold-pressed juices and catering that converts the sceptics.', primary: ['See the menu', '/menu'], secondary: ['Book catering', '/catering'], image: photo('1625862692743-3f57873bb37c', 1000), image2: photo('1631303494240-7c3bc6bd8c03', 1000), image3: photo('1623123726825-6e3487e7a15e', 1000) }),
       stats([['0', 'Animal products'], ['90%', 'Locally grown'], ['Compostable', 'Packaging']], { variant: 'cards' }),
       collection('menu', 'Bowls of the moment', { layout: 'grid', enquiry: false }, { bg: 'muted' }),
-      about({ variant: 'banner', title: 'From farm to bowl in 48 hours', text: 'We buy direct from three organic farms within 80 km. What arrives on Monday is on your plate by Wednesday — no cold storage, no compromise.', image: 'art:botanical:farm' }),
+      about({ variant: 'banner', title: 'From farm to bowl in 48 hours', text: 'We buy direct from three organic farms within 80 km. What arrives on Monday is on your plate by Wednesday — no cold storage, no compromise.', image: photo('1515668166700-4c11137632fc', 1000) }),
       quotes([['I’m not vegan, but I come here three times a week.', 'Mark T.', 'Regular'], ['Catered our office launch — 120 happy people and zero leftovers.', 'Nomvula S.', 'Events manager']], { variant: 'cards' }),
       footer({ variant: 'columns', tagline: 'Plant-based kitchen & catering.', socials: ['Instagram'] }),
     ]),
@@ -175,17 +175,17 @@ export const driftwood = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Book your stay', '/book'] }),
-      hero({ layout: 'cover', eyebrow: 'Barefoot luxury on the coast', title: 'Wake up to the sound of the sea.', sub: 'Twenty-two rooms a few steps from the sand, with sunrise breakfasts and a pool that faces the waves.', primary: ['Check availability', '/book'], secondary: ['Explore rooms', '/rooms'], image: 'art:beach:hero:1600x900' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: 'Barefoot luxury on the coast', title: 'Wake up to the sound of the sea.', sub: 'Twenty-two rooms a few steps from the sand, with sunrise breakfasts and a pool that faces the waves.', primary: ['Check availability', '/book'], secondary: ['Explore rooms', '/rooms'], image: photo('1672841828459-bc913fdcd995', 1600) }, { full: true }),
       features({ variant: 'minimal', title: 'Your stay includes', items: [['🌅', 'Ocean views', 'Every room faces the sea.'], ['🍳', 'Breakfast on the deck', 'Cooked to order, served until 11.'], ['🏄', 'Surf & SUP', 'Boards and wetsuits on the house.'], ['🧖', 'Spa', 'Massages in the dunes.']] }),
-      about({ variant: 'overlap', eyebrow: 'The hotel', title: 'Built from salvaged wood and sea air', text: 'A family-run hotel where days drift by: long breakfasts, afternoon swims, sundowners on the deck. We’ve kept things simple and beautiful so you can switch off.', image: 'art:interior:about' }, { bg: 'muted' }),
-      gallery({ variant: 'carousel', title: 'Life at Driftwood', images: [['art:beach:g1', 'The deck'], ['art:interior:g2', 'Ocean suite'], ['art:plate:g3', 'Breakfast'], ['art:photo:g4', 'Sunset walks'], ['art:spa:g5', 'The spa']] }),
+      about({ variant: 'overlap', eyebrow: 'The hotel', title: 'Built from salvaged wood and sea air', text: 'A family-run hotel where days drift by: long breakfasts, afternoon swims, sundowners on the deck. We’ve kept things simple and beautiful so you can switch off.', image: photo('1502005097973-6a7082348e28', 1600) }, { bg: 'muted' }),
+      gallery({ variant: 'carousel', title: 'Life at Driftwood', images: [[photo('1586500036706-41963de24d8b', 1000), 'The deck'], [photo('1616047006789-b7af5afb8c20', 1000), 'Ocean suite'], [photo('1518133683791-0b9de5a055f0', 1000), 'Breakfast'], [photo('1561571994-3c61c554181a', 1000), 'Sunset walks'], [photo('1515377905703-c4788e51af15', 1000), 'The spa']] }),
       quotes([['Honestly the most relaxing place we have ever stayed. The staff made our anniversary unforgettable.', 'Thandeka & Luke', 'Stayed in March'], ['Waking up to whales breaching from bed. Magical.', 'Marie L.', 'Stayed in August']], { variant: 'spotlight' }),
       cta({ variant: 'boxed', title: 'Midweek escape — 3 nights for 2', text: 'Stay Sunday to Thursday and your third night is on us.', button: ['Book now', '/book'] }),
       footer({ variant: 'columns', tagline: 'A barefoot hotel by the sea.', socials: ['Instagram', 'Facebook'] }),
     ]),
     page('Rooms', '/rooms', [
       nav({ variant: 'floating', cta: ['Book your stay', '/book'] }),
-      header('Rooms & suites', 'Rates per room per night, breakfast included.', { layout: 'cover', image: 'art:interior:rooms:1600x700' }),
+      header('Rooms & suites', 'Rates per room per night, breakfast included.', { layout: 'cover', image: photo('1600210491892-03d54c0aaf87', 1000) }),
       pricing({ plans: [
         { name: 'Dune Room', price: 'R1,850', period: '/night', features: ['Queen bed', 'Garden & sea view', 'Rain shower'], cta: ['Book', '/book'] },
         { name: 'Ocean Suite', price: 'R2,900', period: '/night', features: ['King bed', 'Private balcony', 'Freestanding bath', 'Espresso machine'], featured: true, cta: ['Book', '/book'] },
@@ -197,7 +197,7 @@ export const driftwood = defineTemplate({
     page('Experiences', '/experiences', [
       nav({ variant: 'floating', cta: ['Book your stay', '/book'] }),
       header('Experiences', 'Make the most of the coast.'),
-      bento({ items: [['Whale watching', 'June to November, right from the deck.', 'art:beach:e1', 'large'], ['Surf lessons', 'Beginners welcome.', 'art:photo:e2', 'tall'], ['Dune massages', '60 or 90 minutes.', '', 'small'], ['Seafood braai', 'Every Saturday night.', '', 'small']] }),
+      bento({ items: [['Whale watching', 'June to November, right from the deck.', photo('1541417904950-b855846fe074', 1000), 'large'], ['Surf lessons', 'Beginners welcome.', photo('1546536582-cdabb1daf509', 1000), 'tall'], ['Dune massages', '60 or 90 minutes.', '', 'small'], ['Seafood braai', 'Every Saturday night.', '', 'small']] }),
       footer({ tagline: 'A barefoot hotel by the sea.', socials: ['Instagram', 'Facebook'] }),
     ]),
     page('Book', '/book', [
@@ -279,16 +279,16 @@ export const altitude = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'dark', cta: ['Reserve', '/book'] }),
-      hero({ layout: 'framed', eyebrow: 'Twenty-four floors above the city', title: 'Elevated, in every sense.', sub: 'Suites with floor-to-ceiling views, a rooftop restaurant and service that anticipates.', primary: ['Reserve a suite', '/book'], secondary: ['Discover', '/suites'], image: 'art:skyline:hero:1600x900' }, { full: true, pad: 'md', bg: 'dark' }),
+      hero({ layout: 'framed', eyebrow: 'Twenty-four floors above the city', title: 'Elevated, in every sense.', sub: 'Suites with floor-to-ceiling views, a rooftop restaurant and service that anticipates.', primary: ['Reserve a suite', '/book'], secondary: ['Discover', '/suites'], image: photo('1493134799591-2c9eed26201a', 1600) }, { full: true, pad: 'md', bg: 'dark' }),
       stats([['124', 'Suites'], ['24', 'Floors'], ['1', 'Rooftop restaurant'], ['24/7', 'Concierge']], { variant: 'divided' }, { bg: 'dark' }),
-      bento({ title: 'The Altitude experience', items: [['Skyline suites', 'Panoramic glass and Italian marble.', 'art:interior:b1', 'large'], ['Rooftop at 24', 'Modern grill with the city at your feet.', 'art:plate:b2', 'tall'], ['The spa', 'Infinity pool and steam rooms.', 'art:spa:b3', 'wide'], ['Meetings', 'Boardrooms for 8 to 200.', '', 'small']] }),
+      bento({ title: 'The Altitude experience', items: [['Skyline suites', 'Panoramic glass and Italian marble.', photo('1615529182904-14819c35db37', 1000), 'large'], ['Rooftop at 24', 'Modern grill with the city at your feet.', photo('1519233991914-26a44330ccd7', 1000), 'tall'], ['The spa', 'Infinity pool and steam rooms.', photo('1519823551278-64ac92734fb1', 1000), 'wide'], ['Meetings', 'Boardrooms for 8 to 200.', '', 'small']] }),
       quotes([['Faultless. From the arrival to the view, everything felt considered.', 'Travel Journal', '']], { variant: 'spotlight', avatars: false }, { bg: 'muted' }),
-      cta({ variant: 'image', title: 'Dinner on the 24th floor', text: 'Reservations recommended.', button: ['Book a table', '/contact'], image: 'art:skyline:cta:1600x700' }),
+      cta({ variant: 'image', title: 'Dinner on the 24th floor', text: 'Reservations recommended.', button: ['Book a table', '/contact'], image: photo('1535498730771-e735b998cd64', 1600) }),
       footer({ variant: 'columns', tagline: 'A luxury hotel in the heart of the city.', socials: ['Instagram', 'LinkedIn'] }),
     ]),
     page('Suites', '/suites', [
       nav({ variant: 'dark', cta: ['Reserve', '/book'] }),
-      header('Suites', 'From R4,500 per night.', { layout: 'cover', image: 'art:interior:s:1600x700' }),
+      header('Suites', 'From R4,500 per night.', { layout: 'cover', image: photo('1615873968403-89e068629265', 1000) }),
       pricing({ plans: [{ name: 'City Suite', price: 'R4,500', period: '/night', features: ['48 m²', 'King bed', 'City view'], cta: ['Reserve', '/book'] }, { name: 'Skyline Suite', price: 'R7,200', period: '/night', features: ['72 m²', 'Corner views', 'Soaking tub', 'Club lounge access'], featured: true, cta: ['Reserve', '/book'] }, { name: 'Penthouse', price: 'R18,000', period: '/night', features: ['210 m²', 'Private terrace', 'Butler service'], cta: ['Reserve', '/book'] }] }),
       footer({ tagline: 'A luxury hotel in the heart of the city.', socials: ['Instagram', 'LinkedIn'] }),
     ]),
@@ -324,25 +324,25 @@ export const wander = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'minimal', cta: ['Plan my trip', '/contact'] }),
-      hero({ layout: 'cover', eyebrow: 'Small groups · Expert guides', title: 'Go further into wild Africa.', sub: 'Safaris, coastal journeys and cultural tours designed by people who were born here.', primary: ['Explore tours', '/tours'], secondary: ['Plan a private trip', '/contact'], image: 'art:photo:hero:1600x900' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: 'Small groups · Expert guides', title: 'Go further into wild Africa.', sub: 'Safaris, coastal journeys and cultural tours designed by people who were born here.', primary: ['Explore tours', '/tours'], secondary: ['Plan a private trip', '/contact'], image: photo('1693045625402-545cf309c5b1', 1600) }, { full: true }),
       stats([['18', 'Years guiding'], ['9,000+', 'Travellers'], ['4.97', 'Average rating'], ['1%', 'Of revenue to conservation']], { variant: 'divided' }),
       collection('tours', 'Most-loved journeys', { layout: 'grid', enquiry: true }, { bg: 'muted' }),
-      about({ variant: 'overlap', eyebrow: 'Responsible travel', title: 'Travel that gives back', text: 'We partner with community-owned lodges, employ local guides and contribute to anti-poaching units in every reserve we visit.', image: 'art:mountain:about', cta: ['Our commitments', '/about'] }),
+      about({ variant: 'overlap', eyebrow: 'Responsible travel', title: 'Travel that gives back', text: 'We partner with community-owned lodges, employ local guides and contribute to anti-poaching units in every reserve we visit.', image: photo('1695020967077-41bda90f1322', 1600), cta: ['Our commitments', '/about'] }),
       quotes([['Our guide could read the bush like a book. We saw the Big Five in two days.', 'Hannah & Tom', 'UK'], ['Flawless planning and unforgettable moments.', 'Rui M.', 'Portugal'], ['Life-changing. Already planning our return.', 'Ama K.', 'Ghana']], { variant: 'marquee' }, { bg: 'dark' }),
       cta({ variant: 'split', title: 'Dreaming of a private safari?', text: 'Tell us your dates and wishlist — we’ll design it around you.', button: ['Start planning', '/contact'] }),
       footer({ variant: 'columns', tagline: 'Small-group and private tours across Southern Africa.', socials: ['Instagram', 'YouTube', 'Facebook'] }),
     ]),
-    page('Tours', '/tours', [nav({ variant: 'minimal', cta: ['Plan my trip', '/contact'] }), header('All tours', 'Filter by type and enquire about dates.', { layout: 'cover', image: 'art:mountain:th:1600x700' }), collection('tours', 'Tours', { filter: 'type', filters: true, enquiry: true }), footer({ tagline: 'Small-group and private tours across Southern Africa.', socials: ['Instagram', 'YouTube', 'Facebook'] })]),
+    page('Tours', '/tours', [nav({ variant: 'minimal', cta: ['Plan my trip', '/contact'] }), header('All tours', 'Filter by type and enquire about dates.', { layout: 'cover', image: photo('1586031489479-fab204a2cfb3', 1000) }), collection('tours', 'Tours', { filter: 'type', filters: true, enquiry: true }), footer({ tagline: 'Small-group and private tours across Southern Africa.', socials: ['Instagram', 'YouTube', 'Facebook'] })]),
     page('About', '/about', [nav({ variant: 'minimal', cta: ['Plan my trip', '/contact'] }), header('About Wander', 'Locally owned since 2008.'), team([['Sibusiso Mahlangu', 'Founder & Head Guide'], ['Anja Kruger', 'Trip Designer'], ['Tumelo Seleka', 'Field Guide'], ['Grace Okafor', 'Guest Experience']]), footer({ tagline: 'Small-group and private tours across Southern Africa.', socials: ['Instagram'] })]),
     page('Contact', '/contact', [nav({ variant: 'minimal' }), contact({ title: 'Plan your journey', text: 'Share a few details and a trip designer will send ideas within 48 hours.', fields: [['Name', 'text', true], ['Email', 'email', true], ['Travel dates', 'text', false], ['Number of travellers', 'text', false], ['What would you love to experience?', 'textarea', true]], submit: 'Send my wishlist', form: 'Trip enquiry' }), footer({ tagline: 'Small-group and private tours across Southern Africa.', socials: ['Instagram'] })]),
   ],
   business: { collections: [{ name: 'Tours', slug: 'tours', fields: TOUR_FIELDS, items: [
-    tour('Kruger Big Five Safari', 'Safari', 18500, '4 days', 'art:photo:t1', 'Game drives, bush walks and sundowners in the Greater Kruger.'),
-    tour('Garden Route Explorer', 'Coast', 14900, '6 days', 'art:beach:t2', 'Forests, lagoons and whale watching along the Garden Route.'),
-    tour('Cape Town Highlights', 'City', 6200, '3 days', 'art:mountain:t3', 'Table Mountain, Cape Point and the winelands.'),
-    tour('Okavango Delta by Mokoro', 'Adventure', 32500, '5 days', 'art:photo:t4', 'Glide through the Delta in traditional dugout canoes.'),
-    tour('Soweto & Freedom Trail', 'Culture', 2900, '1 day', 'art:skyline:t5', 'A powerful journey through history with local storytellers.'),
-    tour('Drakensberg Hiking', 'Adventure', 8900, '4 days', 'art:mountain:t6', 'Amphitheatre trails, rock art and mountain lodges.'),
+    tour('Kruger Big Five Safari', 'Safari', 18500, '4 days', photo('1553683700-cb04c63e144a', 1000), 'Game drives, bush walks and sundowners in the Greater Kruger.'),
+    tour('Garden Route Explorer', 'Coast', 14900, '6 days', photo('1571043281665-9debfed10719', 1000), 'Forests, lagoons and whale watching along the Garden Route.'),
+    tour('Cape Town Highlights', 'City', 6200, '3 days', photo('1547471080-7cc2caa01a7e', 1000), 'Table Mountain, Cape Point and the winelands.'),
+    tour('Okavango Delta by Mokoro', 'Adventure', 32500, '5 days', photo('1535940360221-641a69c43bac', 1000), 'Glide through the Delta in traditional dugout canoes.'),
+    tour('Soweto & Freedom Trail', 'Culture', 2900, '1 day', photo('1485871981521-5b1fd3805eee', 1000), 'A powerful journey through history with local storytellers.'),
+    tour('Drakensberg Hiking', 'Adventure', 8900, '4 days', photo('1621139261252-27d1a67449f4', 1000), 'Amphitheatre trails, rock art and mountain lodges.'),
   ] }] },
 });
 
@@ -357,8 +357,8 @@ export const islandEscapes = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Get a quote', '/contact'] }),
-      hero({ layout: 'split', eyebrow: 'Flights + hotel + transfers', title: 'Your island holiday, sorted.', sub: 'All-inclusive packages to Mauritius, Zanzibar, the Seychelles and beyond — planned by real travel experts.', primary: ['See packages', '/packages'], secondary: ['Talk to an agent', '/contact'], image: 'art:beach:hero', shape: 'blob' }),
-      bento({ title: 'Where to next?', items: [['Mauritius', 'Turquoise lagoons, from R18,990 pp.', 'art:beach:d1', 'large'], ['Zanzibar', 'Spice island, from R16,500 pp.', 'art:beach:d2', 'tall'], ['Seychelles', 'Granite beaches, from R29,900 pp.', 'art:mountain:d3', 'wide'], ['Maldives', 'Over-water villas.', '', 'small']] }),
+      hero({ layout: 'split', eyebrow: 'Flights + hotel + transfers', title: 'Your island holiday, sorted.', sub: 'All-inclusive packages to Mauritius, Zanzibar, the Seychelles and beyond — planned by real travel experts.', primary: ['See packages', '/packages'], secondary: ['Talk to an agent', '/contact'], image: photo('1551523713-c1473aa01d9f', 1600), shape: 'blob' }),
+      bento({ title: 'Where to next?', items: [['Mauritius', 'Turquoise lagoons, from R18,990 pp.', photo('1432889490240-84df33d47091', 1000), 'large'], ['Zanzibar', 'Spice island, from R16,500 pp.', photo('1468413253725-0d5181091126', 1000), 'tall'], ['Seychelles', 'Granite beaches, from R29,900 pp.', photo('1646199805006-30626c687037', 1000), 'wide'], ['Maldives', 'Over-water villas.', '', 'small']] }),
       features({ variant: 'cards', title: 'Why book with us', items: [['💰', 'Best-price promise', 'We match any like-for-like quote.'], ['🛟', '24/7 support', 'A real person on WhatsApp, wherever you are.'], ['✈️', 'IATA accredited', 'Your money is protected.']] }, { bg: 'muted' }),
       newsletter('Secret deals, weekly', 'Last-minute specials and honeymoon offers you won’t find online.', 'Send me deals', { bg: 'primary' }),
       footer({ variant: 'compact', socials: ['Instagram', 'Facebook', 'TikTok'] }),
@@ -385,7 +385,7 @@ export const urbanTrails = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Book a tour', '/tours'] }),
-      hero({ layout: 'centered', eyebrow: 'Rated #1 experience in the city', title: 'See the city like a local.', sub: 'Street food, street art and stories you won’t find in a guidebook. Two-hour walking tours, daily.', primary: ['Book a tour', '/tours'], secondary: ['How it works', '/faq'], image: 'art:skyline:hero:1600x700' }),
+      hero({ layout: 'centered', eyebrow: 'Rated #1 experience in the city', title: 'See the city like a local.', sub: 'Street food, street art and stories you won’t find in a guidebook. Two-hour walking tours, daily.', primary: ['Book a tour', '/tours'], secondary: ['How it works', '/faq'], image: photo('1534298261662-f8fdd25317db', 1600) }),
       marquee(['Street food crawl', 'Graffiti & murals', 'History by night', 'Craft beer trail'], { sep: '★', speed: 22 }, { bg: 'accent' }),
       events('Upcoming tours', 'Small groups of max 12. Tickets include tastings.', 4),
       features({ variant: 'cards', title: 'Why people love us', items: [['🌮', 'Tastings included', 'Five stops, five local bites.'], ['🎨', 'Hidden spots', 'Rooftops, alleys and studios.'], ['👟', 'Easy walking', 'Under 3 km, step-free routes available.']] }, { bg: 'muted' }),
@@ -396,9 +396,9 @@ export const urbanTrails = defineTemplate({
     page('FAQ', '/faq', [nav({ cta: ['Book a tour', '/tours'] }), header('Good to know'), faq([['Where do we meet?', 'Outside the City Hall steps — look for the orange flag.'], ['What if it rains?', 'Tours run rain or shine. We provide ponchos.'], ['Are kids welcome?', 'Yes! Under 12s go free.'], ['Can I book a private tour?', 'Absolutely — send us a message.']]), contact({ title: 'Private & group bookings', form: 'Private tour' }, { bg: 'muted' }), footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] })]),
   ],
   business: { events: [
-    { title: 'Street Food Crawl', description: 'Five tastings across the old quarter.', start: '{{date:+3:11:00}}', end: '{{date:+3:13:30}}', venue: 'City Hall steps', image: 'art:food:e1', tickets: [{ name: 'Adult', price: 450, quantity: 12 }, { name: 'Child (under 12)', price: 0, quantity: 4 }], rsvpOnly: false, status: 'published' },
+    { title: 'Street Food Crawl', description: 'Five tastings across the old quarter.', start: '{{date:+3:11:00}}', end: '{{date:+3:13:30}}', venue: 'City Hall steps', image: photo('1561429684-1ddb421f1654', 1000), tickets: [{ name: 'Adult', price: 450, quantity: 12 }, { name: 'Child (under 12)', price: 0, quantity: 4 }], rsvpOnly: false, status: 'published' },
     { title: 'Murals & Makers', description: 'Street art and studio visits.', start: '{{date:+5:15:00}}', end: '{{date:+5:17:00}}', venue: 'City Hall steps', image: 'art:pattern:e2', tickets: [{ name: 'Adult', price: 350, quantity: 12 }], rsvpOnly: false, status: 'published' },
-    { title: 'History by Night', description: 'Lantern-lit stories of the city.', start: '{{date:+6:19:00}}', end: '{{date:+6:21:00}}', venue: 'Old Library', image: 'art:skyline:e3', tickets: [{ name: 'Adult', price: 380, quantity: 12 }], rsvpOnly: false, status: 'published' },
+    { title: 'History by Night', description: 'Lantern-lit stories of the city.', start: '{{date:+6:19:00}}', end: '{{date:+6:21:00}}', venue: 'Old Library', image: photo('1507961455425-0caef37ef6fe', 1000), tickets: [{ name: 'Adult', price: 380, quantity: 12 }], rsvpOnly: false, status: 'published' },
   ] },
 });
 

@@ -12,11 +12,11 @@ export const meridian = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['Book a consultation', '/contact'] }),
-      hero({ layout: 'editorial', eyebrow: 'Strategy · Operations · Growth', title: 'Clarity for the decisions that shape your business.', sub: '{{name}} helps leadership teams{{at}} turn complex problems into confident, measurable plans — and stays to see them delivered.', primary: ['Book a consultation', '/contact'], secondary: ['Our approach', '/services'], image: 'art:skyline:hero' }),
+      hero({ layout: 'editorial', eyebrow: 'Strategy · Operations · Growth', title: 'Clarity for the decisions that shape your business.', sub: '{{name}} helps leadership teams{{at}} turn complex problems into confident, measurable plans — and stays to see them delivered.', primary: ['Book a consultation', '/contact'], secondary: ['Our approach', '/services'], image: photo('1477959858617-67f85cf4f1df', 1600) }),
       logos(['Northwind', 'Atlas Mining', 'Kestrel Bank', 'Lumen Health', 'Cape Freight'], 'Advising leaders at'),
       features({ variant: 'numbered', eyebrow: 'What we do', title: 'Four ways we create value', sub: 'Senior advisers, practical frameworks and an obsession with execution.', items: [['01', 'Corporate strategy', 'Where to play and how to win — portfolio choices, market entry and long-range planning.'], ['02', 'Operational excellence', 'Leaner processes, smarter cost structures and teams that deliver on time.'], ['03', 'Transformation', 'Change programmes that people actually adopt, with clear milestones and governance.'], ['04', 'Mergers & acquisitions', 'Due diligence, valuation support and post-merger integration.']] }),
       stats([['18', 'Years advising'], ['240+', 'Engagements'], ['R4.2bn', 'Value unlocked'], ['94%', 'Repeat clients']], { variant: 'divided' }, { bg: 'dark' }),
-      about({ variant: 'overlap', eyebrow: 'Why {{name}}', title: 'Senior attention, every engagement', text: 'Every project is led by a partner from the first workshop to the final board report. No hand-offs to junior teams, no generic decks — just thinking built around your business.', image: 'art:architecture:about', cta: ['Meet the partners', '/about'] }),
+      about({ variant: 'overlap', eyebrow: 'Why {{name}}', title: 'Senior attention, every engagement', text: 'Every project is led by a partner from the first workshop to the final board report. No hand-offs to junior teams, no generic decks — just thinking built around your business.', image: photo('1488972685288-c3fd157d7c7a', 1600), cta: ['Meet the partners', '/about'] }),
       quotes([['They challenged our assumptions in the best possible way. Six months on, margins are up four points.', 'Sipho Ndlovu', 'CEO, Cape Freight'], ['Practical, rigorous and refreshingly honest. The best advisory relationship we have had.', 'Anne-Marie Botha', 'CFO, Lumen Health']], { variant: 'spotlight' }, { bg: 'muted' }),
       blog('Latest insights', 3),
       cta({ variant: 'split', title: 'Let’s talk about what’s next.', text: 'A 30-minute call, no obligation — just clear thinking on your situation.', button: ['Book a consultation', '/contact'] }, { bg: 'primary' }),
@@ -33,7 +33,7 @@ export const meridian = defineTemplate({
     page('About', '/about', [
       nav({ cta: ['Book a consultation', '/contact'] }),
       header('Built on judgement', 'A partnership of former executives and strategists.', { layout: 'editorial', eyebrow: 'About' }, { bg: 'default' }),
-      about({ variant: 'banner', eyebrow: 'Our story', title: 'Founded to do consulting differently', text: '{{name}} was founded by three partners who had spent years on both sides of the table. We believed advice should be practical, honest and accountable to results — and we built a firm around that idea.', image: 'art:skyline:story' }),
+      about({ variant: 'banner', eyebrow: 'Our story', title: 'Founded to do consulting differently', text: '{{name}} was founded by three partners who had spent years on both sides of the table. We believed advice should be practical, honest and accountable to results — and we built a firm around that idea.', image: photo('1514565131-fce0801e5785', 1600) }),
       team([['Thabo Mokoena', 'Managing Partner'], ['Claire van der Merwe', 'Partner, Operations'], ['Rajesh Pillay', 'Partner, M&A'], ['Lerato Khumalo', 'Principal']], 'Partners & principals', { bg: 'muted' }),
       footer({ tagline: 'Independent strategy and management consulting.', socials: ['LinkedIn', 'X'] }),
     ]),
@@ -51,8 +51,8 @@ export const meridian = defineTemplate({
     ]),
   ],
   posts: [
-    { title: 'Five questions every board should ask about strategy', excerpt: 'A simple checklist to pressure-test your plan before the next board meeting.', content: 'Strategy is a set of choices. In this article we share the five questions we ask every board we work with.\n\n1. What are we choosing not to do?\n2. Where will growth really come from?\n3. What has to be true for this to work?\n4. How will we know early if it isn’t?\n5. Who owns each outcome?', cover: 'art:skyline:post1', author: 'Thabo Mokoena', category: 'Strategy' },
-    { title: 'Cost cutting without cutting growth', excerpt: 'How to find savings that make the business stronger, not weaker.', content: 'Across-the-board cuts rarely work. The best cost programmes are targeted, transparent and tied to strategy.', cover: 'art:architecture:post2', author: 'Claire van der Merwe', category: 'Operations' },
+    { title: 'Five questions every board should ask about strategy', excerpt: 'A simple checklist to pressure-test your plan before the next board meeting.', content: 'Strategy is a set of choices. In this article we share the five questions we ask every board we work with.\n\n1. What are we choosing not to do?\n2. Where will growth really come from?\n3. What has to be true for this to work?\n4. How will we know early if it isn’t?\n5. Who owns each outcome?', cover: photo('1541336032412-2048a678540d', 1000), author: 'Thabo Mokoena', category: 'Strategy' },
+    { title: 'Cost cutting without cutting growth', excerpt: 'How to find savings that make the business stronger, not weaker.', content: 'Across-the-board cuts rarely work. The best cost programmes are targeted, transparent and tied to strategy.', cover: photo('1527576539890-dfa815648363', 1000), author: 'Claire van der Merwe', category: 'Operations' },
     { title: 'What makes integrations succeed', excerpt: 'Lessons from twenty post-merger integrations.', content: 'The deal is the easy part. Integration is where value is won or lost — and culture matters as much as systems.', cover: 'art:mesh:post3', author: 'Rajesh Pillay', category: 'M&A' },
   ],
 });
@@ -118,17 +118,17 @@ export const northgate = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'dark', cta: ['Confidential enquiry', '/contact'] }),
-      hero({ layout: 'cover', eyebrow: 'Attorneys · Notaries · Conveyancers', title: 'Counsel you can rely on when it matters most.', sub: 'For over three decades, {{name}} has represented families and businesses{{at}} with discretion, rigour and resolve.', primary: ['Speak to an attorney', '/contact'], secondary: ['Practice areas', '/practice-areas'], image: 'art:skyline:hero' }, { full: true }),
+      hero({ layout: 'cover', eyebrow: 'Attorneys · Notaries · Conveyancers', title: 'Counsel you can rely on when it matters most.', sub: 'For over three decades, {{name}} has represented families and businesses{{at}} with discretion, rigour and resolve.', primary: ['Speak to an attorney', '/contact'], secondary: ['Practice areas', '/practice-areas'], image: photo('1496588152823-86ff7695e68f', 1600) }, { full: true }),
       features({ variant: 'minimal', eyebrow: 'Practice areas', title: 'Focused expertise', items: [['§', 'Commercial law', 'Contracts, shareholder agreements and company secretarial work.'], ['§', 'Litigation', 'Robust representation in the High Court and Magistrates’ Courts.'], ['§', 'Property & conveyancing', 'Transfers, bonds and sectional title, handled efficiently.'], ['§', 'Family & estates', 'Divorce, wills, trusts and estate administration with care.']] }),
       stats([['32', 'Years of practice'], ['12', 'Attorneys'], ['3,000+', 'Matters concluded']], { variant: 'divided' }, { bg: 'dark' }),
-      about({ eyebrow: 'Our philosophy', title: 'Quiet confidence. Uncompromising standards.', text: 'We take on fewer matters so that each receives partner-level attention. Our clients value clear advice, honest assessments of risk and a firm that answers the phone.', image: 'art:architecture:about', side: 'right', shape: 'portrait' }),
+      about({ eyebrow: 'Our philosophy', title: 'Quiet confidence. Uncompromising standards.', text: 'We take on fewer matters so that each receives partner-level attention. Our clients value clear advice, honest assessments of risk and a firm that answers the phone.', image: photo('1531591022136-eb8b0da1e6d0', 1600), side: 'right', shape: 'portrait' }),
       quotes([['Measured, meticulous and always one step ahead. We would not trust our affairs to anyone else.', 'Managing Director', 'Listed property group']], { variant: 'spotlight', avatars: false }, { bg: 'muted' }),
       cta({ variant: 'center', title: 'All enquiries are treated in strict confidence.', button: ['Make an enquiry', '/contact'] }, { bg: 'dark' }),
       footer({ variant: 'columns', tagline: 'Attorneys, notaries and conveyancers.', socials: ['LinkedIn'] }),
     ]),
     page('Practice areas', '/practice-areas', [
       nav({ variant: 'dark', cta: ['Confidential enquiry', '/contact'] }),
-      header('Practice areas', 'Comprehensive legal services for private and corporate clients.', { layout: 'cover', image: 'art:architecture:pa' }),
+      header('Practice areas', 'Comprehensive legal services for private and corporate clients.', { layout: 'cover', image: photo('1574848296471-28f79a036f79', 1000) }),
       features({ variant: 'list', title: 'Corporate & commercial', items: [['—', 'Company formation & governance', 'Incorporation, MOIs and board advisory.'], ['—', 'Commercial contracts', 'Drafting and negotiating supply, service and licensing agreements.'], ['—', 'Employment law', 'Contracts, disciplinary processes and CCMA representation.']] }),
       features({ variant: 'list', title: 'Private client', items: [['—', 'Wills & estate planning', 'Protect your family with a properly structured estate.'], ['—', 'Divorce & family law', 'Sensitive guidance through difficult transitions.'], ['—', 'Property transfers', 'Residential and commercial conveyancing from offer to registration.']] }, { bg: 'muted' }),
       footer({ tagline: 'Attorneys, notaries and conveyancers.', socials: ['LinkedIn'] }),
@@ -220,7 +220,7 @@ export const havenLettings = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ cta: ['List your property', '/landlords'] }),
-      hero({ layout: 'split', eyebrow: 'Homes to rent{{at}}', title: 'Renting made refreshingly easy.', sub: 'Quality homes, fair leases and a team that actually fixes things. Browse rentals or let us look after your property.', primary: ['Find a rental', '/rentals'], secondary: ['For landlords', '/landlords'], image: 'art:house:hero', shape: 'arch' }),
+      hero({ layout: 'split', eyebrow: 'Homes to rent{{at}}', title: 'Renting made refreshingly easy.', sub: 'Quality homes, fair leases and a team that actually fixes things. Browse rentals or let us look after your property.', primary: ['Find a rental', '/rentals'], secondary: ['For landlords', '/landlords'], image: photo('1605276374104-dee2a0ed3cd6', 1600), shape: 'arch' }),
       features({ variant: 'cards', title: 'Why tenants and landlords choose us', items: [['🔑', 'Vetted homes', 'Every property inspected before it is listed.'], ['🛠', '24-hour maintenance', 'Log a request online and track it to completion.'], ['📄', 'Digital leases', 'Apply, sign and pay your deposit online.']] }, { bg: 'muted' }),
       collection('rentals', 'Available now', { layout: 'grid', enquiry: true }),
       cta({ variant: 'split', title: 'Own a rental property?', text: 'Full management from 8% of rent — tenant placement, collections and maintenance included.', button: ['See landlord packages', '/landlords'] }, { bg: 'primary' }),
@@ -249,10 +249,10 @@ export const havenLettings = defineTemplate({
     ]),
   ],
   business: { collections: [{ name: 'Rentals', slug: 'rentals', fields: PROPERTY_FIELDS, items: [
-    prop('Sunny two-bed flat', 'Apartment', 'To rent', 8500, 2, 1, 'Monument Heights', 'art:interior:r1', 'Bright apartment with balcony and secure parking.'),
-    prop('Family home with garden', 'House', 'To rent', 15500, 3, 2, 'Southridge', 'art:house:r2', 'Pet-friendly home close to schools.'),
-    prop('Studio near campus', 'Apartment', 'To rent', 5200, 1, 1, 'Belgravia', 'art:interior:r3', 'Ideal for students, Wi-Fi included.'),
-    prop('Duplex townhouse', 'Townhouse', 'To rent', 11800, 3, 2, 'Hillcrest', 'art:architecture:r4', 'Modern duplex in a quiet complex with pool.'),
+    prop('Sunny two-bed flat', 'Apartment', 'To rent', 8500, 2, 1, 'Monument Heights', photo('1618221195710-dd6b41faaea6', 1000), 'Bright apartment with balcony and secure parking.'),
+    prop('Family home with garden', 'House', 'To rent', 15500, 3, 2, 'Southridge', photo('1628624747186-a941c476b7ef', 1000), 'Pet-friendly home close to schools.'),
+    prop('Studio near campus', 'Apartment', 'To rent', 5200, 1, 1, 'Belgravia', photo('1618220179428-22790b461013', 1000), 'Ideal for students, Wi-Fi included.'),
+    prop('Duplex townhouse', 'Townhouse', 'To rent', 11800, 3, 2, 'Hillcrest', photo('1486718448742-163732cd1544', 1000), 'Modern duplex in a quiet complex with pool.'),
   ] }] },
 });
 
@@ -268,16 +268,16 @@ export const atelierEstates = defineTemplate({
     page('Home', '/', [
       nav({ variant: 'minimal', cta: ['Register interest', '/register'] }),
       hero({ layout: 'minimal', eyebrow: 'Now selling · Phase one', title: 'A quieter way to live', sub: 'Forty-two residences framed by gardens and light{{at}}. Completion 2027.', primary: ['Register interest', '/register'], secondary: ['The residences', '/residences'] }, { pad: 'xl' }),
-      { type: 'image', props: { src: 'art:architecture:hero:1600x800', alt: '', caption: '', width: 'full' }, style: { paddingY: 'none' } },
+      { type: 'image', props: { src: photo('1615406020658-6c4b805f1f30', 1600), alt: '', caption: '', width: 'full' }, style: { paddingY: 'none' } },
       text('A place designed around how you live', 'Every residence at {{name}} has been shaped by natural light, cross-ventilation and views across mature gardens. Materials are honest and enduring: limestone, oak and bronze.', { align: 'center', width: 'narrow', pad: 'xl' }),
-      bento({ title: 'The residences', items: [['Garden suites', 'One and two bedrooms opening onto private gardens.', 'art:interior:b1', 'large'], ['Courtyard homes', 'Three-bedroom homes around a planted courtyard.', 'art:house:b2', 'tall'], ['Penthouses', 'Four penthouses with rooftop terraces.', 'art:skyline:b3', 'wide'], ['Amenities', 'Pool, wellness studio and concierge.', '', 'small']] }),
-      gallery({ variant: 'masonry', images: [['art:architecture:g1'], ['art:interior:g2'], ['art:botanical:g3'], ['art:interior:g4'], ['art:photo:g5']] }, { bg: 'muted' }),
+      bento({ title: 'The residences', items: [['Garden suites', 'One and two bedrooms opening onto private gardens.', photo('1586023492125-27b2c045efd7', 1000), 'large'], ['Courtyard homes', 'Three-bedroom homes around a planted courtyard.', photo('1647579350413-a6ada4e480ed', 1000), 'tall'], ['Penthouses', 'Four penthouses with rooftop terraces.', photo('1486406146926-c627a92ad1ab', 1000), 'wide'], ['Amenities', 'Pool, wellness studio and concierge.', '', 'small']] }),
+      gallery({ variant: 'masonry', images: [[photo('1546349851-64285be8e9fa', 1000)], [photo('1606744837616-56c9a5c6a6eb', 1000)], [photo('1533038590840-1cde6e668a91', 1000)], [photo('1616046229478-9901c5536a45', 1000)], [photo('1583847268964-b28dc8f51f92', 1000)]] }, { bg: 'muted' }),
       cta({ variant: 'center', title: 'Private viewings by appointment', text: 'Visit the show suite and sales gallery.', button: ['Register interest', '/register'] }),
       footer({ variant: 'wordmark', socials: ['Instagram'], bg: 'default' }),
     ]),
     page('Residences', '/residences', [
       nav({ variant: 'minimal', cta: ['Register interest', '/register'] }),
-      header('The residences', 'From R3.4 million. Transfer duty included.', { layout: 'editorial', image: 'art:interior:res' }, { bg: 'default' }),
+      header('The residences', 'From R3.4 million. Transfer duty included.', { layout: 'editorial', image: photo('1564078516393-cf04bd966897', 1000) }, { bg: 'default' }),
       pricing({ plans: [
         { name: 'Garden suite', price: 'From R3.4m', features: ['1–2 bedrooms', '85–120 m²', 'Private garden', 'Two parking bays'], cta: ['Enquire', '/register'] },
         { name: 'Courtyard home', price: 'From R5.9m', features: ['3 bedrooms', '210 m²', 'Planted courtyard', 'Double garage'], cta: ['Enquire', '/register'], featured: true },
@@ -358,10 +358,10 @@ export const glowApothecary = defineTemplate({
   pages: [
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Shop', '/shop'] }),
-      hero({ layout: 'split', eyebrow: 'Clean, botanical skincare', title: 'Skin that feels like itself again.', sub: 'Small-batch formulas with indigenous botanicals — rooibos, marula and buchu. Cruelty-free and refillable.', primary: ['Shop bestsellers', '/shop'], secondary: ['Our ingredients', '/ingredients'], image: 'art:bottle:hero', shape: 'blob' }),
+      hero({ layout: 'split', eyebrow: 'Clean, botanical skincare', title: 'Skin that feels like itself again.', sub: 'Small-batch formulas with indigenous botanicals — rooibos, marula and buchu. Cruelty-free and refillable.', primary: ['Shop bestsellers', '/shop'], secondary: ['Our ingredients', '/ingredients'], image: photo('1616750819456-5cdee9b85d22', 1600), shape: 'blob' }),
       marquee(['“My skin has never looked better” — Thuli', '“The marula oil is magic” — Sam', '“Finally, products that don’t irritate” — Nadia'], { sep: '❀', speed: 40 }, { bg: 'muted' }),
       products('Bestsellers', 4),
-      bento({ eyebrow: 'Formulated with care', title: 'What goes in (and what never does)', items: [['Rooibos antioxidants', 'Calms redness and protects against daily stress.', 'art:botanical:i1', 'large'], ['Cold-pressed marula', 'Lightweight oil rich in omega fatty acids.', 'art:bottle:i2', 'tall'], ['No nasties', 'Free from parabens, sulphates and synthetic fragrance.', '', 'small'], ['Refill & return', 'Return empties for 15% off your next order.', '', 'small']] }),
+      bento({ eyebrow: 'Formulated with care', title: 'What goes in (and what never does)', items: [['Rooibos antioxidants', 'Calms redness and protects against daily stress.', photo('1576426863848-c21f53c60b19', 1000), 'large'], ['Cold-pressed marula', 'Lightweight oil rich in omega fatty acids.', photo('1609097164502-59a1f0f9a66f', 1000), 'tall'], ['No nasties', 'Free from parabens, sulphates and synthetic fragrance.', '', 'small'], ['Refill & return', 'Return empties for 15% off your next order.', '', 'small']] }),
       quotes([['I’ve tried everything for my sensitive skin. This range is the first that just works.', 'Lindiwe M.', 'Verified buyer'], ['Beautiful textures, gorgeous scent and a brand that cares.', 'Jess P.', 'Verified buyer'], ['The Rooibos Serum is now a non-negotiable.', 'Fatima K.', 'Verified buyer']], { variant: 'cards', title: 'Loved by 12,000+ customers' }, { bg: 'muted' }),
       newsletter('Get 15% off your first order', 'Plus skincare tips and early access to new launches.', 'Claim my 15%'),
       footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
@@ -376,17 +376,17 @@ export const glowApothecary = defineTemplate({
       nav({ variant: 'floating', cta: ['Shop', '/shop'] }),
       header('Our ingredients', 'Sourced from South African growers we know by name.'),
       features({ variant: 'minimal', items: [['🌿', 'Rooibos', 'Wild-harvested in the Cederberg, rich in aspalathin.'], ['🌰', 'Marula', 'Cold-pressed by women’s co-operatives in Limpopo.'], ['🍃', 'Buchu', 'A traditional healing herb with natural antibacterial properties.'], ['🌸', 'Kalahari melon', 'Deeply hydrating, ideal for dry skin.']] }),
-      about({ title: 'Made in small batches', text: 'We blend every product by hand in our studio, in batches of no more than 200, so everything you receive is fresh and potent.', image: 'art:spa:batch', shape: 'arch', side: 'right' }, { bg: 'muted' }),
+      about({ title: 'Made in small batches', text: 'We blend every product by hand in our studio, in batches of no more than 200, so everything you receive is fresh and potent.', image: photo('1600334089648-b0d9d3028eb2', 1000), shape: 'arch', side: 'right' }, { bg: 'muted' }),
       footer({ variant: 'compact', socials: ['Instagram', 'TikTok'] }),
     ]),
   ],
   products: [
-    { name: 'Rooibos Renewal Serum', price: 495, description: 'Antioxidant serum for brighter, calmer skin. 30 ml.', image: 'art:bottle:p1:800x800', category: 'Serums', featured: true },
-    { name: 'Marula Face Oil', price: 385, description: 'Cold-pressed, fast-absorbing nourishing oil. 30 ml.', image: 'art:bottle:p2:800x800', category: 'Oils' },
-    { name: 'Buchu Gel Cleanser', price: 265, description: 'Gentle, low-foam daily cleanser. 150 ml.', image: 'art:bottle:p3:800x800', category: 'Cleansers' },
-    { name: 'Kalahari Night Cream', price: 445, description: 'Rich overnight moisture with Kalahari melon. 50 ml.', image: 'art:bottle:p4:800x800', category: 'Moisturisers' },
-    { name: 'Monthly ritual box', price: 799, description: 'A curated set of full-size products, delivered monthly.', image: 'art:botanical:p5:800x800', category: 'Sets', type: 'subscription', interval: 'month' },
-    { name: 'Travel trio', price: 350, compareAtPrice: 420, description: 'Cleanser, serum and cream in travel sizes.', image: 'art:bottle:p6:800x800', category: 'Sets' },
+    { name: 'Rooibos Renewal Serum', price: 495, description: 'Antioxidant serum for brighter, calmer skin. 30 ml.', image: photo('1597931752949-98c74b5b159f', 1000), category: 'Serums', featured: true },
+    { name: 'Marula Face Oil', price: 385, description: 'Cold-pressed, fast-absorbing nourishing oil. 30 ml.', image: photo('1623143445418-40c192fa3d11', 1000), category: 'Oils' },
+    { name: 'Buchu Gel Cleanser', price: 265, description: 'Gentle, low-foam daily cleanser. 150 ml.', image: photo('1616750819801-4311f2c43890', 1000), category: 'Cleansers' },
+    { name: 'Kalahari Night Cream', price: 445, description: 'Rich overnight moisture with Kalahari melon. 50 ml.', image: photo('1616750819574-7e38aa8046fa', 1000), category: 'Moisturisers' },
+    { name: 'Monthly ritual box', price: 799, description: 'A curated set of full-size products, delivered monthly.', image: photo('1609097164468-b498a4ab436a', 1000), category: 'Sets', type: 'subscription', interval: 'month' },
+    { name: 'Travel trio', price: 350, compareAtPrice: 420, description: 'Cleanser, serum and cream in travel sizes.', image: photo('1630398777649-cdfc7c5e8a24', 1000), category: 'Sets' },
   ],
 });
 
@@ -423,14 +423,14 @@ export const voltage = defineTemplate({
     ]),
   ],
   products: [
-    { name: 'Pulse Pro Headphones', price: 3499, compareAtPrice: 4999, description: 'Active noise cancelling, 40-hour battery.', image: 'art:product:v1:800x800', category: 'Audio', featured: true },
-    { name: 'Arc Smartwatch', price: 2899, description: 'Health tracking, GPS and 7-day battery.', image: 'art:product:v2:800x800', category: 'Wearables' },
+    { name: 'Pulse Pro Headphones', price: 3499, compareAtPrice: 4999, description: 'Active noise cancelling, 40-hour battery.', image: photo('1505740420928-5e560c06d30e', 1000), category: 'Audio', featured: true },
+    { name: 'Arc Smartwatch', price: 2899, description: 'Health tracking, GPS and 7-day battery.', image: photo('1618366712010-f4ae9c647dcb', 1000), category: 'Wearables' },
     { name: 'Nova 5G Phone', price: 11999, description: '6.7" OLED, triple camera, 256 GB.', image: 'art:phone:v3:800x800', category: 'Phones', variantLabel: 'Colour', variants: [{ id: 'blk', name: 'Midnight', price: 11999, stock: 10 }, { id: 'blu', name: 'Electric blue', price: 11999, stock: 6 }] },
-    { name: 'Volt Gaming Controller', price: 1199, description: 'Wireless, hall-effect sticks, 30-hour battery.', image: 'art:product:v4:800x800', category: 'Gaming' },
-    { name: 'Charge Hub 100W', price: 899, description: '4-port GaN fast charger.', image: 'art:product:v5:800x800', category: 'Accessories' },
-    { name: 'Buds Air', price: 1499, compareAtPrice: 1999, description: 'True wireless earbuds with ANC.', image: 'art:product:v6:800x800', category: 'Audio' },
-    { name: 'Mechanical Keyboard', price: 1899, description: 'Hot-swappable switches, RGB.', image: 'art:product:v7:800x800', category: 'Gaming' },
-    { name: '4K Action Cam', price: 4299, description: 'Waterproof to 10 m, stabilised video.', image: 'art:product:v8:800x800', category: 'Cameras' },
+    { name: 'Volt Gaming Controller', price: 1199, description: 'Wireless, hall-effect sticks, 30-hour battery.', image: photo('1545127398-14699f92334b', 1000), category: 'Gaming' },
+    { name: 'Charge Hub 100W', price: 899, description: '4-port GaN fast charger.', image: photo('1583394838336-acd977736f90', 1000), category: 'Accessories' },
+    { name: 'Buds Air', price: 1499, compareAtPrice: 1999, description: 'True wireless earbuds with ANC.', image: photo('1546435770-a3e426bf472b', 1000), category: 'Audio' },
+    { name: 'Mechanical Keyboard', price: 1899, description: 'Hot-swappable switches, RGB.', image: photo('1613040809024-b4ef7ba99bc3', 1000), category: 'Gaming' },
+    { name: '4K Action Cam', price: 4299, description: 'Waterproof to 10 m, stabilised video.', image: photo('1641048930621-ab5d225ae5b0', 1000), category: 'Cameras' },
   ],
 });
 
