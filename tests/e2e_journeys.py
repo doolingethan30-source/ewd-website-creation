@@ -85,6 +85,24 @@ async def main():
             d = await db(); assert any('logo' in (m.get('name') or '') for m in d.get('media', [])), 'uploaded image should be in the media library'
         await step('account: settings save, billing plans, media upload', account_pages(), pg)
 
+        async def site_limit():
+            # Free plan, already 1 site: generating another must stop BEFORE any AI work and offer a way forward
+            await go('new', 1200)
+            await pg.fill('#prompt', 'A guesthouse website in Kimberley with four rooms and online booking')
+            await pg.click('button:has-text("Generate website")'); await pg.wait_for_timeout(1200)
+            gate = pg.locator('[data-testid=site-limit]'); assert await gate.count(), 'limit screen should appear before generating'
+            t = await gate.inner_text(); assert 'no credits were used' in t and 'Forge Gym Kimberley' in t, t
+            d = await db(); used = [u for u in d['users'] if u['email']=='thandi@test.co.za'][0]['aiCreditsUsed']
+            await gate.locator('button:has-text("Replace")').click(); await pg.wait_for_timeout(500)
+            await pg.locator('[role=dialog] button:has-text("Delete and continue")').click()
+            for _ in range(40):
+                await pg.wait_for_timeout(1000)
+                if (await pg.evaluate('location.hash')).startswith('#editor-'): break
+            assert (await pg.evaluate('location.hash')).startswith('#editor-'), 'generation should finish after replacing'
+            d = await db(); mine = [x for x in d['sites'] if x['ownerId']==[u for u in d['users'] if u['email']=='thandi@test.co.za'][0]['id']]
+            assert len(mine) == 1 and mine[0]['name'] != 'Forge Gym Kimberley', [x['name'] for x in mine]
+        await step('free plan: site limit caught before generating, replace → new site', site_limit(), pg)
+
         # second, separate browser session for the demo account
         ctx = await b.new_context(viewport={'width':1440,'height':900}, accept_downloads=True)
         await ctx.route(re.compile(r'fonts\.(googleapis|gstatic)\.com|googletagmanager|unsplash|pexels|wa\.me'), lambda r: r.abort())

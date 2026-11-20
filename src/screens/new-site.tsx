@@ -10,7 +10,9 @@ import { applyOps } from '@/core/ops';
 import { resolveTemplateId } from '@/core/templates';
 import { TemplateBadges, TemplatePicker, TemplatePreview, TemplateThumb, useTemplateLibrary } from './templates';
 import { openSignup } from '@/ui/guest';
-import { Badge, Button, Input, Label, Textarea, cn, toast } from '@/ui/kit';
+import { Badge, Button, Input, Label, Textarea, cn, confirmDialog, toast } from '@/ui/kit';
+import { PLANS, limitsFor } from '@/core/plans';
+import type { Site } from '@/core/types';
 import { SiteThumb } from './marketing';
 import { loadJob, newJob, runPipeline, saveJob, type GenJob, type Progress } from '@/core/gen/pipeline';
 import { DIRECTIONS } from '@/core/design';
@@ -55,8 +57,29 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
   useEffect(() => { const j = loadJob(); if (j && j.status !== 'done' && j.ownerId === user.id) setPending(j); }, [user.id]);
 
 
+  // Plan limit: check BEFORE any AI work or credits, and offer a clear way forward.
+  const [limitGate, setLimitGate] = useState<{ sites: Site[]; then: () => void } | null>(null);
+  const withinSiteLimit = async (then: () => void): Promise<boolean> => {
+    if (user.isGuest) return true; // guests have their own one-project flow above
+    const max = limitsFor(user).sites;
+    const sites = await repo.listSites().catch(() => [] as Site[]);
+    if (sites.length < max) return true;
+    setLimitGate({ sites, then });
+    return false;
+  };
+  const replaceExisting = async (sites: Site[]): Promise<boolean> => {
+    const max = limitsFor(user).sites;
+    const victims = [...sites].sort((a, b) => (a.updatedAt ?? '').localeCompare(b.updatedAt ?? '')).slice(0, sites.length - max + 1);
+    const names = victims.map((v) => `“${v.name}”`).join(', ');
+    if (!(await confirmDialog({ title: `Replace ${names}?`, body: `Your ${PLANS[user.plan].name} plan includes ${max} website${max > 1 ? 's' : ''}. ${names} will be deleted permanently${victims.some((v) => v.status === 'published') ? ' and taken offline' : ''} to make room. This can’t be undone.`, confirmLabel: 'Delete and continue', danger: true }))) return false;
+    for (const v of victims) await repo.deleteSite(v.id);
+    refresh();
+    return true;
+  };
+
   const generate = async (resume?: GenJob) => {
     if (!resume && prompt.trim().length < 8) return toast.error('Tell us a bit more about your business (a sentence is perfect).');
+    if (!resume && !(await withinSiteLimit(() => generate()))) return;
     const j = resume ?? newJob(prompt, user.id);
     setJob({ ...j }); setGenError(''); setGenerating(true); setPending(null);
     try {
@@ -84,6 +107,7 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
   };
 
   const createFrom = async (kind: 'template' | 'blank') => {
+    if (!(await withinSiteLimit(() => createFrom(kind)))) return;
     setBusy(true);
     try {
       if (kind === 'template') {
@@ -106,6 +130,26 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
     } catch (e: any) { toast.error(e.message); setBusy(false); }
   };
 
+  if (limitGate && !generating) {
+    const max = limitsFor(user).sites;
+    const first = limitGate.sites[0];
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-salt px-6 dark:bg-denim-950">
+        <div className="w-full max-w-lg rounded-3xl border border-line bg-white p-8 text-center shadow-lift dark:border-line-dark dark:bg-denim-900" data-testid="site-limit">
+          <Logo className="mx-auto mb-6 justify-center text-ink dark:text-white" />
+          <h1 className="t-display text-[30px] leading-tight">You’ve used your {max === 1 ? 'website' : `${max} websites`}</h1>
+          <p className="mt-2 text-sm text-ink-muted dark:text-denim-300">Your {PLANS[user.plan].name} plan includes {max} website{max > 1 ? 's' : ''}{max === 1 && first ? <> — you already have <b>{first.name}</b></> : ''}. Nothing has been generated and no credits were used.</p>
+          <div className="mt-6 flex flex-col gap-2">
+            <Button onClick={() => nav.navigate('/dashboard/billing')}>Upgrade for more websites</Button>
+            {max === 1 && first && <Button variant="secondary" onClick={() => nav.navigate(`/editor/${first.id}`)}>Keep editing {first.name}</Button>}
+            <Button variant="ghost" className="!text-red-600" onClick={async () => { const g = limitGate; if (await replaceExisting(g.sites)) { setLimitGate(null); g.then(); } }}>Replace {max === 1 && first ? first.name : 'my oldest website'} with a new one</Button>
+          </div>
+          <button className="mt-5 text-xs text-ink-faint underline hover:text-ink-soft" onClick={() => setLimitGate(null)}>Back</button>
+        </div>
+      </div>
+    );
+  }
+
   if (existing && !generating) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-salt px-6 dark:bg-denim-950">
@@ -123,7 +167,7 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
     );
   }
 
-  if (generating) return <GeneratingScreen prompt={job?.prompt ?? prompt} job={job} progress={progress} error={genError} onRetry={() => { const j = loadJob(); if (j) generate(j); }} onCancel={() => { saveJob(null); setGenerating(false); setGenError(''); }} />;
+  if (generating) return <GeneratingScreen prompt={job?.prompt ?? prompt} job={job} progress={progress} error={genError} onRetry={() => { const j = loadJob(); if (j) generate(j); }} onUpgrade={() => nav.navigate('/dashboard/billing')} onReplace={async () => { const sites = await repo.listSites().catch(() => [] as Site[]); if (await replaceExisting(sites)) { const j = loadJob(); if (j) generate(j); } }} onCancel={() => { saveJob(null); setGenerating(false); setGenError(''); }} />;
 
   return (
     <div className="min-h-screen bg-salt text-ink dark:bg-denim-950 dark:text-salt">
@@ -208,7 +252,7 @@ const STAGES: { id: Progress['stage']; label: string; done: string }[] = [
   { id: 'review', label: 'Quality review & responsive check', done: 'Reviewed' },
 ];
 
-function GeneratingScreen({ prompt, job, progress, error, onRetry, onCancel }: { prompt: string; job: GenJob | null; progress: Progress | null; error: string; onRetry: () => void; onCancel: () => void }) {
+function GeneratingScreen({ prompt, job, progress, error, onRetry, onCancel, onUpgrade, onReplace }: { prompt: string; job: GenJob | null; progress: Progress | null; error: string; onRetry: () => void; onUpgrade?: () => void; onReplace?: () => void; onCancel: () => void }) {
   const order = STAGES.map((s) => s.id);
   const current = progress ? order.indexOf(progress.stage) : 0;
   const plan = job?.plan, brief = job?.brief;
@@ -237,9 +281,15 @@ function GeneratingScreen({ prompt, job, progress, error, onRetry, onCancel }: {
           </ol>
           {error && (
             <div className="mt-8 max-w-xl rounded-xl border border-red-400/30 bg-red-500/10 p-4 text-[14px]" role="alert" data-testid="gen-error">
-              <p>{error}</p>
-              <p className="mt-1 text-[13px] text-white/60">{job?.brief ? 'Your brief and any finished pages are saved — retrying continues where it stopped and doesn’t use more credits.' : 'Nothing was lost. Try again in a moment.'}</p>
-              <div className="mt-3 flex gap-2"><Button size="sm" variant="accent" onClick={onRetry}>Retry</Button><Button size="sm" variant="ghost" className="!text-white/70" onClick={onCancel}>Back</Button></div>
+              {/plan allows|site limit/i.test(error) ? <>
+                <p className="font-medium">Your website is ready — but your plan’s website limit is full.</p>
+                <p className="mt-1 text-[13px] text-white/60">Everything that was generated is saved. Upgrade, or replace your existing website, and we’ll finish without using more credits.</p>
+                <div className="mt-3 flex flex-wrap gap-2"><Button size="sm" variant="accent" onClick={onUpgrade}>Upgrade plan</Button><Button size="sm" variant="secondary" onClick={onReplace}>Replace my existing website</Button><Button size="sm" variant="ghost" className="!text-white/70" onClick={onRetry}>Retry</Button></div>
+              </> : <>
+                <p>{error}</p>
+                <p className="mt-1 text-[13px] text-white/60">{job?.brief ? 'Your brief and any finished pages are saved — retrying continues where it stopped and doesn’t use more credits.' : 'Nothing was lost. Try again in a moment.'}</p>
+                <div className="mt-3 flex gap-2"><Button size="sm" variant="accent" onClick={onRetry}>Retry</Button><Button size="sm" variant="ghost" className="!text-white/70" onClick={onCancel}>Back</Button></div>
+              </>}
             </div>
           )}
         </div>
