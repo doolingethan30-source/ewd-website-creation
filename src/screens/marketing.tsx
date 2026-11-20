@@ -22,7 +22,7 @@ export function MarketingNav({ dark }: { dark?: boolean }) {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => { const f = () => setScrolled(window.scrollY > 24); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f); }, []);
-  const links = [['Templates', '/templates'], ['Pricing', '/pricing'], ['Setup guide', '/docs/setup']];
+  const links = [['Templates', '/templates'], ['Pricing', '/pricing'], ['Help', '/help']];
   const onDark = dark && !scrolled && !open;
   const member = user && !user.isGuest;
   return (
@@ -54,7 +54,7 @@ export function MarketingNav({ dark }: { dark?: boolean }) {
 export function MarketingFooter() {
   const cols: [string, [string, string][]][] = [
     ['Product', [['Templates', '/templates'], ['AI website builder', '/new'], ['Pricing', '/pricing']]],
-    ['Resources', [['Setup guide', '/docs/setup'], ['Sign in', '/login'], ['Create an account', '/signup']]],
+    ['Resources', [['Help centre', '/help'], ['Sign in', '/login'], ['Create an account', '/signup']]],
     ['Company', [['EWD Digital', 'https://ewdmarketing.co.za'], ['hello@ewdmarketing.co.za', 'mailto:hello@ewdmarketing.co.za'], ['Terms of Service', '/terms'], ['Privacy Policy', '/privacy']]],
   ];
   return (

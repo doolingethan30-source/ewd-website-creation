@@ -6,6 +6,7 @@ import type { Plan } from '@/core/gen/plan';
 import type { AIBlock } from '@/core/gen/compose';
 import type { PublicAction } from '@/core/biz/engine';
 import type { TemplateDef, TemplateSummary } from '@/core/templates';
+import type { AdminStats } from '@/core/admin';
 import type { UsageSummary, AnalyticsSummary, Block, FormSubmission, MediaAsset, PlanId, ReusableComponent, Site, SiteVersion, UserProfile } from '@/core/types';
 
 export class RepoError extends Error {
@@ -32,6 +33,8 @@ export interface Repo {
   /** Permanently delete the guest project (only on explicit request). */
   discardGuest(): Promise<void>;
   getUsage(): Promise<UsageSummary>;
+  /** Owner dashboard (administrators only). */
+  adminStats(): Promise<AdminStats>;
   signUp(email: string, password: string, fullName: string): Promise<UserProfile>;
   signIn(email: string, password: string): Promise<UserProfile>;
   signInDemo?(): Promise<UserProfile>;

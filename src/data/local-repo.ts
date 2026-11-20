@@ -23,6 +23,7 @@ import { RepoError, type Repo } from './repo';
 import type { BizRecord, TeamMember } from '@/core/biz/types';
 import { splitPublic, type PrivateContent } from '@/core/biz/defaults';
 import { applyDirection, directionById } from '@/core/design';
+import { computeAdminStats } from '@/core/admin';
 import { localBizMethods, localFormHook, seedDemoBusiness } from './local-biz';
 
 /**
@@ -184,6 +185,19 @@ export const localRepo: Repo = {
     db.sites = db.sites.filter((s) => s.ownerId !== u.id);
     db.media = db.media.filter((m) => m.ownerId !== u.id);
     db.users = db.users.filter((x) => x.id !== u.id); db.session = null; save();
+  },
+  async adminStats() {
+    await wait(60); const db = load();
+    if (!isAdminUser(db)) throw new RepoError('Only administrators can see the owner dashboard.', 'auth');
+    const since = Date.now() - 30 * 864e5;
+    return computeAdminStats({
+      users: db.users.filter((u) => !u.isGuest).map((u) => ({ id: u.id, email: u.email, name: u.fullName, plan: u.plan, createdAt: u.createdAt })),
+      sites: db.sites.map((x) => ({ ownerId: x.ownerId, status: x.status })),
+      published: Object.keys(db.published).length,
+      ai: [],
+      enquiries30: db.submissions.filter((x) => new Date(x.createdAt).getTime() >= since).length,
+      visits30: db.views.filter((v) => new Date(v.at).getTime() >= since).length,
+    });
   },
   async getUsage() {
     const db = load(); const u = me(db); const l = limitsFor(u);

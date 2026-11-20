@@ -270,6 +270,7 @@ export const supabaseRepo: Repo = {
   async startCheckout(plan, provider, interval = 'month') {
     return api(`/api/billing/${provider}/checkout`, { plan, interval });
   },
+  async adminStats() { return api('/api/admin/stats', undefined, 'GET'); },
   async openBillingPortal() { return api('/api/billing/stripe/portal', {}); },
 
   async listRecords(siteId, kind) {

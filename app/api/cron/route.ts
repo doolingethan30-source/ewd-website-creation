@@ -2,6 +2,7 @@ import { processDue } from '@/core/biz/engine';
 import { engineCtx } from '@/server/biz';
 import { serviceClient } from '@/server/supabase';
 import { GUEST_RETENTION_DAYS } from '@/core/plans';
+import { runOnboarding } from '@/server/onboarding';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -20,5 +21,7 @@ export async function GET(req: Request) {
   let guestsRemoved = 0;
   const { data: stale } = await serviceClient().rpc('stale_guests', { p_days: GUEST_RETENTION_DAYS });
   for (const g of (stale ?? []) as { id: string }[]) { await serviceClient().auth.admin.deleteUser(g.id).catch(() => {}); guestsRemoved++; }
-  return Response.json({ sites: sites.length, processed, guestsRemoved });
+  // Welcome / tip emails for new customers (each sent once).
+  const onboardingSent = await runOnboarding(origin).catch((e) => { console.error('[cron] onboarding', e); return 0; });
+  return Response.json({ sites: sites.length, processed, guestsRemoved, onboardingSent });
 }

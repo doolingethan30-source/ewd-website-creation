@@ -1,7 +1,7 @@
 'use client';
 import {
   BarChart3, Blocks, CalendarDays, ChevronDown, ChevronsLeft, ChevronsRight, CreditCard, Globe, Image as ImageIcon, Inbox, LayoutGrid, LayoutTemplate,
-  LogOut, Moon, Plus, Search, Settings, ShieldCheck, ShoppingBag, Sparkles, Sun, UsersRound, X, type LucideIcon,
+  LifeBuoy, LogOut, Moon, Plus, Search, Settings, Gauge, ShieldCheck, ShoppingBag, Sparkles, Sun, UsersRound, X, type LucideIcon,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -51,7 +51,8 @@ function buildGroups(siteId: string | null, isAdmin: boolean): Group[] {
     { id: 'account', label: 'Account', items: [
       { id: 'billing', label: 'Billing', icon: CreditCard, href: '/dashboard/billing', keywords: 'plan upgrade payfast invoice' },
       { id: 'settings', label: 'Settings', icon: Settings, href: '/dashboard/settings', keywords: 'profile account password' },
-      ...(isAdmin ? [{ id: 'admin', label: 'Template manager', icon: ShieldCheck, href: '/admin/templates', keywords: 'admin' }] : []),
+      { id: 'help', label: 'Help centre', icon: LifeBuoy, href: '/help', keywords: 'support faq guide whatsapp contact question' },
+      ...(isAdmin ? [{ id: 'owner', label: 'Owner dashboard', icon: Gauge, href: '/admin', keywords: 'admin stats signups revenue customers', match: (p: string) => p === '/admin' }, { id: 'admin', label: 'Template manager', icon: ShieldCheck, href: '/admin/templates', keywords: 'admin' }] : []),
     ] },
   ];
   return groups.filter((g) => g.items.length);

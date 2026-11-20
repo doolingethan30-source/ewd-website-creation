@@ -139,6 +139,7 @@ import { composeSite } from '@/core/gen/compose';
 import { reviewSite } from '@/core/gen/quality';
 import { builtinTemplate, instantiateTemplate } from '@/core/templates';
 import { sampleContentLeft } from '@/core/templates/sample';
+import { nextOnboardingStep, onboardingEmail } from '@/core/onboarding';
 import { contrast as cr } from '@/core/gen/palette';
 import { INDUSTRIES } from '@/core/gen/industries';
 
@@ -248,5 +249,21 @@ t('sample template content is detected until replaced', () => {
     if (b.type === 'logos') (b.props as any).items = [{ name: 'Real Client Ltd' }];
   }
   assert.equal(sampleContentLeft(s0, tpl).total, 0);
+});
+t('onboarding emails: right email, right time, never twice, opt-out respected', () => {
+  const now = Date.parse('2026-11-20T12:00:00Z'); const d = (n: number) => new Date(now - n * 864e5).toISOString();
+  const base = { sent: [] as any[], optOut: false, sites: 0, published: 0, plan: 'free' };
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(0.01) }, now), 'welcome');
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(3) }, now), null, 'no late welcome');
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(2.5), sent: ['welcome'], sites: 1 }, now), 'publish');
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(2.5), sent: ['welcome', 'publish'], sites: 1 }, now), null);
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(4.5), sent: ['welcome'] }, now), 'help');
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(6), sent: ['welcome'], sites: 1, published: 1 }, now), 'domain');
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(6), sent: ['welcome'], sites: 1, published: 1, plan: 'pro' }, now), null, 'paid users skip upgrade tip');
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(6), sent: ['welcome'], sites: 1, published: 1, optOut: true }, now), null, 'opt-out respected');
+  assert.equal(nextOnboardingStep({ ...base, createdAt: d(30), sent: ['welcome'], sites: 1 }, now), null, 'stops after 3 weeks');
+  const m = onboardingEmail('domain', { name: 'Thandi Mokoena', appUrl: 'https://app.x', unsubscribeUrl: 'https://app.x/u' });
+  assert.ok(m.text.startsWith('Hi Thandi,') && m.html.includes('https://app.x/u') && m.text.includes('https://app.x/dashboard/billing') && !m.text.includes('<b>'));
+  assert.ok(!onboardingEmail('welcome', { name: '', appUrl: 'https://app.x', unsubscribeUrl: 'u' }).html.includes('Unsubscribe'), 'welcome is a service email');
 });
 console.log(`${n} unit checks passed (incl. generation engine)`);
