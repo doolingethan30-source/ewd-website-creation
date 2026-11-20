@@ -141,7 +141,7 @@ export interface SiteBusiness {
 export type RecordKind =
   | 'contact' | 'order' | 'coupon' | 'giftcard' | 'cart' | 'booking' | 'rsvp' | 'deal' | 'invoice' | 'activity'
   | 'campaign' | 'automation' | 'job' | 'outbox' | 'member' | 'download' | 'progress'
-  | 'review' | 'waitlist' | 'apikey' | 'webhook' | 'delivery';
+  | 'review' | 'waitlist' | 'apikey' | 'webhook' | 'delivery' | 'paycfg';
 
 export interface BizRecord<T = any> { id: string; siteId: string; kind: RecordKind; data: T; createdAt: string; updatedAt: string }
 

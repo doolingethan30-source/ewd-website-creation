@@ -1,6 +1,6 @@
 import { PLANS, acceptedAmounts } from '@/core/plans';
 import type { PlanId } from '@/core/types';
-import { payfastHost, payfastSignature, setPlan } from '@/server/billing';
+import { payfastHost, payfastItnSignatureOk, setPlan } from '@/server/billing';
 
 export const runtime = 'nodejs';
 
@@ -9,8 +9,7 @@ export async function POST(req: Request) {
   const body = await req.text();
   const pairs = Array.from(new URLSearchParams(body).entries());
   const data = Object.fromEntries(pairs);
-  const expected = payfastSignature(pairs);
-  if (data.signature !== expected) return new Response('Bad signature', { status: 400 });
+  if (!payfastItnSignatureOk(pairs)) return new Response('Bad signature', { status: 400 });
 
   const paramString = pairs.filter(([k]) => k !== 'signature').map(([k, v]) => `${k}=${encodeURIComponent(v).replace(/%20/g, '+')}`).join('&');
   const valid = await fetch(`${payfastHost()}/eng/query/validate`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: paramString }).then((r) => r.text()).catch(() => '');

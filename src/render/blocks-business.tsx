@@ -258,7 +258,7 @@ export function CartDrawer({ lines, setLines, open, setOpen }: { lines: CartLine
           </form>
         )}
         {step === 'pay' && result && <>
-          <Notice>Order #{result.number} created. In this demo there is no real payment — use the button to simulate a successful card payment (live sites redirect to Stripe or PayFast).</Notice>
+          <Notice>Order #{result.number} created. In this demo there is no real payment — use the button to simulate a successful card payment (live sites go to the business’s own PayFast checkout).</Notice>
           {error && <Notice tone="error">{error}</Notice>}
           <button className="ewd-btn ewd-btn-primary" disabled={busy} onClick={demoPay}>Simulate payment of {money(result.total, c.currency)}</button>
         </>}
@@ -349,7 +349,7 @@ export function BookingWidget() {
       <div className="ewd-wrap"><div className="ewd-card ewd-book-done">
         {result.demo && !paid ? <>
           <h3 className="ewd-h3">Pay your deposit</h3>
-          <p className="ewd-muted">A {money(result.deposit, cur)} deposit secures your booking. In this demo, simulate the card payment (live sites use Stripe or PayFast).</p>
+          <p className="ewd-muted">A {money(result.deposit, cur)} deposit secures your booking. In this demo, simulate the card payment (live sites take payment through the business’s own PayFast account).</p>
           {error && <Notice tone="error">{error}</Notice>}
           <button className="ewd-btn ewd-btn-primary" disabled={busy} onClick={async () => { if (await run('demo_pay', { kind: 'booking', id: result.bookingId }) !== null) setPaid(true); }}>Simulate deposit payment</button>
         </> : <>
@@ -451,6 +451,7 @@ function EventCard({ ev }: { ev: ReturnType<typeof biz>['events'][number] }) {
         <p className="ewd-muted" style={{ marginTop: 8 }}>{ev.description}</p>
         {res ? (
           res.demo && !paid ? <div style={{ marginTop: 12 }}><Notice>Tickets reserved. Demo: simulate the card payment.</Notice><button className="ewd-btn ewd-btn-primary" disabled={busy} onClick={async () => { if (await run('demo_pay', { kind: 'rsvp', id: res.id }) !== null) setPaid(true); }}>Simulate payment of {money(res.amount, cur)}</button></div>
+            : res.manual ? <div className="ewd-success" style={{ marginTop: 12 }}>Ticket reserved — code <b>{res.code}</b>. The organiser will email you payment details.</div>
             : <div className="ewd-success" style={{ marginTop: 12 }}>You’re in! Ticket code <b>{res.code}</b> — check your email.</div>
         ) : !open ? (
           <button className="ewd-btn ewd-btn-primary" style={{ marginTop: 14 }} onClick={() => setOpen(true)}>{ev.rsvpOnly ? 'RSVP' : 'Get tickets'}</button>

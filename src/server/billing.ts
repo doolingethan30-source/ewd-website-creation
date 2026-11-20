@@ -48,6 +48,21 @@ export function payfastSignature(fields: [string, string][], passphrase = proces
   return createHash('md5').update(str).digest('hex');
 }
 
+/**
+ * Verify the signature on a PayFast ITN. PayFast signs *every* field it posts, in the order received —
+ * including empty ones (custom_str4=, name_last= …) — unlike the checkout form, where empty fields are left out.
+ * Both forms are accepted so a notification is never rejected over an empty field.
+ */
+export function payfastItnSignatureOk(pairs: [string, string][], passphrase = process.env.PAYFAST_PASSPHRASE): boolean {
+  const got = pairs.find(([k]) => k === 'signature')?.[1];
+  if (!got) return false;
+  const enc = (v: string) => encodeURIComponent(v).replace(/%20/g, '+').replace(/[!'()*~]/g, (c) => '%' + c.charCodeAt(0).toString(16).toUpperCase());
+  let all = pairs.filter(([k]) => k !== 'signature').map(([k, v]) => `${k}=${enc(v)}`).join('&');
+  if (passphrase) all += `&passphrase=${enc(passphrase.trim())}`;
+  const withEmpty = createHash('md5').update(all).digest('hex');
+  return got === withEmpty || got === payfastSignature(pairs, passphrase);
+}
+
 export function payfastCheckoutFields(req: Request, user: { id: string; email: string; name: string }, plan: PlanId, interval: BillingInterval = 'month') {
   if (!process.env.PAYFAST_MERCHANT_ID || !process.env.PAYFAST_MERCHANT_KEY) throw new HttpError(503, 'PayFast is not configured (PAYFAST_MERCHANT_ID / PAYFAST_MERCHANT_KEY).');
   const p = PLANS[plan];

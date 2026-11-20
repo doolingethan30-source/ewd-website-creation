@@ -131,6 +131,22 @@ export async function ownerOp(ctx: EngineCtx, op: string, p: any, plan?: PlanId)
       if (!h) throw new BizError('Webhook not found.', 'not_found');
       return { secret: h.data.secret };
     }
+    // ----- Site payment account (demo/local only — the live server handles these in /api/biz with encryption) -----
+    case 'payments_get':
+    case 'payments_save':
+    case 'payments_disconnect': {
+      const cur = (await ctx.store.list<any>(ctx.siteId, 'paycfg'))[0];
+      const view = (d: any) => (d ? { connected: true, merchantId: d.merchantId, merchantKey: '••••' + String(d.merchantKey).slice(-4), hasPassphrase: !!d.passphrase, sandbox: !!d.sandbox } : { connected: false });
+      if (op === 'payments_get') return { payfast: view(cur?.data) };
+      if (op === 'payments_disconnect') { if (cur) await ctx.store.remove(cur.id); return { payfast: { connected: false } }; }
+      const merchantId = String(p.merchantId ?? '').trim(), merchantKey = String(p.merchantKey ?? '').trim(), passphrase = String(p.passphrase ?? '').trim();
+      if (!/^\d{6,12}$/.test(merchantId)) throw new BizError('Your Merchant ID is the number in PayFast under Settings → Developer Settings (e.g. 10000100).');
+      if (!/^[a-z0-9]{8,32}$/i.test(merchantKey)) throw new BizError('Your Merchant Key is the letters-and-numbers code next to your Merchant ID in PayFast.');
+      if (passphrase && (passphrase.length < 6 || passphrase.length > 100)) throw new BizError('The passphrase must match the one you set in PayFast exactly (6–100 characters).');
+      const d = { merchantId, merchantKey, passphrase, sandbox: !!p.sandbox };
+      await ctx.store.put(ctx.siteId, 'paycfg', d, cur?.id);
+      return { payfast: view(d) };
+    }
     case 'process_due':
       return { processed: await processDue(ctx) };
     case 'mark_order_paid':

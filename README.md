@@ -28,7 +28,7 @@ Other scripts:
 
 ## Going live (step by step)
 
-1. **Supabase:** create a project. Run `supabase/migrations/0001_init.sql` then `0002_business.sql`, `0003_guests.sql` and `0004_templates.sql` in the SQL editor. It creates every table, the RLS policies, the plan-limit triggers, the atomic AI-credit function and the `media` storage bucket. Under Auth → URL configuration, add `https://YOUR_APP/auth/callback`.
+1. **Supabase:** create a project. Run `supabase/setup.sql` in the SQL editor (migrations 0001–0008 in order; existing databases run only the newer files, e.g. `0008_site_payments.sql`). It creates every table, the RLS policies, the plan-limit triggers, the atomic AI-credit function and the `media` storage bucket. Under Auth → URL configuration, add `https://YOUR_APP/auth/callback`.
 2. **Keys:** fill in `.env.local` (see `.env.example`). Setting `NEXT_PUBLIC_SUPABASE_URL` + `ANON_KEY` switches the app from demo to live mode.
 3. **Claude:** set `ANTHROPIC_API_KEY`. The model defaults to `claude-sonnet-5-5`; override it with `ANTHROPIC_MODEL`.
 4. **Stripe:** create 3 recurring prices (Starter / Pro / Business) and set the `STRIPE_PRICE_*` variables. Add a webhook pointing at `/api/billing/stripe/webhook` with the events `checkout.session.completed`, `customer.subscription.updated` and `customer.subscription.deleted`.
@@ -163,7 +163,7 @@ AI cost: generating a site = 10 credits; each edit = 1 credit.
 
 | Feature | Needs |
 |---|---|
-| Accounts, data, publishing | Supabase keys + migrations 0001–0004; enable Anonymous sign-ins; set `is_admin` for template managers |
+| Accounts, data, publishing | Supabase keys + migrations 0001–0008; enable Anonymous sign-ins; set `is_admin` for template managers |
 | AI generation/editing | `ANTHROPIC_API_KEY` |
 | Emails (receipts, confirmations, campaigns, automations) | `RESEND_API_KEY`, `EMAIL_FROM` |
 | SMS reminders/steps | Twilio or BulkSMS keys |

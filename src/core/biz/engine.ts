@@ -441,6 +441,12 @@ export async function rsvp(ctx: EngineCtx, p: { eventId: string; ticketTypeId: s
     if (pay) return { id: rec.id, code: r.code, amount, payment: pay };
   }
   if (amount > 0 && ctx.payments.mode === 'demo') return { id: rec.id, code: r.code, amount, demo: true };
+  if (amount > 0) {
+    // No online payments connected: the ticket is held until the organiser receives EFT/cash.
+    await sendMessage(ctx, { channel: 'email', to: email, subject: `Ticket reserved: ${ev.title}`, body: `Hi ${r.name.split(' ')[0]},\n\nYour ${qty} × ${t.name} ${qty > 1 ? 'tickets are' : 'ticket is'} reserved for ${ev.title} (${new Date(ev.start).toLocaleString()}).\nAmount due: ${biz(s).commerce.currency} ${amount.toFixed(2)}\n\nThe organiser will send you payment details. Your ticket code: ${r.code}` }, 'event');
+    if (ctx.ownerEmail) await sendMessage(ctx, { channel: 'email', to: ctx.ownerEmail, subject: `Ticket reserved — payment due: ${ev.title}`, body: `${r.name} (${email}) reserved ${qty} × ${t.name} for ${ev.title}. Amount due: ${biz(s).commerce.currency} ${amount.toFixed(2)}. Mark it paid in your dashboard once you receive payment.` }, 'event-owner');
+    return { id: rec.id, code: r.code, amount, manual: true };
+  }
   await sendMessage(ctx, { channel: 'email', to: email, subject: `You’re going to ${ev.title}`, body: `Hi ${r.name.split(' ')[0]},\n\nYour ${qty} × ${t.name} ${qty > 1 ? 'tickets are' : 'ticket is'} confirmed.\nEvent: ${ev.title}\nWhen: ${new Date(ev.start).toLocaleString()}\n${ev.online ? `Join online: ${ev.onlineUrl || 'the link will be emailed before the event'}` : `Where: ${ev.venue}`}\nTicket code: ${r.code}` }, 'event');
   return { id: rec.id, code: r.code, amount };
 }

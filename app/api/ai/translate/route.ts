@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { langName } from '@/core/i18n';
 import { AI_COST } from '@/core/plans';
-import { authorizeAI } from '@/server/ai-guard';
+import { authorizeAIDeferred } from '@/server/ai-guard';
 import { claudeJson } from '@/server/claude';
 import { HttpError, handler, json } from '@/server/http';
 
@@ -19,7 +19,7 @@ const Body = z.object({
 export const POST = handler(async (req: Request) => {
   const body = Body.parse(await req.json());
   if (JSON.stringify(body.items).length > 60_000) throw new HttpError(413, 'Too much text in one go — translate a page at a time.');
-  await authorizeAI(req, AI_COST.translateBatch, 'translate');
+  const auth = await authorizeAIDeferred(req, AI_COST.translateBatch, 'translate');
   const system = `You are a professional website translator. Translate from ${langName(body.from)} to ${langName(body.to)} for the website "${body.siteName}".
 Rules: keep the meaning, tone and brand voice; sound natural to native speakers; keep proper nouns, brand names, prices, emails, URLs and placeholders like {{name}} unchanged; keep line breaks; keep roughly the same length for headings and buttons.
 Reply with ONLY a JSON object mapping each key to its translation: {"key": "translation", ...}.`;
@@ -27,5 +27,6 @@ Reply with ONLY a JSON object mapping each key to its translation: {"key": "tran
   const allowed = new Set(body.items.map((i) => i.key));
   const result = Object.fromEntries(Object.entries(raw ?? {}).filter(([k, v]) => allowed.has(k) && typeof v === 'string' && v.trim()).map(([k, v]) => [k, String(v).slice(0, 8000)]));
   if (!Object.keys(result).length) throw new HttpError(502, 'The AI returned no translations. Please try again.');
+  await auth.charge(); // only after translations came back
   return json({ result, creditsUsed: AI_COST.translateBatch });
 });

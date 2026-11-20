@@ -137,6 +137,8 @@ import { localBrief } from '@/core/gen/brief';
 import { localPlan, PlanSchema } from '@/core/gen/plan';
 import { composeSite } from '@/core/gen/compose';
 import { reviewSite } from '@/core/gen/quality';
+import { builtinTemplate, instantiateTemplate } from '@/core/templates';
+import { sampleContentLeft } from '@/core/templates/sample';
 import { contrast as cr } from '@/core/gen/palette';
 import { INDUSTRIES } from '@/core/gen/industries';
 
@@ -234,5 +236,17 @@ t('AI plan repair: small slips are fixed, garbage falls back', () => {
   const b = repairBrief({ industry: 'GYM', objectives: [], features: ['booking', 'teleport'], colours: { base: 'abc' } }, draft);
   assert.equal(b.industry, 'gym'); assert.equal(repairBrief({ industry: 'spaceship' }, draft).industry, draft.industry); assert.deepEqual(b.features, ['booking']); assert.equal(b.colours.base, '#aabbcc'); assert.deepEqual(b.objectives, draft.objectives);
   assert.equal(hex('nope', '#000000'), '#000000');
+});
+t('sample template content is detected until replaced', () => {
+  const tpl = builtinTemplate('meridian')!;
+  const s0 = instantiateTemplate(tpl, { ownerId: 'u1', name: 'Test Co' } as any);
+  const before = sampleContentLeft(s0, tpl);
+  assert.ok(before.testimonials >= 1 && before.stats >= 1 && before.logos >= 1, JSON.stringify(before));
+  for (const p of s0.pages) for (const b of p.blocks) {
+    if (b.type === 'testimonials') (b.props as any).items = [{ quote: 'Our own real customer said this lovely thing.', name: 'Real', role: 'Client' }];
+    if (b.type === 'stats') (b.props as any).items = [{ value: '7', label: 'Real years' }];
+    if (b.type === 'logos') (b.props as any).items = [{ name: 'Real Client Ltd' }];
+  }
+  assert.equal(sampleContentLeft(s0, tpl).total, 0);
 });
 console.log(`${n} unit checks passed (incl. generation engine)`);

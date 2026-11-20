@@ -82,7 +82,7 @@ export function Canvas({ previewing }: { previewing: boolean }) {
           site={site} page={pPage} editable={false} currentPath={previewPath}
           onNavigate={(p) => { if (/^\/(?!\/)/.test(p)) { setPreviewPath(p.replace(/#.*/, '') || '/'); const np = findPage(site, p); if (np.id !== page.id && !p.startsWith('/blog/')) setPage(np.id); } }}
           onSubmitForm={async () => { toast.success('Preview: form submission simulated. Live sites save submissions to your dashboard.'); }}
-          onCheckout={async () => 'Preview: checkout opens your Stripe or PayFast payment page on the live site.'}
+          onCheckout={async () => 'Preview: on your live site, checkout opens your PayFast payment page (connect it in Store → Settings).'}
         />
       </Frame>
     );

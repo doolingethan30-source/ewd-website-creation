@@ -15,6 +15,7 @@ export function handler<A extends unknown[]>(fn: (...args: A) => Promise<Respons
     } catch (e: any) {
       if (e instanceof HttpError) return json({ error: e.message, code: e.code }, e.status);
       if (e instanceof ZodError) return json({ error: 'Invalid request', issues: e.issues.slice(0, 5) }, 400);
+      if (e instanceof SyntaxError) return json({ error: 'Invalid request: the body must be valid JSON.' }, 400);
       const msg = String(e?.message ?? e);
       if (/limit reached/i.test(msg)) return json({ error: msg.replace(/^.*?:\s*/, '') }, 402);
       console.error('[api]', e);

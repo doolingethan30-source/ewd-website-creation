@@ -282,7 +282,7 @@ export const altitude = defineTemplate({
       hero({ layout: 'framed', eyebrow: 'Twenty-four floors above the city', title: 'Elevated, in every sense.', sub: 'Suites with floor-to-ceiling views, a rooftop restaurant and service that anticipates.', primary: ['Reserve a suite', '/book'], secondary: ['Discover', '/suites'], image: 'art:skyline:hero:1600x900' }, { full: true, pad: 'md', bg: 'dark' }),
       stats([['124', 'Suites'], ['24', 'Floors'], ['1', 'Rooftop restaurant'], ['24/7', 'Concierge']], { variant: 'divided' }, { bg: 'dark' }),
       bento({ title: 'The Altitude experience', items: [['Skyline suites', 'Panoramic glass and Italian marble.', 'art:interior:b1', 'large'], ['Rooftop at 24', 'Modern grill with the city at your feet.', 'art:plate:b2', 'tall'], ['The spa', 'Infinity pool and steam rooms.', 'art:spa:b3', 'wide'], ['Meetings', 'Boardrooms for 8 to 200.', '', 'small']] }),
-      quotes([['Faultless. From the arrival to the view, everything felt considered.', 'Condé Traveller', '']], { variant: 'spotlight', avatars: false }, { bg: 'muted' }),
+      quotes([['Faultless. From the arrival to the view, everything felt considered.', 'Travel Journal', '']], { variant: 'spotlight', avatars: false }, { bg: 'muted' }),
       cta({ variant: 'image', title: 'Dinner on the 24th floor', text: 'Reservations recommended.', button: ['Book a table', '/contact'], image: 'art:skyline:cta:1600x700' }),
       footer({ variant: 'columns', tagline: 'A luxury hotel in the heart of the city.', socials: ['Instagram', 'LinkedIn'] }),
     ]),

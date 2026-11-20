@@ -5,6 +5,7 @@ import { create } from 'zustand';
 import { instantiateTemplate, TEMPLATE_CATEGORIES, TEMPLATE_FEATURES, TEMPLATE_STYLES, type TemplateFeature, type TemplateSummary } from '@/core/templates';
 import type { Site } from '@/core/types';
 import { repo } from '@/data';
+import { listSummaries } from '@/data/templates';
 import { Link, useNav } from '@/lib/nav';
 import { SiteRenderer, findPage } from '@/render/SiteRenderer';
 import { useSession } from '@/ui/brand';
@@ -15,13 +16,15 @@ import { MarketingFooter, MarketingNav } from './marketing';
 
 // ---------------------------------------------------------------- data
 
-interface LibState { list: TemplateSummary[] | null; drafts: boolean; load: (drafts?: boolean, force?: boolean) => Promise<void> }
+interface LibState { list: TemplateSummary[] | null; drafts: boolean; loaded: boolean; load: (drafts?: boolean, force?: boolean) => Promise<void> }
 export const useTemplateLibrary = create<LibState>((set, get) => ({
-  list: null, drafts: false,
+  // Start with the built-in library so the first paint (and the server-rendered page search engines see)
+  // already shows every template; the database copy (admin edits, hidden templates) replaces it once loaded.
+  list: listSummaries([], false), drafts: false, loaded: false,
   load: async (drafts = false, force = false) => {
-    if (get().list && get().drafts === drafts && !force) return;
+    if (get().loaded && get().drafts === drafts && !force) return;
     const list = await repo.listTemplates({ includeDrafts: drafts });
-    set({ list, drafts });
+    set({ list, drafts, loaded: true });
   },
 }));
 

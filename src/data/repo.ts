@@ -122,4 +122,5 @@ export interface Repo {
 }
 
 export type BizOp = 'process_due' | 'mark_order_paid' | 'remind_cart' | 'send_campaign' | 'send_message' | 'confirm_booking' | 'send_invoice'
-  | 'moderate_review' | 'kitchen_status' | 'notify_waitlist' | 'dev_list' | 'create_api_key' | 'revoke_api_key' | 'save_webhook' | 'delete_webhook' | 'test_webhook' | 'webhook_secret' | 'set_webhook_active';
+  | 'moderate_review' | 'kitchen_status' | 'notify_waitlist' | 'dev_list' | 'create_api_key' | 'revoke_api_key' | 'save_webhook' | 'delete_webhook' | 'test_webhook' | 'webhook_secret' | 'set_webhook_active'
+  | 'payments_get' | 'payments_save' | 'payments_disconnect';

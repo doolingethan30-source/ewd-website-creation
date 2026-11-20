@@ -9,6 +9,7 @@ import { useNav } from '@/lib/nav';
 import { Badge, Button, Input, Label, Modal, Spinner, cn, confirmDialog, timeAgo, toast } from '@/ui/kit';
 import { useSession } from '@/ui/brand';
 import { premiumPublishBlock } from '@/data/templates';
+import { sampleContentLeft, type SampleContent } from '@/core/templates/sample';
 import { useEditor } from './store';
 
 export function liveUrl(slug: string) {
@@ -25,8 +26,9 @@ export function PublishDialog({ open, onClose, onPublished }: { open: boolean; o
   const [done, setDone] = useState(false);
   const plan = useSession((s) => s.user?.plan ?? 'free');
   const [premiumNote, setPremiumNote] = useState<string | null>(null);
+  const [sample, setSample] = useState<SampleContent | null>(null);
   useEffect(() => { if (open) { setSlug(site.slug); setDone(false); } }, [open, site.slug]);
-  useEffect(() => { if (!open || !site.templateId) return setPremiumNote(null); repo.getTemplate(site.templateId, { includeDrafts: true }).then((t) => setPremiumNote(premiumPublishBlock(plan, t))).catch(() => {}); }, [open, site.templateId, plan]);
+  useEffect(() => { if (!open || !site.templateId) return setPremiumNote(null); repo.getTemplate(site.templateId, { includeDrafts: true }).then((t) => { setPremiumNote(premiumPublishBlock(plan, t)); setSample(sampleContentLeft(site, t as any)); }).catch(() => {}); }, [open, site.templateId, plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (slug === site.slug) return setAvail(true);
     setAvail(null);
@@ -75,6 +77,11 @@ export function PublishDialog({ open, onClose, onPublished }: { open: boolean; o
             <p className={cn('mt-1.5 text-xs', avail === false ? 'text-red-600' : 'text-ink-faint')}>{avail === null ? 'Checking…' : avail ? 'This address is available.' : 'That address is taken — try another.'}</p>
           </div>
           {site.customDomain && <div className="flex items-center gap-2 text-sm"><Globe className="h-4 w-4 text-ink-faint" />{site.customDomain.domain}<Badge tone={site.customDomain.status === 'active' ? 'success' : 'warning'}>{site.customDomain.status}</Badge></div>}
+          {sample && sample.total > 0 && (
+            <div className="rounded-lg bg-amber-50 p-3 text-xs leading-relaxed text-amber-900 dark:bg-amber-500/10 dark:text-amber-200" data-testid="sample-note">
+              <strong>Replace the sample content first.</strong> Your site still shows the template’s example {[sample.testimonials && `reviews (${sample.testimonials})`, sample.stats && `figures (${sample.stats})`, sample.logos && `client logos (${sample.logos})`].filter(Boolean).join(', ')}. Swap them for your own real ones — or hide those sections — so visitors only see true claims about your business.
+            </div>
+          )}
           {premiumNote && <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-500/10 dark:text-amber-200" data-testid="premium-note">{premiumNote} <button className="font-semibold underline" onClick={() => nav.navigate('/dashboard/billing')}>See plans</button></div>}
           <div className="rounded-lg bg-salt p-3 text-xs text-ink-muted dark:bg-denim-800 dark:text-denim-300">Publishing creates a snapshot. Keep editing safely — visitors only see changes after you publish again.</div>
           <div className="flex justify-end gap-2">

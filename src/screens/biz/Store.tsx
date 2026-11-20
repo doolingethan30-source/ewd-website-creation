@@ -1,6 +1,6 @@
 'use client';
-import { Check, ChefHat, Gift, MessageSquareReply, Package, Plus, Star, Tag, Trash2, Truck, X } from 'lucide-react';
-import { useState } from 'react';
+import { Check, ChefHat, CreditCard, Gift, MessageSquareReply, Package, Plus, Star, Tag, Trash2, Truck, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { uid } from '@/core/blocks';
 import { biz } from '@/core/biz/defaults';
 import { code } from '@/core/biz/pricing';
@@ -294,6 +294,56 @@ export function HoursEditor({ hours, onChange }: { hours: WorkingHours; onChange
   );
 }
 
+/** Connect the business's OWN PayFast account — orders, booking deposits and tickets are paid straight to them. */
+export function PaymentsCard() {
+  const { site } = useHub();
+  const [st, setSt] = useState<{ connected: boolean; merchantId?: string; merchantKey?: string; hasPassphrase?: boolean; sandbox?: boolean } | null>(null);
+  const [form, setForm] = useState({ merchantId: '', merchantKey: '', passphrase: '', sandbox: false });
+  const [editing, setEditing] = useState(false);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => { repo.bizOp(site.id, 'payments_get').then((r) => setSt(r.payfast)).catch(() => setSt({ connected: false })); }, [site.id]);
+  const save = async () => {
+    setBusy(true);
+    try { const r = await repo.bizOp(site.id, 'payments_save', form); setSt(r.payfast); setEditing(false); setForm({ merchantId: '', merchantKey: '', passphrase: '', sandbox: false }); toast.success(form.sandbox ? 'PayFast sandbox connected — test payments only' : 'PayFast connected — customers can now pay online'); }
+    catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+  };
+  const disconnect = async () => {
+    if (!(await confirmDialog({ title: 'Disconnect PayFast?', body: 'Customers will no longer be able to pay online. New orders and bookings will be marked “awaiting payment” so you can arrange EFT or cash.', confirmLabel: 'Disconnect', danger: true }))) return;
+    try { const r = await repo.bizOp(site.id, 'payments_disconnect'); setSt(r.payfast); toast('PayFast disconnected'); } catch (e: any) { toast.error(e.message); }
+  };
+  return (
+    <div className="space-y-3 rounded-2xl border border-line bg-white p-5 dark:border-line-dark dark:bg-denim-900 lg:col-span-2" data-testid="payments-card">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="flex items-center gap-2 font-semibold"><CreditCard className="h-4 w-4 text-ink-faint" />Online payments</h3>
+          <p className="mt-1 max-w-[620px] text-sm text-ink-muted dark:text-denim-200">Connect your own PayFast account. Shop orders, booking deposits and event tickets are paid <strong>straight into your account</strong> — EWD never handles your money.</p>
+        </div>
+        {st?.connected ? <Badge tone="success" dot>{st.sandbox ? 'Sandbox (test mode)' : 'Connected'}</Badge> : st ? <Badge tone="neutral">Not connected</Badge> : null}
+      </div>
+      {st?.connected && !editing ? (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-salt p-3 text-sm dark:bg-denim-800">
+          <span>PayFast merchant <strong className="font-mono">{st.merchantId}</strong> · key <span className="font-mono">{st.merchantKey}</span>{st.hasPassphrase ? ' · passphrase set' : ''}</span>
+          <span className="flex gap-2"><Button size="sm" variant="secondary" onClick={() => setEditing(true)}>Update details</Button><Button size="sm" variant="ghost" className="!text-red-600" onClick={disconnect}>Disconnect</Button></span>
+        </div>
+      ) : st && (
+        <div className="space-y-3">
+          {!st.connected && !editing && <p className="rounded-xl bg-salt p-3 text-sm text-ink-muted dark:bg-denim-800 dark:text-denim-200">Until you connect, customers can still order and book — they’ll see your checkout note and you mark orders as paid once you receive EFT or cash.</p>}
+          {(editing || !st.connected) && (
+            <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); save(); }}>
+              <div><Label hint="PayFast → Settings → Developer Settings">Merchant ID</Label><Input inputMode="numeric" autoComplete="off" value={form.merchantId} onChange={(e) => setForm({ ...form, merchantId: e.target.value })} placeholder="e.g. 10000100" required /></div>
+              <div><Label>Merchant Key</Label><Input autoComplete="off" value={form.merchantKey} onChange={(e) => setForm({ ...form, merchantKey: e.target.value })} placeholder="e.g. 46f0cd694581a" required /></div>
+              <div className="sm:col-span-2"><Label hint="only if you set one in PayFast">Passphrase</Label><Input type="password" autoComplete="new-password" value={form.passphrase} onChange={(e) => setForm({ ...form, passphrase: e.target.value })} placeholder="Leave empty if you haven’t set a passphrase" /></div>
+              <label className="flex items-center gap-2 text-sm sm:col-span-2"><Toggle checked={form.sandbox} onChange={(v) => setForm({ ...form, sandbox: v })} />Sandbox / test mode (use PayFast sandbox details — no real money)</label>
+              <div className="flex gap-2 sm:col-span-2"><Button type="submit" loading={busy}>{st.connected ? 'Save new details' : 'Connect PayFast'}</Button>{editing && <Button type="button" variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>}</div>
+              <p className="text-xs text-ink-faint sm:col-span-2">Your details are encrypted and only used to send customers to PayFast and confirm their payments. No PayFast account yet? Sign up free at payfast.io, then come back here.</p>
+            </form>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function StoreSettings() {
   const { site, saveBiz } = useHub();
   const c = biz(site).commerce;
@@ -302,6 +352,7 @@ function StoreSettings() {
   const upShip = (id: string, patch: Partial<ShippingMethod>) => setS({ ...s, shipping: s.shipping.map((x) => (x.id === id ? { ...x, ...patch } : x)) });
   return (
     <div className="grid gap-6 lg:grid-cols-2">
+      <PaymentsCard />
       <div className="space-y-4 rounded-2xl border border-line bg-white p-5 dark:border-line-dark dark:bg-denim-900">
         <h3 className="flex items-center gap-2 font-semibold"><Truck className="h-4 w-4 text-ink-faint" />Shipping & collection</h3>
         {s.shipping.map((m) => (

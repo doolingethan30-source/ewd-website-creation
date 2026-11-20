@@ -1,10 +1,11 @@
 import 'server-only';
+import { getSitePayfast, payfastHostFor, type SitePayfast } from './site-payments';
 import { createHash, createHmac, randomBytes, randomInt, scryptSync, timingSafeEqual } from 'node:crypto';
 import type { PrivateContent } from '@/core/biz/defaults';
 import type { BizStore, Crypto, EngineCtx, Hooks, Messenger, Payments } from '@/core/biz/engine';
 import type { BizRecord } from '@/core/biz/types';
 import type { Site } from '@/core/types';
-import { payfastHost, payfastSignature, stripe } from './billing';
+import { payfastSignature } from './billing';
 import { serviceClient } from './supabase';
 
 const rid = (p: string) => p + randomBytes(9).toString('hex').slice(0, 12);
@@ -116,32 +117,23 @@ export const serverHooks: Hooks = {
   },
 };
 
-/** Live payments for orders, deposits and tickets: Stripe Checkout if configured, otherwise PayFast. */
-export function livePayments(baseAppUrl: string): Payments {
+/**
+ * Live payments for orders, deposits and tickets — paid straight into the WEBSITE OWNER'S own PayFast account.
+ * EWD never collects money on behalf of its customers. Sites without a connected account use manual/EFT payment.
+ */
+export function livePayments(baseAppUrl: string, payfast: SitePayfast | null): Payments {
   return {
     mode: 'live',
     async create(i) {
-      if (process.env.STRIPE_SECRET_KEY) {
-        const session = await stripe().checkout.sessions.create({
-          mode: 'payment', customer_email: i.email,
-          line_items: [{ quantity: 1, price_data: { currency: i.currency.toLowerCase(), unit_amount: Math.round(i.amount * 100), product_data: { name: i.description } } }],
-          success_url: i.returnUrl, cancel_url: i.returnUrl,
-          metadata: { kind: i.kind, id: i.id, siteId: i.siteId },
-          payment_intent_data: { metadata: { kind: i.kind, id: i.id, siteId: i.siteId } },
-        });
-        return { redirectUrl: session.url! };
-      }
-      if (process.env.PAYFAST_MERCHANT_ID && process.env.PAYFAST_MERCHANT_KEY) {
-        const fields: [string, string][] = [
-          ['merchant_id', process.env.PAYFAST_MERCHANT_ID], ['merchant_key', process.env.PAYFAST_MERCHANT_KEY],
-          ['return_url', i.returnUrl], ['cancel_url', i.returnUrl], ['notify_url', `${baseAppUrl}/api/site/payfast-itn`],
-          ['email_address', i.email], ['m_payment_id', i.id], ['amount', i.amount.toFixed(2)], ['item_name', i.description.slice(0, 100)],
-          ['custom_str1', i.siteId], ['custom_str2', i.kind], ['custom_str3', i.id],
-        ];
-        fields.push(['signature', payfastSignature(fields)]);
-        return { form: { action: `${payfastHost()}/eng/process`, fields: Object.fromEntries(fields) } };
-      }
-      return null; // manual / EFT
+      if (!payfast) return null; // manual / EFT — the owner marks the order paid
+      const fields: [string, string][] = [
+        ['merchant_id', payfast.merchantId], ['merchant_key', payfast.merchantKey],
+        ['return_url', i.returnUrl], ['cancel_url', i.returnUrl], ['notify_url', `${baseAppUrl}/api/site/payfast-itn`],
+        ['email_address', i.email], ['m_payment_id', i.id], ['amount', i.amount.toFixed(2)], ['item_name', i.description.slice(0, 100)],
+        ['custom_str1', i.siteId], ['custom_str2', i.kind], ['custom_str3', i.id],
+      ];
+      fields.push(['signature', payfastSignature(fields, payfast.passphrase || undefined)]);
+      return { form: { action: `${payfastHostFor(payfast.sandbox)}/eng/process`, fields: Object.fromEntries(fields) } };
     },
   };
 }
@@ -158,5 +150,5 @@ export async function engineCtx(siteId: string, appUrl: string): Promise<EngineC
   } else ownerEmail = (await db.from('profiles').select('email').eq('id', s.owner_id).single()).data?.email;
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'ewdmarketing.co.za';
   const baseUrl = s?.custom_domain ? `https://${s.custom_domain}` : `https://${slug}.${root}`;
-  return { store: serverStore(), messenger, crypto: serverCrypto, payments: livePayments(appUrl), hooks: serverHooks, siteId, baseUrl, ownerEmail };
+  return { store: serverStore(), messenger, crypto: serverCrypto, payments: livePayments(appUrl, await getSitePayfast(siteId).catch(() => null)), hooks: serverHooks, siteId, baseUrl, ownerEmail };
 }

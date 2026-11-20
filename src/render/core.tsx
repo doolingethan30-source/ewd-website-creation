@@ -77,13 +77,30 @@ export function videoEmbed(url: string, bg = false) {
 // ---------- primitives ----------
 
 /** Inline-editable text bound to a prop path on the current block. */
+/**
+ * The text the person actually typed. `innerText` applies CSS text-transform (an uppercase heading would be
+ * saved in capitals), so read the raw text and keep the line breaks contentEditable inserts.
+ */
+function typedText(el: HTMLElement): string {
+  const out: string[] = [];
+  const walk = (n: Node, first: boolean) => {
+    if (n.nodeType === 3) { out.push(n.nodeValue ?? ''); return; }
+    if (n.nodeName === 'BR') { out.push('\n'); return; }
+    const block = n !== el && /^(DIV|P|LI)$/.test(n.nodeName);
+    if (block && !first) out.push('\n');
+    n.childNodes.forEach((c, i) => walk(c, i === 0));
+  };
+  walk(el, true);
+  return out.join('').replace(/\n$/, '');
+}
+
 export function T({ k, as: Tag = 'span', className, placeholder, multiline, style }: { k: string; as?: any; className?: string; placeholder?: string; multiline?: boolean; style?: CSSProperties }) {
   const { editable, onEditText } = useR();
   const block = useB();
   const value = getPath(block.props, k) ?? '';
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
-    if (ref.current && document.activeElement !== ref.current && ref.current.innerText !== value) ref.current.innerText = value;
+    if (ref.current && document.activeElement !== ref.current && typedText(ref.current) !== value) ref.current.innerText = value;
   }, [value]);
   const st = multiline ? { whiteSpace: 'pre-line' as const, ...style } : style;
   if (!editable) {
@@ -100,7 +117,7 @@ export function T({ k, as: Tag = 'span', className, placeholder, multiline, styl
         e.stopPropagation();
       }}
       onPaste={(e: React.ClipboardEvent) => { e.preventDefault(); document.execCommand('insertText', false, e.clipboardData.getData('text/plain')); }}
-      onBlur={(e: React.FocusEvent<HTMLElement>) => { const v = e.currentTarget.innerText.replace(/ /g, ' ').trimEnd(); if (v !== value) onEditText?.(block.id, k, v); }}
+      onBlur={(e: React.FocusEvent<HTMLElement>) => { const v = typedText(e.currentTarget).replace(/\u00a0/g, ' ').trimEnd(); if (v !== value) onEditText?.(block.id, k, v); }}
     >
       {value}
     </Tag>

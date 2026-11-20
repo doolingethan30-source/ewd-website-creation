@@ -26,7 +26,7 @@ export const bedrock = defineTemplate({
       features({ variant: 'cards', eyebrow: 'Services', title: 'What we build', items: [['🏗', 'Commercial', 'Offices, retail centres and fit-outs.'], ['🏭', 'Industrial', 'Warehouses, factories and steel structures.'], ['🏠', 'Residential', 'Housing developments and custom homes.'], ['🛣', 'Civils', 'Roads, stormwater and bulk services.']] }),
       collection('projects', 'Recent projects', { layout: 'grid', enquiry: false }, { bg: 'muted' }),
       about({ variant: 'overlap', title: 'Safety is not negotiable', text: 'ISO 45001 certified with a dedicated SHE team on every site. Our people go home safely — every day.', image: 'art:crane:safety', cta: ['About us', '/about'] }),
-      logos(['Growthpoint', 'Shoprite', 'Transnet', 'Redefine', 'Sasol'], 'Trusted by'),
+      logos(['Cornerstone Property', 'Daily Fresh', 'Coastline Logistics', 'Summit Estates', 'Highveld Energy'], 'Trusted by'),
       cta({ variant: 'split', title: 'Planning a build?', text: 'Send us your drawings for a detailed quote within 5 working days.', button: ['Request a quote', '/quote'] }, { bg: 'dark' }),
       footer({ tagline: 'Commercial, industrial & residential construction.', socials: ['LinkedIn', 'Facebook'] }),
     ]),
@@ -109,10 +109,10 @@ export const orbit = defineTemplate({
     page('Home', '/', [
       nav({ variant: 'floating', cta: ['Start free', '/pricing'] }),
       hero({ layout: 'centered', eyebrow: 'New · AI insights are here', title: 'Know what’s working. Instantly.', sub: 'Orbit unifies your product, revenue and marketing data into one real-time dashboard — with AI that tells you what to do next.', primary: ['Start free trial', '/pricing'], secondary: ['Book a demo', '/contact'], image: 'art:dashboard:hero:1600x800' }),
-      logos(['Yoco', 'Luno', 'Takealot', 'Bolt', 'Peach Payments', 'Sendmarc'], 'Powering 4,000+ teams', { bg: 'default' }),
+      logos(['Tillr', 'Coinvale', 'Kova Retail', 'Zipline Rides', 'Peachtree Pay', 'Mailguard'], 'Powering 4,000+ teams', { bg: 'default' }),
       bento({ eyebrow: 'Platform', title: 'Everything in one view', items: [['Real-time dashboards', 'Live metrics from 120+ sources, no SQL needed.', 'art:dashboard:b1', 'large'], ['AI insights', 'Plain-English alerts when something changes.', 'art:mesh:b2', 'tall'], ['Goals & forecasts', 'Track targets and predict the quarter.', '', 'small'], ['Mobile app', 'Your KPIs in your pocket.', 'art:phone:b4', 'wide']] }),
       stats([['120+', 'Integrations'], ['99.99%', 'Uptime'], ['SOC 2', 'Type II'], ['3 min', 'Setup']], { variant: 'divided' }, { bg: 'muted' }),
-      quotes([['We replaced four tools with Orbit and our weekly reporting went from a day to ten minutes.', 'Sarah Chen', 'VP Growth, Luno'], ['The AI insights caught a checkout bug before our engineers did.', 'Musa Khumalo', 'CTO, Bolt'], ['Ridiculously easy to set up.', 'Lia van Wyk', 'Founder, Sendmarc']], { variant: 'marquee' }),
+      quotes([['We replaced four tools with Orbit and our weekly reporting went from a day to ten minutes.', 'Sarah Chen', 'VP Growth, Coinvale'], ['The AI insights caught a checkout bug before our engineers did.', 'Musa Khumalo', 'CTO, Zipline Rides'], ['Ridiculously easy to set up.', 'Lia van Wyk', 'Founder, Mailguard']], { variant: 'marquee' }),
       faq([['Is there a free trial?', 'Yes, 14 days on any plan. No card required.'], ['Is my data secure?', 'Orbit is SOC 2 Type II certified and data is encrypted at rest and in transit.'], ['Can I cancel anytime?', 'Yes, plans are monthly or annual and you can cancel any time.']]),
       cta({ variant: 'boxed', title: 'Start seeing clearly.', text: 'Free for 14 days. Set up in 3 minutes.', button: ['Start free trial', '/pricing'] }),
       footer({ variant: 'columns', tagline: 'Real-time analytics with AI insights.', socials: ['X', 'LinkedIn', 'GitHub'], bg: 'default' }),
@@ -124,7 +124,7 @@ export const orbit = defineTemplate({
   posts: [
     { title: 'Introducing AI insights', excerpt: 'Your dashboards can now talk back.', content: 'Today we’re launching AI insights for all Growth plans.', cover: 'art:mesh:p1', author: 'Orbit team', category: 'Product' },
     { title: 'The 5 metrics every SaaS should track', excerpt: 'Beyond MRR.', content: 'Net revenue retention, payback, activation, expansion and churn.', cover: 'art:dashboard:p2', author: 'Orbit team', category: 'Guides' },
-    { title: 'How Luno cut reporting time by 90%', excerpt: 'Customer story.', content: 'A look at how Luno’s growth team uses Orbit.', cover: 'art:phone:p3', author: 'Orbit team', category: 'Customers' },
+    { title: 'How Coinvale cut reporting time by 90%', excerpt: 'Customer story.', content: 'A look at how the Coinvale growth team uses Orbit.', cover: 'art:phone:p3', author: 'Orbit team', category: 'Customers' },
   ],
 });
 
@@ -142,7 +142,7 @@ export const taskly = defineTemplate({
       hero({ layout: 'split', eyebrow: '★★★★★ 4.9 on the App Store', title: 'Your day, beautifully organised.', sub: 'Tasks, habits and calendar in one calm app. Plan in seconds, focus for hours.', primary: ['Download free', '/pricing'], secondary: ['See features', '#features'], image: 'art:phone:hero', shape: 'blob' }),
       features({ variant: 'cards', title: 'Less juggling, more doing', items: [['✅', 'Smart lists', 'Taskly sorts by what matters today.'], ['📅', 'Calendar sync', 'Google, Outlook and Apple calendars.'], ['🔁', 'Habits', 'Build streaks that stick.'], ['🤝', 'Shared spaces', 'Plan with family or your team.']] }),
       about({ variant: 'overlap', title: 'Focus mode', text: 'Block distractions, start a timer and watch your tasks melt away. Taskly learns when you work best and suggests your perfect schedule.', image: 'art:phone:focus' }, { bg: 'muted' }),
-      quotes([['The only productivity app I’ve stuck with for more than a week.', 'Jess', 'App Store review'], ['Clean, fast and actually fun to use.', 'Sizwe', 'Google Play review'], ['My whole family uses it for chores now.', 'Amina', 'App Store review']], { variant: 'marquee' }),
+      quotes([['The only productivity app I’ve stuck with for more than a week.', 'Jess', 'App Store review'], ['Clean, fast and actually fun to use.', 'Sizwe', 'Brightline Play review'], ['My whole family uses it for chores now.', 'Amina', 'App Store review']], { variant: 'marquee' }),
       cta({ variant: 'boxed', title: 'Get Taskly free', text: 'Available on iOS, Android and web.', button: ['Download now', '/pricing'] }),
       footer({ variant: 'compact', socials: ['X', 'Instagram', 'TikTok'] }),
     ]),
