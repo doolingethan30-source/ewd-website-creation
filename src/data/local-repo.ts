@@ -506,6 +506,7 @@ export const localRepo: Repo = {
     u.plan = plan; save();
     return { upgraded: true };
   },
+  async getSubscription() { return null; },
   async openBillingPortal() {
     return { message: 'Demo mode: billing portal opens Stripe or PayFast once credentials are configured.' };
   },

@@ -95,6 +95,8 @@ export interface Repo {
   // Billing
   startCheckout(plan: PlanId, provider: 'stripe' | 'payfast' | 'paystack', interval?: 'month' | 'year'): Promise<{ redirectUrl?: string; form?: { action: string; fields: Record<string, string> }; upgraded?: boolean }>;
   openBillingPortal(): Promise<{ redirectUrl?: string; message?: string }>;
+  /** The signed-in user's current subscription record (read-only, from the payment provider's notifications). */
+  getSubscription(): Promise<{ provider: 'stripe' | 'payfast' | 'paystack'; plan: PlanId; status: string; renewsAt?: string } | null>;
 
   // Business records (owner / team, scoped per site)
   listRecords<T = any>(siteId: string, kind: RecordKind): Promise<BizRecord<T>[]>;

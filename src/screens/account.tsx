@@ -1,15 +1,13 @@
 'use client';
-import { Check, CreditCard, Globe, Inbox, Sparkles } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ANNUAL_MONTHS_CHARGED, PLANS, PLAN_ORDER, limitsFor, planPrice, type BillingInterval } from '@/core/plans';
+import { Check, Globe, Inbox } from 'lucide-react';
+import { useEffect, useState, type ReactNode } from 'react';
 import type { FormSubmission, PlanId, Site, UsageSummary } from '@/core/types';
 import { ROLE_PERMS, type TeamMember } from '@/core/biz/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
 import { Link, useNav } from '@/lib/nav';
 import { RequireAuth, useSession } from '@/ui/brand';
-import { openSignup } from '@/ui/guest';
-import { Badge, Button, Card, Empty, Input, Label, PageHeader, SectionLabel, Segmented, Select, Spinner, cn, confirmDialog, toast } from '@/ui/kit';
+import { Badge, Button, Card, Empty, Input, Label, PageHeader, Select, Spinner, cn, confirmDialog, toast } from '@/ui/kit';
 import { DashboardLayout } from './dashboard-layout';
 import { DomainCard, SubmissionTable, siteHost, useSites } from './dashboard';
 
@@ -65,99 +63,7 @@ function DomainsInner() {
   );
 }
 
-function Meter({ label, used, limit, unit = '', hint }: { label: string; used: number; limit: number; unit?: string; hint?: string }) {
-  const pct = limit > 0 ? Math.min(100, Math.round((used / limit) * 100)) : used > 0 ? 100 : 0;
-  return (
-    <div>
-      <div className="flex items-baseline justify-between text-[13px]"><span className="font-medium text-ink-soft dark:text-denim-100">{label}</span><span className="t-num text-ink-muted dark:text-denim-300">{used.toLocaleString()}{unit} / {limit > 0 ? `${limit.toLocaleString()}${unit}` : limit === 0 ? 'account needed' : '∞'}</span></div>
-      <div className="mt-2 h-1 overflow-hidden rounded-full bg-salt-200 dark:bg-white/10"><div className={cn('h-full rounded-full transition-all', pct >= 90 ? 'bg-red-500' : pct >= 70 ? 'bg-kumquat' : 'bg-denim-600 dark:bg-denim-200')} style={{ width: `${pct}%` }} /></div>
-      {hint && <div className="mt-1 text-xs text-ink-faint">{hint}</div>}
-    </div>
-  );
-}
-
-function UsageMeters() {
-  const user = useSession((s) => s.user);
-  const [u, setU] = useState<UsageSummary | null>(null);
-  useEffect(() => { repo.getUsage().then(setU).catch(() => {}); }, [user?.plan, user?.aiCreditsUsed, user?.isGuest]);
-  if (!u) return null;
-  const topVisits = u.visits.reduce((m, v) => Math.max(m, v.count), 0);
-  return (
-    <Card className="mb-8 p-6" data-testid="usage-meters">
-      <div className="mb-5 flex items-center justify-between"><h3 className="t-heading text-ink dark:text-white">Usage & fair-use limits</h3>{user?.isGuest && <Badge tone="warning">Guest</Badge>}</div>
-      <div className="grid gap-x-10 gap-y-6 md:grid-cols-2">
-        <Meter label="Websites" used={u.sites} limit={u.sitesLimit} />
-        <Meter label="Published websites" used={u.published} limit={u.publishedLimit} hint={user?.isGuest ? 'Publishing is free — it just needs an account.' : undefined} />
-        <Meter label="AI credits this month" used={u.aiUsed} limit={u.aiLimit} hint="When credits run out, AI pauses until next month — no extra charges." />
-        <Meter label="Media storage" used={Math.round(u.storageMB * 10) / 10} limit={u.storageLimitMB} unit=" MB" />
-        {!user?.isGuest && <Meter label="Monthly visits (busiest site)" used={topVisits} limit={u.visitLimit} hint="A fair-use guide, not a hard cap. If a site regularly exceeds it we’ll email you before anything changes." />}
-      </div>
-    </Card>
-  );
-}
-
-export function BillingScreen() {
-  return <DashboardLayout title="Plan & billing"><Billing /></DashboardLayout>;
-}
-
-function Billing() {
-  const { user, refresh } = useSession();
-  const [provider, setProvider] = useState<'payfast' | 'paystack' | 'stripe'>(env.billingProvider);
-  const [interval, setBillingInterval] = useState<BillingInterval>('year');
-  const [busy, setBusy] = useState<PlanId | null>(null);
-  const current = user!.isGuest ? { ...PLANS.free, name: 'Guest', priceZAR: 0, limits: limitsFor(user) } : PLANS[user!.plan];
-  const choose = async (plan: PlanId) => {
-    if (user!.isGuest) return openSignup({ reason: 'feature', message: plan === 'free' ? 'Create your free account to save and publish.' : `Create your free account first, then upgrade to ${PLANS[plan].name}. Your project comes with you.`, then: plan === 'free' ? undefined : () => choose(plan) });
-    setBusy(plan);
-    try {
-      const r = await repo.startCheckout(plan, provider, interval);
-      if (r.upgraded) { await refresh(); toast.success(`You're now on ${PLANS[plan].name}. ${repo.mode === 'demo' ? '(Demo — no payment taken)' : ''}`); }
-      else if (r.redirectUrl) window.location.href = r.redirectUrl;
-      else if (r.form) {
-        const f = document.createElement('form');
-        f.method = 'POST'; f.action = r.form.action;
-        Object.entries(r.form.fields).forEach(([k, v]) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); });
-        document.body.appendChild(f); f.submit();
-      }
-    } catch (e: any) { toast.error(e.message); } finally { setBusy(null); }
-  };
-  return (
-    <>
-      <PageHeader title="Plan & billing" description="Your plan, usage and payment method. Upgrade, downgrade or cancel at any time." actions={user!.plan !== 'free' && <Button variant="secondary" onClick={async () => { const r = await repo.openBillingPortal(); if (r.redirectUrl) window.location.href = r.redirectUrl; else if (r.message) toast(r.message); }} icon={<CreditCard className="h-4 w-4" />}>Manage billing</Button>} />
-      <div className="mb-8 grid overflow-hidden rounded-2xl border border-line bg-white dark:border-line-dark dark:bg-denim-900 sm:grid-cols-3">
-        <div className="p-5"><div className="text-xs font-medium text-ink-muted dark:text-denim-300">Current plan</div><div className="mt-2 flex items-baseline gap-2"><span className="text-[22px] font-semibold tracking-[-.02em] text-ink dark:text-white">{current.name}</span><span className="t-num text-[13px] text-ink-faint">R{current.priceZAR}/month</span></div></div>
-        <div className="border-t border-line p-5 dark:border-line-dark sm:border-l sm:border-t-0"><div className="flex items-center gap-1.5 text-xs font-medium text-ink-muted dark:text-denim-300"><Sparkles className="h-3.5 w-3.5 text-kumquat" />AI credits</div><div className="t-num mt-2 text-[22px] font-semibold tracking-[-.02em] text-ink dark:text-white">{user!.aiCreditsUsed}<span className="text-[13px] font-normal text-ink-faint"> / {current.limits.aiCreditsPerMonth} used</span></div></div>
-        <div className="border-t border-line p-5 dark:border-line-dark sm:border-l sm:border-t-0"><div className="text-xs font-medium text-ink-muted dark:text-denim-300">Credits reset</div><div className="t-num mt-2 text-[22px] font-semibold tracking-[-.02em] text-ink dark:text-white">{new Date(new Date(user!.aiCreditsPeriodStart).getTime() + 30 * 864e5).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}</div></div>
-      </div>
-      <UsageMeters />
-      <div className="mb-4 mt-12 flex flex-wrap items-center justify-between gap-3">
-        <SectionLabel className="!mb-0">Change plan</SectionLabel>
-        <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
-          <Segmented size="sm" label="Billing period" value={interval} onChange={setBillingInterval} options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: 'Annual · 2 months free' }]} />
-          {env.stripeEnabled && <><span className="text-ink-muted dark:text-denim-300">Pay with</span>
-          <Segmented size="sm" label="Payment provider" value={provider} onChange={setProvider} options={[{ value: env.billingProvider, label: env.billingProvider === 'paystack' ? 'Paystack · ZAR' : 'PayFast · ZAR' }, { value: 'stripe', label: 'Card · Stripe' }]} /></>}
-        </div>
-      </div>
-      <div className="grid overflow-hidden rounded-2xl border border-line bg-white dark:border-line-dark dark:bg-denim-900 md:grid-cols-2 xl:grid-cols-4">
-        {PLAN_ORDER.map((id) => {
-          const p = PLANS[id];
-          const isCurrent = !user!.isGuest && id === user!.plan;
-          return (
-            <div key={id} className={cn('relative flex flex-col border-line p-5 dark:border-line-dark [&:not(:first-child)]:border-t md:[&:nth-child(2)]:border-l md:[&:nth-child(2)]:border-t-0 md:[&:nth-child(4)]:border-l xl:[&:nth-child(3)]:border-l xl:[&:nth-child(n)]:border-t-0', p.featured && 'bg-salt-50 dark:bg-white/[.03]')}>
-              {p.featured && <span className="absolute inset-x-0 top-0 h-0.5 bg-kumquat" />}
-              <div className="flex items-center justify-between gap-2"><h4 className="text-[15px] font-semibold">{p.name}</h4>{isCurrent ? <Badge tone="success" dot>Current</Badge> : p.featured ? <Badge tone="accent">Popular</Badge> : null}</div>
-              <div className="t-num mt-3 text-[28px] font-semibold tracking-[-.02em]">R{interval === 'year' && p.priceZAR > 0 ? Math.round((p.priceZAR * ANNUAL_MONTHS_CHARGED) / 12) : p.priceZAR}<span className="text-sm font-normal text-ink-faint">/mo</span></div>
-              <p className="t-num h-4 text-xs text-ink-faint">{p.priceZAR === 0 ? 'Free forever' : interval === 'year' ? `R${planPrice(id, 'year').toLocaleString('en-ZA')} billed yearly` : 'Billed monthly'}</p>
-              <ul className="my-5 flex-1 space-y-2 text-[13px] text-ink-soft dark:text-denim-100">{p.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-ink dark:text-white" strokeWidth={2.5} />{f}</li>)}</ul>
-              <Button variant={isCurrent ? 'secondary' : p.featured ? 'primary' : 'secondary'} disabled={isCurrent} loading={busy === id} onClick={() => choose(id)}>{isCurrent ? 'Your plan' : user!.isGuest ? (id === 'free' ? 'Create free account' : `Choose ${p.name}`) : PLAN_ORDER.indexOf(id) > PLAN_ORDER.indexOf(user!.plan) ? `Upgrade to ${p.name}` : `Switch to ${p.name}`}</Button>
-            </div>
-          );
-        })}
-      </div>
-      <p className="mt-5 max-w-3xl text-xs leading-relaxed text-ink-faint">You are never charged automatically: paid plans start only when you choose one and confirm payment, and going over a fair-use limit pauses that feature instead of billing you. Prices include VAT where applicable. PayFast supports card, Instant EFT, SnapScan and more. {repo.mode === 'demo' && 'Demo mode switches plans instantly without payment.'}</p>
-    </>
-  );
-}
+export { BillingScreen } from './billing';
 
 export function AccountScreen() {
   return <DashboardLayout title="Account" accountOnly={{ title: 'You’re building as a guest', body: 'Create a free account to manage your profile, password and data.' }}><Account /></DashboardLayout>;
