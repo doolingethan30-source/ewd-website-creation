@@ -8,11 +8,11 @@ import { DemoBanner, RequireAuth, useSession } from '@/ui/brand';
 import { cn } from '@/ui/kit';
 import { Sidebar, useSidebarCollapsed } from './sidebar';
 
-export function DashboardLayout({ children, title, actions, accountOnly }: { children: ReactNode; title?: string; actions?: ReactNode; accountOnly?: { title: string; body: string } }) {
-  return <RequireAuth><Shell title={title} actions={actions} accountOnly={accountOnly}>{children}</Shell></RequireAuth>;
+export function DashboardLayout({ children, title, actions, accountOnly, guestNotice = true }: { children: ReactNode; title?: string; actions?: ReactNode; accountOnly?: { title: string; body: string }; guestNotice?: boolean }) {
+  return <RequireAuth><Shell title={title} actions={actions} accountOnly={accountOnly} guestNotice={guestNotice}>{children}</Shell></RequireAuth>;
 }
 
-function Shell({ children, title, actions, accountOnly }: { children: ReactNode; title?: string; actions?: ReactNode; accountOnly?: { title: string; body: string } }) {
+function Shell({ children, title, actions, accountOnly, guestNotice }: { children: ReactNode; title?: string; actions?: ReactNode; accountOnly?: { title: string; body: string }; guestNotice: boolean }) {
   const { user } = useSession();
   const nav = useNav();
   const [open, setOpen] = useState(false);
@@ -47,7 +47,7 @@ function Shell({ children, title, actions, accountOnly }: { children: ReactNode;
           {title && <div className="flex min-w-0 items-center gap-2 text-[13.5px]"><span className="hidden text-ink-faint sm:inline dark:text-stealth-400">{sectionOf(nav.path)}</span><span className="hidden text-line-strong sm:inline dark:text-white/20">/</span><h1 className="truncate font-semibold text-ink dark:text-white">{title}</h1></div>}
           <div className="ml-auto flex items-center gap-2">{actions}</div>
         </header>
-        <GuestBanner className="sticky top-14 z-20" />
+        {guestNotice && <GuestBanner className="sticky top-14 z-20" />}
         <main className="mx-auto max-w-[1180px] px-5 py-10 animate-fade-up sm:px-10">{accountOnly && user!.isGuest ? <AccountGate title={accountOnly.title} body={accountOnly.body} /> : children}</main>
       </div>
     </div>
