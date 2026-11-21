@@ -266,4 +266,22 @@ t('onboarding emails: right email, right time, never twice, opt-out respected', 
   assert.ok(m.text.startsWith('Hi Thandi,') && m.html.includes('https://app.x/u') && m.text.includes('https://app.x/dashboard/billing') && !m.text.includes('<b>'));
   assert.ok(!onboardingEmail('welcome', { name: '', appUrl: 'https://app.x', unsubscribeUrl: 'u' }).html.includes('Unsubscribe'), 'welcome is a service email');
 });
+t('generator hints: honoured by the built-in engine, composed for Claude, cleaned', () => {
+  const { composePrompt, applyHintsToBrief, cleanHints } = require('../../src/core/gen/hints');
+  const prompt = 'A dental practice in Cape Town called "Smile Studio"';
+  const hints = { category: 'Professional services', type: 'booking', style: 'luxury', pages: 3, base: '#112233', accent: '#aabbcc', dark: true, include: ['newsletter'], tone: 'Warm', notes: 'Open Mon-Fri 8-5' };
+  const b = applyHintsToBrief(localBrief(composePrompt(prompt, hints)), hints);
+  assert(b.style === 'luxury' && b.colours.base === '#112233' && b.colours.accent === '#aabbcc' && b.colours.dark, 'style/colours applied');
+  assert(b.features.includes('booking') && b.features.includes('newsletter'), 'type + include features applied');
+  const plan = localPlan(b, prompt, hints.pages);
+  assert(plan.pages.length === 3 && plan.pages.some((p: any) => p.title.toLowerCase().includes('contact')), `3 pages incl. contact, got ${plan.pages.map((p: any) => p.title)}`);
+  assert(plan.direction === 'luxury', 'direction is the chosen style');
+  const text = composePrompt(prompt, hints);
+  assert(/Design style: Luxury/.test(text) && /about 3 pages/.test(text) && /Open Mon-Fri/.test(text) && /#112233/.test(text), 'composed for Claude');
+  assert(composePrompt(prompt) === prompt && composePrompt(prompt, {}) === prompt, 'no hints → unchanged prompt');
+  const c = cleanHints({ style: 'nope', pages: 99, base: 'red', type: 'business' } as any);
+  assert(c === undefined, 'invalid hints dropped');
+  assert(localPlan(localBrief(prompt), prompt).pages.length >= 4, 'default plan unchanged');
+});
+
 console.log(`${n} unit checks passed (incl. generation engine)`);

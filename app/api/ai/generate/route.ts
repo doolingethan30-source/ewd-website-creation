@@ -30,8 +30,8 @@ function verifyTicket(t: string): { gen: string; user: string; pages: number } {
   return p;
 }
 
-const Legacy = z.object({ prompt: z.string().min(8).max(2000) });
-const Strategy = z.object({ stage: z.literal('strategy'), prompt: z.string().min(8).max(2000) });
+const Legacy = z.object({ prompt: z.string().min(8).max(4000) });
+const Strategy = z.object({ stage: z.literal('strategy'), prompt: z.string().min(8).max(4000) });
 const Page = z.object({ stage: z.literal('page'), ticket: z.string().max(2000), brief: BriefSchema, plan: PlanSchema, pageIndex: z.number().int().min(0).max(7) });
 const PageOut = z.object({ blocks: z.array(z.object({ type: z.string().max(30), props: z.record(z.string(), z.any()).optional(), style: z.record(z.string(), z.any()).optional() })).min(1).max(14) });
 

@@ -1,5 +1,5 @@
 'use client';
-import { ArrowLeft, ArrowRight, Check, FileText, LayoutTemplate, Sparkles, Wand2 } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, FileText, LayoutTemplate, Wand2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { blankSite, buildSiteFromPreset } from '@/core/factory';
 import { PRESETS, presetById } from '@/core/presets';
@@ -17,8 +17,8 @@ import { SiteThumb } from './marketing';
 import { loadJob, newJob, runPipeline, saveJob, type GenJob, type Progress } from '@/core/gen/pipeline';
 import { DIRECTIONS } from '@/core/design';
 import { renderCheck } from './render-check';
-
-const IDEAS = ['A boutique guesthouse in Kimberley called "The Carrington" with 12 rooms and breakfast included', 'A youth church called "Ignite" with Friday services, small groups and a podcast', 'An online store called "Kopje Goods" selling handmade leather and homeware', 'A personal trainer in Durban offering group classes and 1:1 coaching'];
+import { cleanHints, type GenHints } from '@/core/gen/hints';
+import { AIComposer, NO_ASSETS, type GenAssets } from './new-site-ai';
 
 export default function NewSiteScreen({ templateId }: { templateId?: string }) {
   return <RequireAuth><NewSite templateId={templateId} /></RequireAuth>;
@@ -32,6 +32,9 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
   const user = useSession((s) => s.user)!;
   const [mode, setMode] = useState<'ai' | 'template' | 'blank'>(templateId ? 'template' : 'ai');
   const [prompt, setPrompt] = useState('');
+  const [hints, setHints] = useState<GenHints>({});
+  const [assets, setAssets] = useState<GenAssets>(NO_ASSETS);
+  const promptRef = useRef<HTMLTextAreaElement>(null);
   const [generating, setGenerating] = useState(false);
   const { list: library, load: loadLibrary } = useTemplateLibrary();
   useEffect(() => { loadLibrary(); }, [loadLibrary]);
@@ -77,10 +80,27 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
     return true;
   };
 
+  /** Logo goes into the site header; photos are saved to the user's media library (usable on every site). */
+  const attachAssets = async (site: Site): Promise<Site> => {
+    if (!assets.logo && !assets.photos.length) return site;
+    let out = site; const failed: string[] = [];
+    if (assets.logo) {
+      try {
+        const m = await repo.uploadMedia(assets.logo);
+        const next = structuredClone(out);
+        next.pages.forEach((pg) => pg.blocks.forEach((b) => { if (b.type === 'navbar') b.props.logo = m.url; }));
+        out = await repo.saveSite(next);
+      } catch (e: any) { failed.push(`logo (${e?.message ?? 'upload failed'})`); }
+    }
+    for (const f of assets.photos) { try { await repo.uploadMedia(f); } catch (e: any) { failed.push(`${f.name} (${e?.message ?? 'upload failed'})`); } }
+    if (failed.length) toast(`Your site is ready. Some uploads were skipped: ${failed.join('; ')}`);
+    return out;
+  };
+
   const generate = async (resume?: GenJob) => {
     if (!resume && prompt.trim().length < 8) return toast.error('Tell us a bit more about your business (a sentence is perfect).');
     if (!resume && !(await withinSiteLimit(() => generate()))) return;
-    const j = resume ?? newJob(prompt, user.id);
+    const j = resume ?? newJob(prompt, user.id, cleanHints(hints));
     setJob({ ...j }); setGenError(''); setGenerating(true); setPending(null);
     try {
       const { site, report } = await runPipeline(j, {
@@ -93,7 +113,8 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
       setProgress({ stage: 'review', detail: 'Rendering every page at phone, tablet and desktop size' });
       const rc = await renderCheck(site);
       report.checks.push(rc.check);
-      const created = await repo.createSite(rc.site);
+      let created = await repo.createSite(rc.site);
+      created = await attachAssets(created);
       repo.createVersion(created, 'Generated with AI', 'ai').catch(() => {});
       try { sessionStorage.setItem(`ewd:gen-report:${created.id}`, JSON.stringify({ report, engine: j.engine, direction: j.plan?.direction, rationale: j.plan?.rationale, assumptions: j.brief?.assumptions ?? [], pages: created.pages.length })); } catch { /* ignore */ }
       saveJob(null);
@@ -171,41 +192,34 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
 
   return (
     <div className="min-h-screen bg-salt text-ink dark:bg-denim-950 dark:text-salt">
-      <header className="flex h-16 items-center justify-between px-5 sm:px-8">
-        <button onClick={() => nav.navigate('/dashboard')} className="flex items-center gap-2 text-sm text-ink-muted hover:text-ink dark:hover:text-white"><ArrowLeft className="h-4 w-4" />Dashboard</button>
+      <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line/70 bg-salt/85 px-5 backdrop-blur sm:px-8 dark:border-white/[.06] dark:bg-stealth/85">
+        <button onClick={() => nav.navigate('/dashboard')} className="flex items-center gap-2 text-sm text-ink-muted transition hover:text-ink dark:hover:text-white"><ArrowLeft className="h-4 w-4" /><span className="max-sm:sr-only">Dashboard</span></button>
         <Logo className="text-ink dark:text-white" />
-        <span className="w-20" />
+        <span className="w-20 max-sm:w-4" />
       </header>
-      <main className="mx-auto max-w-5xl px-5 pb-20 pt-6">
-        <div className="text-center">
-          <h1 className="t-display text-[44px] leading-[1.03] sm:text-[60px]">Create a new website</h1>
-          <p className="mt-3 text-ink-muted dark:text-denim-300">Every option gives you a fully editable site.</p>
-        </div>
-        <div className="mx-auto mt-8 grid max-w-2xl grid-cols-3 gap-2 rounded-2xl bg-white p-1.5 shadow-soft dark:bg-denim-900">
-          {([['ai', 'Describe with AI', Wand2], ['template', 'Use a template', LayoutTemplate], ['blank', 'Start blank', FileText]] as const).map(([k, l, I]) => (
-            <button key={k} onClick={() => setMode(k)} className={cn('flex items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition', mode === k ? 'bg-denim text-white dark:bg-salt dark:text-denim' : 'text-ink-muted hover:text-ink dark:text-denim-300')}><I className="h-4 w-4" /><span className="hidden sm:inline">{l}</span></button>
-          ))}
+      <main className={cn('mx-auto px-5 pb-20 pt-10 sm:pt-14', mode === 'ai' ? 'max-w-6xl' : 'max-w-5xl')}>
+        <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+          <div className="min-w-0">
+            <div className="t-eyebrow mb-2.5 flex items-center gap-2 text-ink-faint dark:text-denim-300"><span className="h-px w-5 bg-kumquat-700 dark:bg-kumquat" />New website</div>
+            <h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-.03em] sm:text-[38px]">What are we building today?</h1>
+            <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-ink-muted dark:text-denim-300">Describe it and AI designs and writes it, start from a template, or begin blank. Every option gives you a fully editable site.</p>
+          </div>
+          <div className="inline-flex w-full rounded-xl bg-denim-900/[.05] p-0.5 sm:w-auto dark:bg-white/[.06]" role="tablist" aria-label="How to start">
+            {([['ai', 'Describe with AI', Wand2], ['template', 'Use a template', LayoutTemplate], ['blank', 'Start blank', FileText]] as const).map(([k, l, I]) => (
+              <button key={k} role="tab" aria-selected={mode === k} onClick={() => setMode(k)} className={cn('flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-3.5 py-2 text-[13px] font-medium transition-all duration-200 sm:flex-none', mode === k ? 'bg-white text-ink shadow-[0_1px_2px_rgba(11,23,38,.12)] dark:bg-white/[.14] dark:text-white dark:shadow-none' : 'text-ink-muted hover:text-ink dark:text-denim-300 dark:hover:text-white')}><I className="h-4 w-4" /><span className={cn(mode !== k && 'max-sm:sr-only')}>{l}</span></button>
+            ))}
+          </div>
         </div>
 
-        {mode === 'ai' && (
-          <div className="mx-auto mt-10 max-w-2xl animate-fade-up">
-            {pending && (
-              <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] dark:border-line-dark dark:bg-denim-900" data-testid="resume-generation">
-                <span className="flex-1"><b>Unfinished generation:</b> “{pending.prompt.slice(0, 70)}{pending.prompt.length > 70 ? '…' : ''}” — {Object.keys(pending.aiPages).length ? `${Object.keys(pending.aiPages).length} page${Object.keys(pending.aiPages).length > 1 ? 's' : ''} already written` : 'plan saved'}. Resume without using more credits.</span>
-                <Button size="sm" variant="ghost" onClick={() => { saveJob(null); setPending(null); }}>Discard</Button>
-                <Button size="sm" onClick={() => generate(pending)}>Resume</Button>
-              </div>
-            )}
-            <Label htmlFor="prompt">Describe your business and the website you want</Label>
-            <Textarea id="prompt" rows={5} autoFocus value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. A modern dental practice in Bloemfontein called 'Smile Studio'. We want to show our services, the team, pricing for check-ups and a booking form. Calm, trustworthy feel." className="text-[15px]" onKeyDown={(e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) generate(); }} />
-            <div className="mt-3 flex flex-wrap gap-2">{IDEAS.map((i) => <button key={i} onClick={() => setPrompt(i)} className="rounded-md border border-line bg-white px-2.5 py-1 text-xs text-ink-soft transition hover:border-line-strong dark:border-line-dark-strong dark:bg-denim-900 dark:text-denim-100">{i.slice(0, 44)}…</button>)}</div>
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              <p className="text-xs text-ink-faint">Tip: include your business name in quotes, your town, and the pages you need. Uses 10 AI credits.</p>
-              <Button size="lg" onClick={() => generate()} icon={<Sparkles className="h-4 w-4" />}>Generate website</Button>
-            </div>
-            {repo.mode === 'demo' && <p className="mt-6 rounded-xl bg-white p-4 text-xs text-ink-muted shadow-soft dark:bg-denim-900 dark:text-denim-300"><Badge tone="accent">Demo</Badge> Without a Claude API key, EWD uses its built-in engine (industry detection + professional templates). With your key, Claude writes fully bespoke structure and copy.</p>}
+        {mode === 'ai' && pending && (
+          <div className="mt-8 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-[13.5px] dark:border-white/10 dark:bg-white/[.03]" data-testid="resume-generation">
+            <span className="min-w-0 flex-1"><b>Unfinished generation:</b> “{pending.prompt.slice(0, 70)}{pending.prompt.length > 70 ? '…' : ''}” — {Object.keys(pending.aiPages).length ? `${Object.keys(pending.aiPages).length} page${Object.keys(pending.aiPages).length > 1 ? 's' : ''} already written` : 'plan saved'}. Resume without using more credits.</span>
+            <Button size="sm" variant="ghost" onClick={() => { saveJob(null); setPending(null); }}>Discard</Button>
+            <Button size="sm" onClick={() => generate(pending)}>Resume</Button>
           </div>
         )}
+        {mode === 'ai' && <AIComposer user={user} prompt={prompt} setPrompt={setPrompt} hints={hints} setHints={setHints} assets={assets} setAssets={setAssets} onGenerate={() => generate()} textareaRef={promptRef} />}
+        {mode === 'ai' && repo.mode === 'demo' && <p className="mt-8 max-w-2xl rounded-xl border border-line bg-white p-4 text-xs text-ink-muted dark:border-white/10 dark:bg-white/[.03] dark:text-denim-300"><Badge tone="accent">Demo</Badge> Without a Claude API key, EWD uses its built-in engine (industry detection + professional templates). With your key, Claude writes fully bespoke structure and copy.</p>}
 
         {mode === 'template' && (
           <div className="mt-10 grid gap-8 animate-fade-up lg:grid-cols-[1fr_360px]">

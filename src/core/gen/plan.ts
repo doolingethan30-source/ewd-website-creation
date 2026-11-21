@@ -88,7 +88,7 @@ export function chooseDirection(brief: Brief, seed: string): Direction {
 
 const PAGE_FOR_FEATURE: Partial<Record<string, PageKey>> = { booking: 'book', shop: 'shop', events: 'events', blog: 'blog', pricing: 'pricing', courses: 'courses', listings: 'listings', gallery: 'gallery' };
 
-export function localPlan(brief: Brief, seed: string): Plan {
+export function localPlan(brief: Brief, seed: string, maxPages?: number): Plan {
   const pack = industryById(brief.industry);
   const d = chooseDirection(brief, seed);
   const mood = brief.colours.dark ? 'dark' : d.mood ?? 'light';
@@ -106,7 +106,7 @@ export function localPlan(brief: Brief, seed: string): Plan {
     }
   }
   for (const extra of brief.pages) if (!pages.some((p) => p.title.toLowerCase() === extra.toLowerCase())) pages.splice(pages.length - 1, 0, { key: 'about', title: extra.replace(/\b\w/g, (c) => c.toUpperCase()), purpose: `Information about ${extra}` });
-  const limited = pages.slice(0, 6); // 4–6 focused pages (also fits every plan's page limit)
+  const limited = pages.slice(0, Math.min(6, Math.max(2, maxPages ?? 6))); // 4–6 focused pages by default (also fits every plan's page limit)
   if (!limited.some((p) => p.key === 'contact')) limited[limited.length - 1] = pages.find((p) => p.key === 'contact') ?? limited[limited.length - 1];
 
   const path = (k: string, title: string, i: number) => (i === 0 ? '/' : '/' + title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
@@ -118,7 +118,7 @@ export function localPlan(brief: Brief, seed: string): Plan {
   if (f.has('listings') && !homeRecipe.includes('listings')) after('hero', 'listings');
   if (f.has('events') && ['church', 'events', 'school'].includes(brief.industry)) after(homeRecipe.includes('services') ? 'services' : 'hero', 'events');
   if (brief.industry === 'restaurant') after('services', 'menu');
-  if (f.has('newsletter') && !homeRecipe.includes('newsletter') && ['church', 'events', 'saas', 'store'].includes(brief.industry)) homeRecipe.splice(homeRecipe.length - 1, 0, 'newsletter');
+  if (f.has('newsletter') && !homeRecipe.includes('newsletter')) homeRecipe.splice(homeRecipe.length - 1, 0, 'newsletter');
 
   // Never put two card grids back to back: move a grid after the next non-grid section.
   const GRIDS: Intent[] = ['services', 'process', 'bento'];

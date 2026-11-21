@@ -9,13 +9,14 @@ import { localBrief, type Brief } from './brief';
 import { composeSite, type AIBlock } from './compose';
 import { localPlan, type Plan } from './plan';
 import { reviewSite, type QualityReport } from './quality';
+import { applyHintsToBrief, composePrompt, type GenHints } from './hints';
 
 export type StageId = 'understand' | 'direct' | 'pages' | 'review';
 export interface GenJob {
   v: 2; id: string; prompt: string; seed: string; ownerId: string;
   engine: 'claude' | 'local' | null; charged: boolean;
   brief?: Brief; plan?: Plan; ticket?: string;
-  aiPages: Record<number, AIBlock[]>; fallbackPages: number[];
+  hints?: GenHints; aiPages: Record<number, AIBlock[]>; fallbackPages: number[];
   stage: StageId; status: 'running' | 'failed' | 'done'; error?: string; startedAt: string;
 }
 export interface Progress { stage: StageId; detail: string; pageIndex?: number; pageCount?: number }
@@ -30,8 +31,8 @@ export const JOB_KEY = 'ewd:genjob:v2';
 export function loadJob(): GenJob | null { try { const j = JSON.parse(localStorage.getItem(JOB_KEY) || 'null'); return j?.v === 2 ? j : null; } catch { return null; } }
 export function saveJob(job: GenJob | null) { try { if (job) localStorage.setItem(JOB_KEY, JSON.stringify(job)); else localStorage.removeItem(JOB_KEY); } catch { /* storage full or private mode */ } }
 
-export function newJob(prompt: string, ownerId: string): GenJob {
-  return { v: 2, id: Math.random().toString(36).slice(2), prompt: prompt.trim(), seed: prompt.trim() + ':' + Date.now(), ownerId, engine: null, charged: false, aiPages: {}, fallbackPages: [], stage: 'understand', status: 'running', startedAt: new Date().toISOString() };
+export function newJob(prompt: string, ownerId: string, hints?: GenHints): GenJob {
+  return { v: 2, hints, id: Math.random().toString(36).slice(2), prompt: prompt.trim(), seed: prompt.trim() + ':' + Date.now(), ownerId, engine: null, charged: false, aiPages: {}, fallbackPages: [], stage: 'understand', status: 'running', startedAt: new Date().toISOString() };
 }
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -44,12 +45,12 @@ export async function runPipeline(job: GenJob, deps: Deps): Promise<{ site: Site
     if (!job.brief || !job.plan) {
       step({ stage: 'understand', detail: 'Reading your description' });
       if (!job.charged) {
-        const r = await deps.strategy(job.prompt);
+        const r = await deps.strategy(composePrompt(job.prompt, job.hints));
         job.charged = true;
         if (r.engine === 'claude') { job.engine = 'claude'; job.brief = r.brief; job.plan = r.plan; job.ticket = r.ticket; }
-        else { job.engine = 'local'; job.brief = localBrief(job.prompt); job.plan = localPlan(job.brief, job.seed); }
+        else { job.engine = 'local'; job.brief = applyHintsToBrief(localBrief(composePrompt(job.prompt, job.hints)), job.hints); job.plan = localPlan(job.brief, job.seed, job.hints?.pages); }
       } else {
-        job.engine = 'local'; job.brief = localBrief(job.prompt); job.plan = localPlan(job.brief, job.seed);
+        job.engine = 'local'; job.brief = applyHintsToBrief(localBrief(composePrompt(job.prompt, job.hints)), job.hints); job.plan = localPlan(job.brief, job.seed, job.hints?.pages);
       }
       deps.save(job);
       step({ stage: 'direct', detail: `${job.plan!.direction} direction · ${job.plan!.pages.length} pages planned` });
