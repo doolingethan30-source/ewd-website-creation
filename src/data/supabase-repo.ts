@@ -221,6 +221,13 @@ export const supabaseRepo: Repo = {
     if (data?.path) await supabase().storage.from('media').remove([data.path]);
     await supabase().from('media').delete().eq('id', id);
   },
+  async renameMedia(id, name) {
+    const clean = name.trim().slice(0, 160);
+    if (!clean) throw new RepoError('Give the file a name.', 'validation');
+    const { data, error } = await supabase().from('media').update({ name: clean }).eq('id', id).select().single();
+    if (error) fail(error);
+    return { id: data.id, name: data.name, url: data.url, kind: data.kind, size: data.size, createdAt: data.created_at };
+  },
   async listComponents() {
     const { data } = await supabase().from('components').select('*').order('created_at', { ascending: false });
     return (data ?? []).map((r: any) => ({ id: r.id, name: r.name, block: r.block, createdAt: r.created_at }));

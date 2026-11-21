@@ -70,6 +70,8 @@ export interface Repo {
   listMedia(): Promise<MediaAsset[]>;
   uploadMedia(file: File): Promise<MediaAsset>;
   deleteMedia(id: string): Promise<void>;
+  /** Rename a file in the library (a folder is a `Folder/` prefix on the name). The URL never changes, so sites using it keep working. */
+  renameMedia(id: string, name: string): Promise<MediaAsset>;
   listComponents(): Promise<ReusableComponent[]>;
   saveComponent(name: string, block: Block): Promise<ReusableComponent>;
   deleteComponent(id: string): Promise<void>;

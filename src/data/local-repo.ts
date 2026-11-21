@@ -415,7 +415,16 @@ export const localRepo: Repo = {
     db.media.push(asset); save();
     return asset;
   },
-  async deleteMedia(id) { const db = load(); db.media = db.media.filter((m) => m.id !== id); save(); },
+  async deleteMedia(id) { const db = load(); const u = me(db); db.media = db.media.filter((m) => !(m.id === id && m.ownerId === u.id)); save(); },
+  async renameMedia(id, name) {
+    const db = load(); const u = me(db);
+    const clean = name.trim().slice(0, 160);
+    if (!clean) throw new RepoError('Give the file a name.', 'validation');
+    const a = db.media.find((m) => m.id === id && m.ownerId === u.id);
+    if (!a) throw new RepoError('That file no longer exists.', 'not_found');
+    a.name = clean; save();
+    return a;
+  },
   async listComponents() { const db = load(); const u = me(db); return db.components.filter((c) => c.ownerId === u.id); },
   async saveComponent(name, block) {
     const db = load(); const u = me(db);

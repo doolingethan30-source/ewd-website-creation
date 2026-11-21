@@ -7,7 +7,6 @@ import { ROLE_PERMS, type TeamMember } from '@/core/biz/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
 import { Link, useNav } from '@/lib/nav';
-import { MediaGrid } from '@/editor/MediaPicker';
 import { RequireAuth, useSession } from '@/ui/brand';
 import { openSignup } from '@/ui/guest';
 import { Badge, Button, Card, Empty, Input, Label, PageHeader, SectionLabel, Segmented, Select, Spinner, cn, confirmDialog, toast } from '@/ui/kit';
@@ -41,9 +40,7 @@ function FormsInner() {
   );
 }
 
-export function MediaScreen() {
-  return <DashboardLayout title="Media"><PageHeader title="Media library" description="Images, video and files used across your websites. Upload once, use anywhere." /><Card className="p-6"><MediaGrid accept="any" /></Card></DashboardLayout>;
-}
+export { MediaScreen } from './media';
 
 export function DomainsScreen() {
   return <RequireAuth><DomainsInner /></RequireAuth>;
