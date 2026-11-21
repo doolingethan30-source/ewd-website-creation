@@ -1,10 +1,10 @@
 'use client';
-import { Menu } from 'lucide-react';
+import { CircleHelp, Menu } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { AccountGate, GuestBanner } from '@/ui/guest';
 import { repo } from '@/data';
 import { Link, useNav } from '@/lib/nav';
-import { DemoBanner, RequireAuth, useSession } from '@/ui/brand';
+import { DemoBanner, LogoMark, RequireAuth, ThemeToggle, useSession } from '@/ui/brand';
 import { cn } from '@/ui/kit';
 import { Sidebar, useSidebarCollapsed } from './sidebar';
 
@@ -31,21 +31,26 @@ function Shell({ children, title, actions, accountOnly, guestNotice }: { childre
     <div className="min-h-screen bg-salt text-ink dark:bg-stealth dark:text-salt">
       {!user!.isGuest && <DemoBanner />}
       {/* Desktop sidebar (collapsible) */}
-      <aside className={cn('fixed bottom-0 left-0 z-40 hidden border-r border-line bg-salt-50/80 backdrop-blur-xl transition-[width] duration-300 ease-out dark:border-white/[.06] dark:bg-[linear-gradient(180deg,#0E1211,#0A0D0C)] lg:block', collapsed ? 'w-[76px]' : 'w-[264px]')} style={{ top }}>
+      <aside className={cn('fixed bottom-0 left-0 z-40 hidden border-r border-line bg-salt-50 transition-[width] duration-300 ease-[cubic-bezier(.2,.7,.2,1)] dark:border-white/[.06] dark:bg-[#0B0E0D] lg:block', collapsed ? 'w-[64px]' : 'w-[248px]')} style={{ top }}>
         <Sidebar collapsed={collapsed} onToggleCollapse={toggle} />
       </aside>
       {/* Mobile slide-out */}
       <div className={cn('fixed inset-0 z-50 lg:hidden', open ? 'pointer-events-auto' : 'pointer-events-none')} aria-hidden={!open}>
-        <div className={cn('absolute inset-0 bg-stealth/60 backdrop-blur-sm transition-opacity duration-300', open ? 'opacity-100' : 'opacity-0')} onClick={() => setOpen(false)} />
-        <aside role="dialog" aria-modal="true" aria-label="Navigation" className={cn('absolute bottom-0 left-0 top-0 w-[86vw] max-w-[320px] border-r border-line bg-salt shadow-pop transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] dark:border-white/[.06] dark:bg-[linear-gradient(180deg,#0E1211,#0A0D0C)]', open ? 'translate-x-0' : '-translate-x-full')}>
+        <div className={cn('absolute inset-0 bg-stealth/55 backdrop-blur-[2px] transition-opacity duration-300', open ? 'opacity-100' : 'opacity-0')} onClick={() => setOpen(false)} />
+        <aside role="dialog" aria-modal="true" aria-label="Navigation" className={cn('absolute bottom-0 left-0 top-0 w-[84vw] max-w-[300px] border-r border-line bg-salt-50 shadow-pop transition-transform duration-300 ease-[cubic-bezier(.2,.7,.2,1)] dark:border-white/[.06] dark:bg-[#0B0E0D]', open ? 'translate-x-0' : '-translate-x-full')}>
           {open && <Sidebar mobile onNavigate={() => setOpen(false)} />}
         </aside>
       </div>
-      <div className={cn('transition-[padding] duration-300 ease-out', collapsed ? 'lg:pl-[76px]' : 'lg:pl-[264px]')}>
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-salt/80 px-5 backdrop-blur-xl dark:border-white/[.06] dark:bg-stealth/80 sm:px-8">
-          <button className="-ml-1 inline-flex h-9 w-9 items-center justify-center rounded-lg text-ink-muted transition hover:bg-stealth-900/[.05] lg:hidden dark:text-stealth-200 dark:hover:bg-white/[.06]" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="h-5 w-5" /></button>
-          {title && <div className="flex min-w-0 items-center gap-2 text-[13.5px]"><span className="hidden text-ink-faint sm:inline dark:text-stealth-400">{sectionOf(nav.path)}</span><span className="hidden text-line-strong sm:inline dark:text-white/20">/</span><h1 className="truncate font-semibold text-ink dark:text-white">{title}</h1></div>}
-          <div className="ml-auto flex items-center gap-2">{actions}</div>
+      <div className={cn('transition-[padding] duration-300 ease-out', collapsed ? 'lg:pl-[64px]' : 'lg:pl-[248px]')}>
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-line bg-salt/85 px-4 backdrop-blur-md dark:border-white/[.06] dark:bg-stealth/85 sm:px-8">
+          <button className="-ml-1.5 inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-stealth-900/[.05] hover:text-ink lg:hidden dark:text-stealth-200 dark:hover:bg-white/[.07] dark:hover:text-white" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open}><Menu className="h-[18px] w-[18px]" strokeWidth={1.75} /></button>
+          <Link href="/dashboard" className="mr-1 lg:hidden" aria-label="EWD dashboard"><LogoMark size={24} /></Link>
+          {title && <nav aria-label="Breadcrumb" className="flex min-w-0 items-center gap-1.5 text-[13px]"><span className="hidden text-ink-faint sm:inline dark:text-stealth-400">{sectionOf(nav.path)}</span><span aria-hidden className="hidden text-ink-faint/60 sm:inline dark:text-white/20">/</span><h1 aria-current="page" className="truncate text-[13.5px] font-semibold text-ink dark:text-white">{title}</h1></nav>}
+          <div className="ml-auto flex items-center gap-1">
+            {actions}
+            <Link href="/help" aria-label="Help centre" title="Help centre" className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-stealth-900/[.05] hover:text-ink dark:text-stealth-200 dark:hover:bg-white/[.07] dark:hover:text-white"><CircleHelp className="h-[17px] w-[17px]" strokeWidth={1.75} /></Link>
+            <ThemeToggle />
+          </div>
         </header>
         {guestNotice && <GuestBanner className="sticky top-14 z-20" />}
         <main className="mx-auto max-w-[1180px] px-5 py-10 animate-fade-up sm:px-10">{accountOnly && user!.isGuest ? <AccountGate title={accountOnly.title} body={accountOnly.body} /> : children}</main>
