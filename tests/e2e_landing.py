@@ -30,11 +30,12 @@ async def main():
         await step('nav Start free / Sign in and hero CTA route correctly', ctas())
         async def prompt():
             await pg.goto(base); await pg.wait_for_timeout(1500)
-            await pg.fill('#prompt','A plumber in Pretoria'); await pg.click('#buildBtn'); await pg.wait_for_timeout(4800)
-            assert await pg.is_visible('#result.show'); assert 'A plumber in Pretoria' in await pg.inner_text('#rName')
-            assert await pg.evaluate("sessionStorage.getItem('ewd:pending-prompt')")=='A plumber in Pretoria'
-            await pg.click('#rGo'); await pg.wait_for_timeout(600); assert await pg.evaluate('location.hash')=='#new'
-        await step('prompt demo runs and hands the text to the real builder', prompt())
+            await pg.fill('#prompt','A plumber in Pretoria'); await pg.click('#buildBtn'); await pg.wait_for_timeout(800)
+            assert await pg.evaluate('location.hash')=='#new', await pg.evaluate('location.hash')
+            await pg.wait_for_timeout(700)
+            assert await pg.evaluate("[...document.querySelectorAll('textarea,input')].some(e=>e.value.includes('A plumber in Pretoria'))"), 'prompt not handed to builder'
+            assert 'only shows the flow' not in await pg.content()
+        await step('Build hands the description straight to the real builder (no fake demo)', prompt())
         async def chips():
             await pg.goto(base); await pg.wait_for_timeout(1500)
             await pg.click('#chips .chip >> nth=1'); assert 'wedding photographer' in await pg.input_value('#prompt')
@@ -46,11 +47,16 @@ async def main():
             assert await pg.evaluate("document.documentElement.classList.contains('dark')")!=d0
             c=await pg.evaluate("getComputedStyle(document.querySelector('.mn')).backgroundColor"); assert a!=c,(a,c)
             await pg.click('#theme'); await pg.wait_for_timeout(300); assert await pg.evaluate("document.documentElement.classList.contains('dark')")==d0
+            vis=await pg.evaluate("[getComputedStyle(document.querySelector('#theme .sun')).display,getComputedStyle(document.querySelector('#theme .moon')).display]")
+            assert ('none' in vis) and vis[0]!=vis[1], vis
         await step('theme toggle switches light/dark', theme())
         async def story():
             await pg.goto(base); await pg.wait_for_timeout(1200)
             await pg.click('#dots button >> nth=2'); await pg.wait_for_timeout(1800)
             assert await pg.get_attribute('#stage','data-step')=='2'
+            h=await pg.evaluate("(()=>{const h=document.querySelector('.sh h4').getBoundingClientRect(),p=document.querySelector('.panel').getBoundingClientRect();return h.right<=p.left+1})()")
+            assert h, 'heading hidden under editor panel'
+            assert 'ewd.app' not in await pg.inner_text('#urlTxt')
             await pg.click('#dots button >> nth=3'); await pg.wait_for_timeout(1800); assert await pg.get_attribute('#stage','data-step')=='3'
         await step('pinned story steps follow the dots', story())
         async def stats():
@@ -73,13 +79,20 @@ async def main():
         await step('pricing toggle (real rand prices) and plan buttons route', pricing())
         async def modal():
             await pg.goto(base); await pg.wait_for_timeout(1200)
+            assert not await pg.evaluate("(()=>{const m=document.querySelector('#modal');return getComputedStyle(m).visibility!=='hidden'})()"), 'closed modal reachable'
             await pg.evaluate("document.querySelector('#templates').scrollIntoView({behavior:'instant'})"); await pg.wait_for_timeout(500)
+            assert 'Smoke & Salt' in await pg.inner_text('#rail')
             await pg.click('#rail > * >> nth=0'); await pg.wait_for_timeout(500); assert await pg.is_visible('#modal.open .sheet')
+            for _ in range(5): await pg.keyboard.press('Tab')
+            assert await pg.evaluate("document.querySelector('#modal').contains(document.activeElement)"), 'focus escaped modal'
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(400); assert not await pg.is_visible('#modal.open .sheet')
-        await step('template modal opens and closes with Escape', modal())
+            await pg.click('#rail > * >> nth=1'); await pg.wait_for_timeout(500); await pg.click('#mUse'); await pg.wait_for_timeout(700)
+            assert await pg.evaluate('location.hash')=='#new-grace-city', await pg.evaluate('location.hash')
+            assert await pg.evaluate("document.documentElement.style.overflow")==''
+        await step('template modal: real templates, focus trapped, Escape, Use opens that template', modal())
         async def anchors():
             await pg.goto(base); await pg.wait_for_timeout(1200)
-            await pg.click('.links a[href="#features"]'); await pg.wait_for_timeout(1500)
+            await pg.click('.links a[href="#features"]'); await pg.wait_for_timeout(3500)
             assert await pg.evaluate('location.hash')=='' or await pg.evaluate('location.hash')=='#', await pg.evaluate('location.hash')
             top=await pg.evaluate("document.querySelector('#features').getBoundingClientRect().top"); assert -5<top<120,top
         await step('in-page anchors scroll without leaving the home route', anchors())
@@ -109,7 +122,16 @@ async def main():
             h=await mp.evaluate("document.documentElement.scrollHeight"); assert h>6000
             await mp.evaluate("document.querySelector('#pricing').scrollIntoView({behavior:'instant'})"); await mp.wait_for_timeout(500)
             assert await mp.evaluate('document.documentElement.scrollWidth<=innerWidth')
-        await step('mobile: no horizontal overflow, controls reachable', mobile())
+            await mp.evaluate('scrollTo(0,0)'); await mp.wait_for_timeout(300)
+            assert await mp.is_visible('#menuBtn'); await mp.click('#menuBtn'); await mp.wait_for_timeout(400)
+            assert await mp.is_visible('#mmenu a[href="#pricing"]')
+            await mp.click('#mmenu a[href="#pricing"]'); await mp.wait_for_timeout(3500)
+            assert not await mp.is_visible('#mmenu a[href="#pricing"]')
+            t=await mp.evaluate("document.querySelector('#pricing').getBoundingClientRect().top"); assert -5<t<120, t
+            await mp.click('#menuBtn'); await mp.wait_for_timeout(400); await mp.click('#mmenu >> text=Help'); await mp.wait_for_timeout(800)
+            assert await mp.evaluate('location.hash')=='#help'
+            sm=await mp.evaluate("(()=>{const r=document.querySelector('#dots button')?.getBoundingClientRect();return r?r.height:99})()"); assert sm>=24, sm
+        await step('mobile: no overflow, menu works (anchors + pages), tap targets', mobile())
         await b.close()
     print('PAGE ERRORS:', errs[:5]); print('FAILS:', fails); 
     if fails or errs: raise SystemExit(1)

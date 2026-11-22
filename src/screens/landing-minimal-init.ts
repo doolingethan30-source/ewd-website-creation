@@ -11,7 +11,7 @@ export function initLanding(host, TR) {
 
   /* flow wave: moving line field (canvas port of the app's FlowWave), page-wide plus inside the dark block */
   (function () {
-    var T = [{ cv: $('#wave'), fixed: true }, { cv: $('#wave2'), dark: true, fixed: true }], L = 46, S = 120, px = 0, py = 0, tx = 0, ty = 0, t0 = performance.now(), vis = true;
+    var T = [{ cv: $('#wave'), fixed: true, page: true }, { cv: $('#wave2'), dark: true, fixed: true }], small = window.innerWidth < 700, L = small ? 34 : 46, S = small ? 72 : 120, px = 0, py = 0, tx = 0, ty = 0, t0 = performance.now(), vis = true;
     function size() {
       var dpr = Math.min(window.devicePixelRatio || 1, 1.75);
       T.forEach(function (o) { o.W = o.fixed ? innerWidth : o.cv.clientWidth; o.H = o.fixed ? innerHeight : o.cv.clientHeight; o.cv.width = o.W * dpr; o.cv.height = o.H * dpr; o.cx = o.cv.getContext('2d'); o.cx.setTransform(dpr, 0, 0, dpr, 0, 0); });
@@ -38,7 +38,12 @@ export function initLanding(host, TR) {
       }
       cx.globalAlpha = 1;
     }
-    function frame(now) { if (vis) T.forEach(function (o) { draw(o, now); }); TR.raf(frame); }
+    var sc = $('#showcase');
+    function shown(o) {
+      if (o.page) { var r = sc.getBoundingClientRect(); return !(r.top <= 0 && r.bottom >= innerHeight); }
+      var q = o.cv.parentNode.getBoundingClientRect(); return q.bottom > 0 && q.top < innerHeight;
+    }
+    function frame(now) { if (vis) T.forEach(function (o) { if (shown(o)) draw(o, now); }); TR.raf(frame); }
     size(); TR.on(window, 'resize', size);
     if (!reduce) {
       TR.on(window, 'pointermove', function (e) { tx = e.clientX / innerWidth * 2 - 1; ty = 1 - clamp(e.clientY / innerHeight, 0, 1) * 2; });
@@ -54,6 +59,15 @@ export function initLanding(host, TR) {
     var next = !root.classList.contains('dark'); root.classList.toggle('dark', next); try { localStorage.setItem('ewd:theme', next ? 'dark' : 'light'); } catch (x) {}
   });
 
+  /* mobile menu */
+  var mm = $('#mmenu'), mb = $('#menuBtn');
+  function setMenu(o) { mm.classList.toggle('open', o); mb.setAttribute('aria-expanded', String(o)); }
+  mb.addEventListener('click', function () { setMenu(!mm.classList.contains('open')); });
+  mm.addEventListener('click', function (e) { if (e.target.closest('a')) setMenu(false); });
+  TR.on(document, 'keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+  TR.on(window, 'scroll', function () { if (mm.classList.contains('open') && Math.abs(window.scrollY - (mm._y || 0)) > 120) setMenu(false); }, { passive: true });
+  mb.addEventListener('click', function () { mm._y = window.scrollY; });
+
   /* nav border + preview bar */
   var nav = $('#nav');
 
@@ -63,29 +77,21 @@ export function initLanding(host, TR) {
     $$('.rv').forEach(function (el) { io.observe(el); });
   } else { $$('.rv').forEach(function (el) { el.classList.add('in'); }); }
 
-  /* try it: typed demo of the flow (nothing is sent anywhere) */
-  var input = $('#prompt'), build = $('#build'), steps = $$('#steps li'), result = $('#result'), timers = [];
+  /* try it: hand the description straight to the real builder */
+  var input = $('#prompt');
   $$('#chips .chip').forEach(function (c) { c.addEventListener('click', function () { input.value = c.textContent; input.focus(); }); });
   $('#tryForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var text = input.value.trim() || input.placeholder;
-    timers.forEach(clearTimeout); timers = [];
-    steps.forEach(function (s) { s.className = ''; }); result.classList.remove('show');
-    $('#rName').textContent = text.charAt(0).toUpperCase() + text.slice(1);
-    try { if (input.value.trim()) sessionStorage.setItem('ewd:pending-prompt', input.value.trim()); } catch (x) {}
-    build.classList.add('open');
-    build.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
-    steps.forEach(function (s, i) {
-      timers.push(TR.to(function () { if (i) steps[i - 1].className = 'done'; s.className = 'on'; }, 500 + i * 900));
-    });
-    timers.push(TR.to(function () { steps[steps.length - 1].className = 'done'; result.classList.add('show'); }, 500 + steps.length * 900));
+    try { sessionStorage.setItem('ewd:pending-prompt', text); } catch (x) {}
+    $('#cta1').click();
   });
 
   /* pinned story: scroll position drives the step */
   var story = $('#story') || $('.story'), stage = $('#stage'), texts = $$('#texts .t'), dots = $$('#dots button');
   var typed = $('#typed'), full = 'A neighbourhood bakery in Durban called Salt & Flour', typeI = 0, typeT = null;
   var heads = ['Fresh bread, baked before sunrise', 'Fresh bread, baked every morning in Durban'], headT = null;
-  var urls = ['ewd.app / new', 'ewd.app / new', 'ewd.app / editor', 'saltandflour.ewdmarketing.co.za'];
+  var urls = ['app.ewdmarketing.co.za / new', 'app.ewdmarketing.co.za / new', 'app.ewdmarketing.co.za / editor', 'saltandflour.ewdmarketing.co.za'];
   var cur = -1;
   function typeStart() { clearInterval(typeT); typeI = 0; typed.textContent = ''; typeT = TR.iv(function () { typeI++; typed.textContent = full.slice(0, typeI); if (typeI >= full.length) clearInterval(typeT); }, 36); }
   function setHead(i) { clearInterval(headT); var a = $('#headline'), p = $('#panelTxt'), t = heads[i], n = 0; if (reduce) { a.textContent = p.textContent = t; return; } headT = TR.iv(function () { n++; a.textContent = p.textContent = t.slice(0, n); if (n >= t.length) clearInterval(headT); }, 22); }
@@ -143,6 +149,9 @@ export function initLanding(host, TR) {
     pars.forEach(function (el) { var r = el.getBoundingClientRect(); if (r.bottom < -200 || r.top > vh + 200) return; el.style.setProperty('--p', clamp(1 - (r.top + r.height / 2) / (vh + r.height * .0 + 1) , 0, 1).toFixed(3)); });
   }
   if (!reduce) { TR.on(window, 'scroll', par, { passive: true }); TR.on(window, 'resize', par); par(); } else { pars.forEach(function (el) { el.style.setProperty('--p', 1); }); }
+  /* laurels around the stats */
+  var LAUREL = '<svg viewBox="0 0 24 56"><path d="M18 54C8 44 5 30 9 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>' + [8, 16, 24, 32, 40, 47].map(function (y, i) { var a = i < 5 ? 6.5 + i * .4 : 11, b = i < 5 ? 12.5 + i * .6 : 15; return '<ellipse cx="' + a + '" cy="' + y + '" rx="2.4" ry="4.4" transform="rotate(-38 ' + (6.5 + i * .4) + ' ' + y + ')" fill="currentColor" opacity="' + (.95 - i * .06) + '"/><ellipse cx="' + b + '" cy="' + (y + 2) + '" rx="2.1" ry="4" transform="rotate(32 ' + (12.5 + i * .6) + ' ' + (y + 2) + ')" fill="currentColor" opacity="' + (.75 - i * .05) + '"/>'; }).join('') + '</svg>';
+  $$('#stats .lr').forEach(function (el) { el.innerHTML = LAUREL; });
   /* stats: odometer roll. Final numbers are in the DOM at rest; digits roll up from zero when scrolled into view */
   (function () {
     var bs = $$('#stats b'), box = $('#stats');
@@ -171,9 +180,9 @@ export function initLanding(host, TR) {
 
   /* templates */
   var T = [
-    ['Bakery and cafe', 'Menu, story, order ahead', '#2F4A3D'], ['Church and ministry', 'Livestream, groups, giving', '#3A3F5C'],
-    ['Photographer', 'Portfolio, packages, enquiries', '#4A3A36'], ['Online store', 'Products, cart, checkout', '#2D4350'],
-    ['Fitness studio', 'Classes, memberships, timetable', '#1F2A24']
+    ['Smoke & Salt', 'Restaurants and cafés', '#3A2A22', 'smoke-salt'], ['Grace City', 'Churches and ministries', '#3A3F5C', 'grace-city'],
+    ['Lumen', 'Photography and portfolios', '#1E2124', 'lumen'], ['Loom & Thread', 'Online stores', '#4A3A36', 'loom-thread'],
+    ['Iron District', 'Fitness and wellness', '#1F2A24', 'iron-district'], ['Karoo House', 'Hotels and accommodation', '#3F4A3A', 'karoo-house']
   ];
   function mk(c) { return '<div class="mk"><b></b><div class="hero-b" style="--tc:' + c + '"><i></i><i></i><i></i></div></div>'; }
   $('#rail').innerHTML = T.map(function (t, i) { return '<button class="card rv" style="--d:' + (i * .06) + 's" data-i="' + i + '"><div class="thumb">' + mk(t[2]) + '</div><h3>' + t[0] + '</h3><span>' + t[1] + '</span></button>'; }).join('');
@@ -181,16 +190,22 @@ export function initLanding(host, TR) {
   var rail = $('#rail');
   $('#prev').addEventListener('click', function () { rail.scrollBy({ left: -360, behavior: 'smooth' }); });
   $('#next').addEventListener('click', function () { rail.scrollBy({ left: 360, behavior: 'smooth' }); });
+  var APP = '';
   var modal = $('#modal'), lastFocus;
-  function closeM() { modal.classList.remove('open'); if (lastFocus) lastFocus.focus(); }
+  function closeM() { modal.classList.remove('open'); document.documentElement.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
   rail.addEventListener('click', function (e) {
     var c = e.target.closest('.card'); if (!c) return; var t = T[+c.dataset.i]; lastFocus = c;
     $('#mThumb').innerHTML = mk(t[2]); $('#mName').textContent = t[0]; $('#mSub').textContent = t[1];
-    modal.classList.add('open'); $('#mClose').focus();
+    $('#mUse').setAttribute('href', APP + '/new/' + t[3]); $('#mUse').dataset.go = '/new/' + t[3]; $('#mView').setAttribute('href', APP + '/templates/' + t[3]); $('#mView').dataset.go = '/templates/' + t[3];
+    modal.classList.add('open'); document.documentElement.style.overflow = 'hidden'; $('#mClose').focus();
   });
   $('#mClose').addEventListener('click', closeM);
-  modal.addEventListener('click', function (e) { if (e.target === modal) closeM(); });
-  TR.on(document, 'keydown', function (e) { if (e.key === 'Escape' && modal.classList.contains('open')) closeM(); });
+  modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('a')) closeM(); });
+  TR.on(document, 'keydown', function (e) {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') return closeM();
+    if (e.key === 'Tab') { var f = $$('button, a', modal), i = f.indexOf(document.activeElement); if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); } else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); } }
+  });
 
   /* pricing */
   var P = [
