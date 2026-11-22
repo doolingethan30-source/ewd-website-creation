@@ -33,7 +33,7 @@ export function initLanding(host, TR) {
           s ? cx.lineTo(x, y) : cx.moveTo(x, y);
         }
         var g = Math.round(k * 100);
-        cx.strokeStyle = dark ? 'rgba(57,255,122,' + a.toFixed(3) + ')' : 'color-mix(in srgb, #0B7A3B ' + (100 - g) + '%, #39FF7A ' + g + '%)';
+        cx.strokeStyle = dark ? (l % 6 === 0 && k > .35 ? 'rgba(235,245,240,' + (a * .55).toFixed(3) + ')' : 'rgba(57,255,122,' + a.toFixed(3) + ')') : 'color-mix(in srgb, #0B7A3B ' + (100 - g) + '%, #39FF7A ' + g + '%)';
         cx.globalAlpha = dark ? 1 : a; cx.stroke();
       }
       cx.globalAlpha = 1;
@@ -185,7 +185,7 @@ export function initLanding(host, TR) {
     ['Iron District', 'Fitness and wellness', '#1F2A24', 'iron-district'], ['Karoo House', 'Hotels and accommodation', '#3F4A3A', 'karoo-house']
   ];
   function mk(c) { return '<div class="mk"><b></b><div class="hero-b" style="--tc:' + c + '"><i></i><i></i><i></i></div></div>'; }
-  $('#rail').innerHTML = T.map(function (t, i) { return '<button class="card rv" style="--d:' + (i * .06) + 's" data-i="' + i + '"><div class="thumb">' + mk(t[2]) + '</div><h3>' + t[0] + '</h3><span>' + t[1] + '</span></button>'; }).join('');
+  $('#rail').innerHTML = T.map(function (t, i) { return '<button class="card rv" style="--d:' + (i * .06) + 's" data-i="' + i + '"><div class="thumb" data-slot="tpl" data-tpl="' + t[3] + '" style="--tc:' + t[2] + '"></div><h3>' + t[0] + '</h3><span>' + t[1] + '</span></button>'; }).join('');
   $$('#rail .rv').forEach(function (el) { if ('IntersectionObserver' in window) io.observe(el); else el.classList.add('in'); });
   var rail = $('#rail');
   $('#prev').addEventListener('click', function () { rail.scrollBy({ left: -360, behavior: 'smooth' }); });
@@ -195,7 +195,7 @@ export function initLanding(host, TR) {
   function closeM() { modal.classList.remove('open'); document.documentElement.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
   rail.addEventListener('click', function (e) {
     var c = e.target.closest('.card'); if (!c) return; var t = T[+c.dataset.i]; lastFocus = c;
-    $('#mThumb').innerHTML = mk(t[2]); $('#mName').textContent = t[0]; $('#mSub').textContent = t[1];
+    $('#mThumb').dataset.tpl = t[3]; modal.dispatchEvent(new CustomEvent('mn:tpl', { bubbles: true, detail: t[3] })); $('#mName').textContent = t[0]; $('#mSub').textContent = t[1];
     $('#mUse').setAttribute('href', APP + '/new/' + t[3]); $('#mUse').dataset.go = '/new/' + t[3]; $('#mView').setAttribute('href', APP + '/templates/' + t[3]); $('#mView').dataset.go = '/templates/' + t[3];
     modal.classList.add('open'); document.documentElement.style.overflow = 'hidden'; $('#mClose').focus();
   });

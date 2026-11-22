@@ -35,7 +35,7 @@ const StaticLanding = memo(forwardRef<HTMLDivElement>(function StaticLanding(_pr
   return <div ref={ref} className="mn" dangerouslySetInnerHTML={{ __html: LANDING_HTML }} suppressHydrationWarning />;
 }));
 
-type Slots = { laptop?: Element; design?: Element; devices?: Element };
+type Slots = { laptop?: Element; design?: Element; devices?: Element; tplmodal?: Element; tpl?: { el: Element; id: string }[] };
 
 const useIso = typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 
@@ -59,6 +59,8 @@ export function MinimalLanding() {
   const navRef = useRef(nav); navRef.current = nav;
   const user = useSession((s) => s.user);
   const [slots, setSlots] = useState<Slots>({});
+  const [modalTpl, setModalTpl] = useState('');
+  const offTpl = useRef<() => void>(() => {});
 
   useIso(() => {
     const el = host.current; if (!el) return;
@@ -85,12 +87,21 @@ export function MinimalLanding() {
           if (k < 1) L.raf(step);
         };
         L.raf(step);
+        L.to(() => window.scrollTo(0, want()), dur + 350); // lands even if animation frames are paused
       } else if (h === '#top') { e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
     };
     el.addEventListener('click', click);
     initLanding(el, L);
-    const sl: Slots = {}; el.querySelectorAll<HTMLElement>('[data-slot]').forEach((n) => { (sl as Record<string, Element>)[n.dataset.slot || ''] = n; }); setSlots(sl);
-    return () => { L.stop(); el.removeEventListener('click', click); document.documentElement.style.overflow = ''; setSlots({}); };
+    const sl: Slots = { tpl: [] };
+    el.querySelectorAll<HTMLElement>('[data-slot]').forEach((n) => {
+      if (n.dataset.slot === 'tpl') sl.tpl!.push({ el: n, id: n.dataset.tpl || '' });
+      else (sl as Record<string, unknown>)[n.dataset.slot || ''] = n;
+    });
+    setSlots(sl);
+    const onTpl = (e: Event) => setModalTpl((e as CustomEvent<string>).detail);
+    el.addEventListener('mn:tpl', onTpl);
+    offTpl.current = () => el.removeEventListener('mn:tpl', onTpl);
+    return () => { L.stop(); el.removeEventListener('click', click); document.documentElement.style.overflow = ''; offTpl.current(); setSlots({}); };
   }, []);
 
   // Session-aware bits: CTA label and the "continue where you left off" line.
@@ -127,6 +138,8 @@ export function MinimalLanding() {
       {slots.laptop && createPortal(<HeroLaptop />, slots.laptop)}
       {slots.design && createPortal(<DesignStack />, slots.design)}
       {slots.devices && createPortal(<Devices />, slots.devices)}
+      {slots.tpl?.map((t) => createPortal(<TemplateThumb id={t.id} ratio={0.75} className="!absolute inset-0" />, t.el, t.id))}
+      {slots.tplmodal && modalTpl && createPortal(<TemplateThumb key={modalTpl} id={modalTpl} ratio={0.5625} className="!absolute inset-0" />, slots.tplmodal)}
     </>
   );
 }
