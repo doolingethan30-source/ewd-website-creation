@@ -14,6 +14,7 @@ import { MediaPicker } from '@/editor/MediaPicker';
 import { PANELS, SidebarPanel, type PanelId } from '@/editor/Sidebar';
 import { PublishDialog, SavingIndicator, VersionsDialog } from '@/editor/dialogs';
 import { GenerationReport } from '@/editor/GenReport';
+import { MoreGrid, PhoneMenu, PhoneTabs, SectionBar, Sheet, usePhone, type PhoneSheet } from '@/editor/PhoneShell';
 import { currentPage, useEditor } from '@/editor/store';
 import { Logo, RequireAuth, ThemeToggle, useSession } from '@/ui/brand';
 import { GuestBanner, openSignup } from '@/ui/guest';
@@ -49,6 +50,16 @@ function Editor({ siteId }: { siteId: string }) {
   const [saveState, setSaveState] = useState<'saved' | 'saving' | 'dirty' | 'error'>('saved');
   const [pageMenu, setPageMenu] = useState(false);
   const [dragType, setDragType] = useState<string | null>(null);
+  // Phone layout (below 768px): full-width canvas, bottom tab bar and bottom sheets. Desktop is unchanged.
+  const phone = usePhone();
+  const [sheet, setSheet] = useState<PhoneSheet>(null);
+  const prevSel = useRef<string | null>(null);
+  useEffect(() => {
+    // Picking a section in Add or Layers selects it: close the sheet so the change is visible on the page.
+    if (phone && selectedId && selectedId !== prevSel.current && sheet?.kind === 'panel' && (sheet.id === 'add' || sheet.id === 'layers')) setSheet(null);
+    if (phone && !selectedId && sheet?.kind === 'inspect') setSheet(null);
+    prevSel.current = selectedId;
+  }, [phone, selectedId, sheet]);
   const picker = usePicker();
   const loadedRev = useRef(-1);
   const lastAutoVersion = useRef(Date.now());
@@ -139,6 +150,68 @@ function Editor({ siteId }: { siteId: string }) {
   );
   if (!site || !page) return <div className="flex h-screen items-center justify-center bg-salt dark:bg-denim-950"><Spinner /></div>;
 
+  const dialogs = (
+    <>
+      <GenerationReport siteId={site.id} />
+      <PublishDialog open={publishOpen} onClose={() => setPublishOpen(false)} onPublished={() => setSaveState('saved')} />
+      <VersionsDialog open={versionsOpen} onClose={() => setVersionsOpen(false)} />
+      <MediaPicker open={!!picker.req} accept={picker.req?.accept} onClose={picker.close} onSelect={(url) => picker.req?.cb(url)} />
+    </>
+  );
+  const publish = () => (user?.isGuest ? openSignup({ reason: 'publish', then: () => setPublishOpen(true) }) : setPublishOpen(true));
+
+  if (phone) {
+    const closeSheet = () => setSheet(null);
+    const status = saveState === 'saving' ? 'Saving…' : saveState === 'dirty' ? 'Unsaved changes' : saveState === 'error' ? 'Save failed' : 'Saved';
+    const icon = 'grid h-10 w-10 shrink-0 place-items-center rounded-full text-ink-muted active:bg-stealth-900/[.06] disabled:opacity-30 dark:text-stealth-200 dark:active:bg-white/[.08]';
+    return (
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragType(null)}>
+        <div className="flex h-[100dvh] flex-col overflow-hidden bg-salt-200/60 text-ink dark:bg-[#070908] dark:text-salt" data-testid="phone-editor">
+          <header className="relative z-40 flex h-[54px] shrink-0 items-center gap-0.5 border-b border-line bg-white pl-1 pr-2 dark:border-white/[.07] dark:bg-[#0B0E0D]">
+            <button className={icon} aria-label="Back to dashboard" onClick={() => nav.navigate('/dashboard')}><ArrowLeft className="h-5 w-5" strokeWidth={1.7} /></button>
+            <div className="relative min-w-0 flex-1 pl-0.5">
+              <button onClick={() => setPageMenu(!pageMenu)} className="block w-full min-w-0 text-left" aria-expanded={pageMenu} aria-label="Change page">
+                <span className="flex items-center gap-1 truncate text-[14px] font-semibold leading-tight text-ink dark:text-white"><span className="truncate">{page.title}</span><ChevronDown className="h-3.5 w-3.5 shrink-0 text-ink-faint" /></span>
+                <span className={cn('block truncate text-[11.5px] leading-tight', saveState === 'error' ? 'text-red-500' : 'text-ink-faint')}>{site.name} · {status}</span>
+              </button>
+              {pageMenu && (
+                <div className="absolute left-0 top-11 z-50 w-60 rounded-xl border border-line bg-white p-1.5 shadow-[0_16px_40px_-16px_rgba(10,13,12,.45)] animate-scale-in dark:border-white/10 dark:bg-[#151A18]">
+                  {site.pages.map((p) => <button key={p.id} onClick={() => { setPage(p.id); setPageMenu(false); }} className={cn('flex h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[14px] active:bg-stealth-900/[.05] dark:active:bg-white/[.06]', p.id === pageId ? 'font-semibold text-ink dark:text-white' : 'text-ink-soft dark:text-stealth-100')}>{p.title}<span className="text-xs text-ink-faint">{p.path}</span></button>)}
+                  <button onClick={() => { setSheet({ kind: 'panel', id: 'pages' }); setPageMenu(false); }} className="flex h-11 w-full items-center rounded-lg px-3 text-left text-[14px] text-venom-ink active:bg-stealth-900/[.05] dark:text-venom">Manage pages</button>
+                </div>
+              )}
+            </div>
+            <button className={icon} aria-label="Undo" disabled={!past.length} onClick={undo}><Undo2 className="h-[19px] w-[19px]" strokeWidth={1.7} /></button>
+            <button className={icon} aria-label="Redo" disabled={!future.length} onClick={redo}><Redo2 className="h-[19px] w-[19px]" strokeWidth={1.7} /></button>
+            <PhoneMenu previewing={previewing} onPreview={() => { setPreviewing(!previewing); select(null); setSheet(null); }} onHistory={() => setVersionsOpen(true)}
+              extra={[...(user?.isAdmin && site.settings.templateDraftOf ? [{ label: 'Save as template', icon: 'template' as const, onClick: saveAsTemplate }] : []), ...(user?.isGuest ? [{ label: 'Save your work', icon: 'save' as const, onClick: () => openSignup({ reason: 'save' }) }] : [])]} />
+            <button onClick={publish} className="ml-1 flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-venom px-3.5 text-[13.5px] font-semibold text-stealth active:scale-[.97]"><Rocket className="h-4 w-4" strokeWidth={2} />{site.status === 'published' ? 'Update' : 'Publish'}</button>
+          </header>
+          <GuestBanner compact />
+          <div className="relative min-h-0 flex-1">
+            <main className="absolute inset-0 overflow-y-auto overscroll-contain" id="ewd-canvas-scroll">
+              <Canvas previewing={previewing} compact />
+            </main>
+            {!previewing && <SectionBar onEdit={() => setSheet({ kind: 'inspect' })} />}
+            {!previewing && !selectedId && (
+              <p className="pointer-events-none absolute inset-x-0 bottom-3 z-20 mx-auto w-fit rounded-full bg-[#141917]/90 px-3.5 py-2 text-[12.5px] text-white/80 ring-1 ring-white/10 backdrop-blur">Tap a section to edit it</p>
+            )}
+          </div>
+          {previewing ? (
+            <button onClick={() => setPreviewing(false)} className="flex h-[54px] shrink-0 items-center justify-center gap-2 border-t border-line bg-white text-[14px] font-medium text-ink dark:border-white/[.07] dark:bg-[#0B0E0D] dark:text-white" style={{ paddingBottom: 'env(safe-area-inset-bottom)', boxSizing: 'content-box' }}><EyeOff className="h-4 w-4" strokeWidth={1.7} />Back to editing</button>
+          ) : <PhoneTabs sheet={sheet} setSheet={setSheet} />}
+        </div>
+        {(['add', 'layers', 'pages', 'theme', 'media', 'blog', 'store', 'components', 'check', 'settings'] as PanelId[]).map((id) => (
+          <Sheet key={id} open={sheet?.kind === 'panel' && sheet.id === id} onClose={closeSheet} title={id} tall><SidebarPanel panel={id} /></Sheet>
+        ))}
+        <Sheet open={sheet?.kind === 'inspect'} onClose={closeSheet} title="Edit section" tall>{selectedId && <Inspector />}</Sheet>
+        <Sheet open={sheet?.kind === 'ai'} onClose={closeSheet} title="Ask AI" tall><AIPanel onClose={closeSheet} /></Sheet>
+        <Sheet open={sheet?.kind === 'more'} onClose={closeSheet} title="More tools"><MoreGrid onPick={setSheet} /></Sheet>
+        {dialogs}
+      </DndContext>
+    );
+  }
+
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragType(null)}>
       <div className="flex h-screen flex-col overflow-hidden bg-salt-200/60 text-ink dark:bg-denim-950 dark:text-salt">
@@ -219,10 +292,7 @@ function Editor({ siteId }: { siteId: string }) {
       <DragOverlay dropAnimation={null}>
         {dragType && <div className="rounded-lg bg-denim px-3 py-2 text-sm font-medium text-white shadow-lift">{BLOCKS[dragType as BlockType]?.label}</div>}
       </DragOverlay>
-      <GenerationReport siteId={site.id} />
-      <PublishDialog open={publishOpen} onClose={() => setPublishOpen(false)} onPublished={() => setSaveState('saved')} />
-      <VersionsDialog open={versionsOpen} onClose={() => setVersionsOpen(false)} />
-      <MediaPicker open={!!picker.req} accept={picker.req?.accept} onClose={picker.close} onSelect={(url) => picker.req?.cb(url)} />
+      {dialogs}
     </DndContext>
   );
 }

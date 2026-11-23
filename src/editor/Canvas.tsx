@@ -67,7 +67,7 @@ function EndDrop({ empty }: { empty: boolean }) {
   );
 }
 
-export const Canvas = memo(function Canvas({ previewing }: { previewing: boolean }) {
+export const Canvas = memo(function Canvas({ previewing, compact }: { previewing: boolean; compact?: boolean }) {
   const site = useEditor((s) => s.site)!;
   const page = useEditor(currentPage)!;
   const { bp, setProp, select, setPage } = useEditor(useShallow((s) => ({ bp: s.bp, setProp: s.setProp, select: s.select, setPage: s.setPage })));
@@ -87,7 +87,7 @@ export const Canvas = memo(function Canvas({ previewing }: { previewing: boolean
   if (previewing) {
     const pPage = findPage(site, previewPath);
     return (
-      <Frame width={width} bp={bp}>
+      <Frame width={width} bp={bp} compact={compact}>
         <SiteRenderer
           site={site} page={pPage} editable={false} currentPath={previewPath}
           onNavigate={(p) => { if (/^\/(?!\/)/.test(p)) { setPreviewPath(p.replace(/#.*/, '') || '/'); const np = findPage(site, p); if (np.id !== page.id && !p.startsWith('/blog/')) setPage(np.id); } }}
@@ -99,7 +99,7 @@ export const Canvas = memo(function Canvas({ previewing }: { previewing: boolean
   }
 
   return (
-    <Frame width={width} bp={bp} onBackgroundClick={onBackground}>
+    <Frame width={width} bp={bp} compact={compact} onBackgroundClick={onBackground}>
       <SortableContext items={items} strategy={verticalListSortingStrategy}>
         <SiteRenderer
           site={site} page={page} editable currentPath={page.path}
@@ -113,7 +113,7 @@ export const Canvas = memo(function Canvas({ previewing }: { previewing: boolean
   );
 });
 
-function Frame({ width, bp, children, onBackgroundClick }: { width: number; bp: string; children: ReactNode; onBackgroundClick?: () => void }) {
+function Frame({ width, bp, children, onBackgroundClick, compact }: { width: number; bp: string; children: ReactNode; onBackgroundClick?: () => void; compact?: boolean }) {
   // Render at the real device width and scale to fit, so "desktop" always shows the desktop layout.
   // Touch devices (phones, tablets) shrink with CSS zoom instead of a scale transform: it looks the same, but the
   // browser draws the page at the size it is shown. With a transform, iPhones kept a full-size, full-resolution copy
@@ -127,9 +127,10 @@ function Frame({ width, bp, children, onBackgroundClick }: { width: number; bp: 
     const o = outer.current, i = inner.current;
     if (!o || !i) return;
     const update = () => {
-      const avail = o.clientWidth - 48;
+      // Phone layout: slimmer margins, and the phone view also shrinks to fit when the screen is narrower than 390px.
+      const avail = o.clientWidth - (compact ? 24 : 48);
       // Never 0 or negative (a very narrow canvas used to produce a negative scale).
-      const s = bp === 'mobile' ? 1 : Math.max(0.05, Math.min(1, avail / width));
+      const s = bp === 'mobile' && !compact ? 1 : Math.max(0.05, Math.min(1, avail / width));
       setScale(s);
       if (!touch) setH(i.offsetHeight * s);
     };
@@ -137,7 +138,7 @@ function Frame({ width, bp, children, onBackgroundClick }: { width: number; bp: 
     ro.observe(o); ro.observe(i);
     update();
     return () => ro.disconnect();
-  }, [width, bp, touch]);
+  }, [width, bp, touch, compact]);
   const frameCls = cn('overflow-hidden bg-white shadow-lift ring-1 ring-line', bp === 'desktop' ? 'rounded-lg' : 'rounded-[28px] ring-[10px] ring-denim-900 dark:ring-denim-700');
   const content = (
     <>
@@ -150,7 +151,7 @@ function Frame({ width, bp, children, onBackgroundClick }: { width: number; bp: 
     </>
   );
   return (
-    <div ref={outer} className="flex min-h-full justify-center px-6 py-8" onMouseDown={(e) => { if (e.target === e.currentTarget) onBackgroundClick?.(); }}>
+    <div ref={outer} className={cn('flex min-h-full justify-center', compact ? 'px-3 pb-24 pt-4' : 'px-6 py-8')} onMouseDown={(e) => { if (e.target === e.currentTarget) onBackgroundClick?.(); }}>
       {touch ? (
         <div style={{ width: width * scale }} className="relative shrink-0">
           <div ref={inner} className={frameCls} style={{ width, zoom: scale !== 1 ? scale : undefined }}>{content}</div>
