@@ -115,6 +115,10 @@ export const Canvas = memo(function Canvas({ previewing }: { previewing: boolean
 
 function Frame({ width, bp, children, onBackgroundClick }: { width: number; bp: string; children: ReactNode; onBackgroundClick?: () => void }) {
   // Render at the real device width and scale to fit, so "desktop" always shows the desktop layout.
+  // Touch devices (phones, tablets) shrink with CSS zoom instead of a scale transform: it looks the same, but the
+  // browser draws the page at the size it is shown. With a transform, iPhones kept a full-size, full-resolution copy
+  // of the whole page in memory (hundreds of MB for a long page) and closed the tab.
+  const [touch] = useState(() => typeof window !== 'undefined' && window.matchMedia('(pointer: coarse)').matches);
   const outer = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -124,31 +128,38 @@ function Frame({ width, bp, children, onBackgroundClick }: { width: number; bp: 
     if (!o || !i) return;
     const update = () => {
       const avail = o.clientWidth - 48;
-      const s = bp === 'mobile' ? 1 : Math.min(1, avail / width);
+      // Never 0 or negative (a very narrow canvas used to produce a negative scale).
+      const s = bp === 'mobile' ? 1 : Math.max(0.05, Math.min(1, avail / width));
       setScale(s);
-      setH(i.offsetHeight * s);
+      if (!touch) setH(i.offsetHeight * s);
     };
     const ro = new ResizeObserver(update);
     ro.observe(o); ro.observe(i);
     update();
     return () => ro.disconnect();
-  }, [width, bp]);
+  }, [width, bp, touch]);
+  const frameCls = cn('overflow-hidden bg-white shadow-lift ring-1 ring-line', bp === 'desktop' ? 'rounded-lg' : 'rounded-[28px] ring-[10px] ring-denim-900 dark:ring-denim-700');
+  const content = (
+    <>
+      {bp === 'desktop' && (
+        <div className="flex h-8 items-center gap-1.5 border-b border-line bg-salt-50 px-3">
+          <span className="h-2 w-2 rounded-full bg-line-strong" /><span className="h-2 w-2 rounded-full bg-line-strong" /><span className="h-2 w-2 rounded-full bg-line-strong" />
+        </div>
+      )}
+      <ScaleCtx.Provider value={scale}>{children}</ScaleCtx.Provider>
+    </>
+  );
   return (
     <div ref={outer} className="flex min-h-full justify-center px-6 py-8" onMouseDown={(e) => { if (e.target === e.currentTarget) onBackgroundClick?.(); }}>
-      <div style={{ width: width * scale, height: h }} className="relative shrink-0">
-        <div
-          ref={inner}
-          className={cn('absolute left-0 top-0 overflow-hidden bg-white shadow-lift ring-1 ring-line', bp === 'desktop' ? 'rounded-lg' : 'rounded-[28px] ring-[10px] ring-denim-900 dark:ring-denim-700')}
-          style={{ width, transform: scale !== 1 ? `scale(${scale})` : undefined, transformOrigin: 'top left' }}
-        >
-          {bp === 'desktop' && (
-            <div className="flex h-8 items-center gap-1.5 border-b border-line bg-salt-50 px-3">
-              <span className="h-2 w-2 rounded-full bg-line-strong" /><span className="h-2 w-2 rounded-full bg-line-strong" /><span className="h-2 w-2 rounded-full bg-line-strong" />
-            </div>
-          )}
-          <ScaleCtx.Provider value={scale}>{children}</ScaleCtx.Provider>
+      {touch ? (
+        <div style={{ width: width * scale }} className="relative shrink-0">
+          <div ref={inner} className={frameCls} style={{ width, zoom: scale !== 1 ? scale : undefined }}>{content}</div>
         </div>
-      </div>
+      ) : (
+        <div style={{ width: width * scale, height: h }} className="relative shrink-0">
+          <div ref={inner} className={cn('absolute left-0 top-0', frameCls)} style={{ width, transform: scale !== 1 ? `scale(${scale})` : undefined, transformOrigin: 'top left' }}>{content}</div>
+        </div>
+      )}
     </div>
   );
 }
