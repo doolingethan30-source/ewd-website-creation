@@ -52,8 +52,14 @@ function useInView<T extends HTMLElement>(margin = '300px') {
   useEffect(() => {
     const el = ref.current; if (!el) return;
     if (typeof IntersectionObserver === 'undefined') { setV(true); return; }
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setV(true); io.disconnect(); } }, { rootMargin: margin });
-    io.observe(el); return () => io.disconnect();
+    // Mount when near the screen; unmount again once it is far above or below (more than ~1.5 screens away).
+    // Each preview is a full live website, and keeping every one alive made phones (iPhone) run out of memory.
+    // Reloading is instant (the template is cached), and it happens well before the preview scrolls back into view.
+    const far = () => { const r = el.getBoundingClientRect(), h = window.innerHeight; return r.bottom < -1.5 * h || r.top > 2.5 * h; };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) setV(true); else if (far()) setV(false); }, { rootMargin: margin });
+    const away = new IntersectionObserver(([e]) => { if (!e.isIntersecting && far()) setV(false); }, { rootMargin: '150% 0px 150% 0px' });
+    io.observe(el); away.observe(el);
+    return () => { io.disconnect(); away.disconnect(); };
   }, [margin]);
   return [ref, v] as const;
 }

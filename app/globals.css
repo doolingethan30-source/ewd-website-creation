@@ -118,3 +118,10 @@ body { font-family: Geist, 'Inter Tight', system-ui, -apple-system, 'Segoe UI', 
 .neu-float { animation: neu-float 9s ease-in-out infinite; }
 .neu-shake { animation: neu-shake .45s ease; }
 @media (prefers-reduced-motion: reduce) { .flip-card { transition: none; } .neu-float, .neu-shake { animation: none; } }
+
+/* Phones: the mini websites inside the home page's 3D showcases (devices + stacked designs) don't run their
+   looping animations. Inside a 3D scene each looping element forces the phone to keep a full-size copy of the
+   whole preview in memory, which made iPhones close the page. Same idea as the devices' float, already off on phones. */
+@media (max-width: 640px) {
+  .mn [data-slot="devices"] .ewd-site *, .mn [data-slot="design"] .ewd-site * { animation: none !important; transition: none !important; }
+}
