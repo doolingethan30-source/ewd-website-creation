@@ -57,6 +57,12 @@ function ctxFor(siteId: string): EngineCtx {
     // Demo: messages are recorded in the outbox (status "demo"), never actually sent.
     messenger: { send: async () => ({ status: 'demo' as const }) },
     payments: { mode: 'demo', ready: true, create: async () => null },
+    // Demo: the assistant answers with a built-in keyword responder (no AI call, no credits).
+    chat: {
+      async begin() { return owner && (owner.plan === 'pro' || owner.plan === 'business') ? { ok: true } : { ok: false, reason: 'plan' }; },
+      async reply(_system, messages, s) { await wait(500); return (await import('@/core/biz/chat')).demoChatReply(s, messages[messages.length - 1].content); },
+      async charge() { const d = load(); const u = d.users.find((x) => x.id === owner?.id); if (u) { u.aiCreditsUsed += 1; save(); } },
+    },
     crypto: {
       async hashPassword(pw, salt) { const s = salt ?? uid('s'); return { hash: await sha(s + ':' + pw), salt: s }; },
       async sign(payload) { const body = btoa(JSON.stringify(payload)); return `${body}.${(await sha('demo-secret' + body)).slice(0, 32)}`; },

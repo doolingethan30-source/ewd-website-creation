@@ -24,7 +24,7 @@ const useAction = () => {
 };
 
 /** Send the visitor to the payment provider returned by the server. */
-function goPay(p: { redirectUrl?: string; form?: { action: string; fields: Record<string, string> } }) {
+export function goPay(p: { redirectUrl?: string; form?: { action: string; fields: Record<string, string> } }) {
   if (p.redirectUrl) { window.location.href = p.redirectUrl; return; }
   if (p.form) {
     const f = document.createElement('form');

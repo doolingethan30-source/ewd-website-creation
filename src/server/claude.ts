@@ -44,3 +44,12 @@ export async function claudeJson(system: string, user: string, maxTokens = 16000
     return extractJson(second);
   }
 }
+
+/** Model for the visitor chat on published sites: fast and inexpensive. */
+export const CHAT_MODEL = process.env.ANTHROPIC_CHAT_MODEL || 'claude-haiku-5-5';
+
+/** Short multi-turn reply (visitor chat). Returns the raw text. */
+export async function claudeChat(system: string, messages: { role: 'user' | 'assistant'; content: string }[], maxTokens = 600): Promise<string> {
+  const res = await anthropic().messages.create({ model: CHAT_MODEL, max_tokens: maxTokens, system, messages });
+  return res.content.map((c) => (c.type === 'text' ? c.text : '')).join('');
+}

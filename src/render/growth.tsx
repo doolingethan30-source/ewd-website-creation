@@ -5,6 +5,7 @@ import { installScriptApps, whatsappLink } from '@/core/apps';
 import { biz } from '@/core/biz/defaults';
 import type { Popup } from '@/core/biz/types';
 import { moduleOn } from '@/core/modules';
+import { chatLive } from '@/core/biz/chat';
 import { useR } from './core';
 import { markSeen, popupEligible } from './popup-rules';
 export { popupEligible } from './popup-rules';
@@ -84,7 +85,8 @@ export function AppsRuntime() {
   const live = !editable && !thumbnail && !!onSiteAction && moduleOn(site, 'apps');
   const sig = useMemo(() => JSON.stringify(apps), [apps]);
   useEffect(() => { if (live) installScriptApps(apps); }, [live, sig]); // eslint-disable-line react-hooks/exhaustive-deps
-  const wa = live ? whatsappLink(apps) : null;
+  // The AI chat offers WhatsApp itself, so its floating button replaces this one.
+  const wa = live && !chatLive(site) ? whatsappLink(apps) : null;
   if (!wa) return null;
   return (
     <a className="ewd-wa" href={wa} target="_blank" rel="noopener noreferrer" aria-label="Chat with us on WhatsApp" data-testid="whatsapp-button">

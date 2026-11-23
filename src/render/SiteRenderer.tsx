@@ -10,6 +10,7 @@ import { CONTENT_RENDERERS } from './blocks-content';
 import { BlockCtx, CartCtx, Ctx, MemberCtx, videoEmbed, type CartLineUI, type MemberState, type RenderCtx, PImg } from './core';
 import { PAD, SITE_CSS } from './site-css';
 import { AppsRuntime, SitePopups } from './growth';
+import { ChatWidget } from './chat-widget';
 
 export type { RenderCtx } from './core';
 export { findPage, getPath, setPath } from './core';
@@ -288,6 +289,7 @@ export function SiteRenderer(props: RenderCtx & { wrapBlock?: (block: Block, nod
               {!editable && <OrderBanner />}
               {!editable && <SitePopups />}
               {!editable && <AppsRuntime />}
+              {!editable && <ChatWidget />}
             </Ctx.Provider>
           </div>
         </CartCtx.Provider>

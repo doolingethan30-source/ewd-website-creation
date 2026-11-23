@@ -41,6 +41,7 @@ export function publishSnapshot(site: Site, planId: PlanId, now = new Date().toI
       popups: moduleActive(site, 'popups', planId) ? b.popups.filter((p) => p.active) : [],
       i18n: moduleActive(site, 'multilingual', planId) ? b.i18n : { ...b.i18n, languages: [], translations: {} },
       reviews: moduleActive(site, 'reviews', planId) ? b.reviews : [],
+      chat: b.chat,
       commerce: moduleActive(site, 'restaurant', planId) ? b.commerce : { ...b.commerce, orderingHours: null, kitchen: false },
     },
   };

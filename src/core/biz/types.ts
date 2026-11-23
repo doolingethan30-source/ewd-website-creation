@@ -78,7 +78,7 @@ export interface GlobalStyles {
 }
 
 // ---------- Growth & platform config (public, in site document) ----------
-export type ModuleId = 'store' | 'bookings' | 'events' | 'crm' | 'marketing' | 'content' | 'learning' | 'restaurant' | 'reviews' | 'popups' | 'seo' | 'multilingual' | 'apps' | 'developers';
+export type ModuleId = 'store' | 'bookings' | 'events' | 'crm' | 'marketing' | 'content' | 'learning' | 'restaurant' | 'reviews' | 'popups' | 'seo' | 'multilingual' | 'apps' | 'developers' | 'aichat';
 
 export interface InstalledApp { enabled: boolean; installedAt: string; config: Record<string, string> }
 
@@ -135,13 +135,45 @@ export interface SiteBusiness {
   popups: Popup[];
   i18n: I18nSettings;
   reviews: PublicReview[]; // approved reviews only
+  /** AI chat assistant on the live site (Pro and Business). */
+  chat: ChatSettings;
+}
+
+/** An answer the owner taught the assistant. Public: it is shown to visitors. */
+export interface ChatAnswer { id: string; question: string; answer: string }
+export interface ChatSettings {
+  tone: 'friendly' | 'professional' | 'short';
+  /** Shown under "Hi there." on the welcome screen. */
+  welcome: string;
+  /** WhatsApp number visitors can switch to (digits, international format). Empty = none. */
+  whatsapp: string;
+  /** Offer table/appointment booking in the chat (needs at least one bookable service). */
+  bookings: boolean;
+  /** Offer to take the visitor's details when it can't help. */
+  leads: boolean;
+  answers: ChatAnswer[];
 }
 
 // ---------- Private records ----------
 export type RecordKind =
   | 'contact' | 'order' | 'coupon' | 'giftcard' | 'cart' | 'booking' | 'rsvp' | 'deal' | 'invoice' | 'activity'
   | 'campaign' | 'automation' | 'job' | 'outbox' | 'member' | 'download' | 'progress'
-  | 'review' | 'waitlist' | 'apikey' | 'webhook' | 'delivery' | 'paycfg' | 'paylink';
+  | 'review' | 'waitlist' | 'apikey' | 'webhook' | 'delivery' | 'paycfg' | 'paylink' | 'chat';
+
+/** One visitor conversation with the site's AI assistant. Written only by the server. */
+export interface ChatMessage { role: 'visitor' | 'assistant'; text: string; at: string; action?: string }
+export interface ChatConversation {
+  token: string; // visitor's access key for continuing the conversation
+  messages: ChatMessage[];
+  page: string;
+  startedAt: string;
+  lastAt: string;
+  /** The assistant could not answer something (owner can teach it). */
+  unanswered: string[];
+  lead?: { name: string; contact: string; note: string; contactId?: string; at: string };
+  booking?: { id: string; service: string; start: string; name: string; at: string };
+  credits: number;
+}
 
 /** A payment request the owner sends (usually on WhatsApp); the customer pays it on the website with PayFast. */
 export interface PayLink {

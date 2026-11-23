@@ -47,7 +47,7 @@ export interface Payments {
 /** Outbound HTTP for webhooks. Absent in demo mode, where deliveries are recorded but not sent. */
 export interface Hooks { deliver(input: { url: string; body: string; secret: string }): Promise<{ status: number; ok: boolean; error?: string }> }
 
-export interface EngineCtx { store: BizStore; messenger: Messenger; crypto: Crypto; payments: Payments; siteId: string; baseUrl: string; ownerEmail?: string; hooks?: Hooks }
+export interface EngineCtx { store: BizStore; messenger: Messenger; crypto: Crypto; payments: Payments; siteId: string; baseUrl: string; ownerEmail?: string; hooks?: Hooks; /** AI chat assistant (absent = assistant offline). */ chat?: import('./chat').ChatAI }
 
 const now = () => new Date().toISOString();
 const findOne = async <T,>(ctx: EngineCtx, kind: RecordKind, pred: (d: T) => boolean) => (await ctx.store.list<T>(ctx.siteId, kind)).find((r) => pred(r.data));
@@ -609,7 +609,7 @@ export async function joinWaitlist(ctx: EngineCtx, p: { eventId: string; ticketT
 }
 
 // ---------- Dispatcher ----------
-export type PublicAction = 'quote' | 'cart' | 'checkout' | 'order' | 'slots' | 'book' | 'booking' | 'rsvp' | 'subscribe' | 'form' | 'member_signup' | 'member_login' | 'member_content' | 'lesson' | 'review' | 'waitlist' | 'paylink' | 'paylink_pay';
+export type PublicAction = 'quote' | 'cart' | 'checkout' | 'order' | 'slots' | 'book' | 'booking' | 'rsvp' | 'subscribe' | 'form' | 'member_signup' | 'member_login' | 'member_content' | 'lesson' | 'review' | 'waitlist' | 'paylink' | 'paylink_pay' | 'chat' | 'chat_lead' | 'chat_booked';
 
 export async function dispatch(ctx: EngineCtx, action: PublicAction, payload: any) {
   switch (action) {
@@ -631,6 +631,9 @@ export async function dispatch(ctx: EngineCtx, action: PublicAction, payload: an
     case 'waitlist': return joinWaitlist(ctx, payload);
     case 'paylink': return (await import('./paylinks')).publicPayLink(ctx, clean(payload.code, 32));
     case 'paylink_pay': return (await import('./paylinks')).payPayLink(ctx, clean(payload.code, 32), clean(payload.email, 200));
+    case 'chat': return (await import('./chat')).chatTurn(ctx, payload);
+    case 'chat_lead': return (await import('./chat')).chatLead(ctx, payload);
+    case 'chat_booked': return (await import('./chat')).chatBooked(ctx, payload);
     default: throw new BizError('Unknown action.');
   }
 }

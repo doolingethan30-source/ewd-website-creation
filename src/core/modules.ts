@@ -27,6 +27,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'events', name: 'Events & tickets', description: 'Ticketed and free events, RSVPs, waitlists and check-in.', minPlan: 'free', defaultOn: true, group: 'Sell', tab: 'events' },
   { id: 'crm', name: 'Customers & CRM', description: 'Contacts, pipeline, invoices and quotations.', minPlan: 'free', defaultOn: true, group: 'Engage', tab: 'crm' },
   { id: 'marketing', name: 'Email marketing & automation', description: 'Campaigns, automated journeys and abandoned-cart recovery.', minPlan: 'free', defaultOn: true, group: 'Engage', tab: 'marketing' },
+  { id: 'aichat', name: 'AI chat assistant', description: 'Answers visitors from your website, takes bookings and collects leads, 24/7. 1 AI credit per conversation.', minPlan: 'pro', defaultOn: false, group: 'Engage', tab: 'aichat' },
   { id: 'popups', name: 'Pop-ups', description: 'Timed, scroll and exit-intent pop-ups for offers and sign-ups.', minPlan: 'free', defaultOn: true, group: 'Engage' },
   { id: 'content', name: 'Blog & CMS', description: 'Blog, authors, categories and dynamic content collections.', minPlan: 'free', defaultOn: true, group: 'Build', tab: 'content' },
   { id: 'learning', name: 'Courses & members', description: 'Online courses, lesson progress and members-only pages.', minPlan: 'free', defaultOn: true, group: 'Build', tab: 'learning' },

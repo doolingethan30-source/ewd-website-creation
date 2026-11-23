@@ -1,5 +1,5 @@
 'use client';
-import { BarChart3, BookOpen, Send, Blocks, CalendarDays, ChefHat, Code2, ExternalLink, FileStack, Globe2, Inbox, Megaphone, Pencil, Rocket, Search, ShoppingBag, Ticket, Trash2, Users, Eye, Download, Lightbulb, Upload, Archive } from 'lucide-react';
+import { BarChart3, BookOpen, Send, BotMessageSquare, Blocks, CalendarDays, ChefHat, Code2, ExternalLink, FileStack, Globe2, Inbox, Megaphone, Pencil, Rocket, Search, ShoppingBag, Ticket, Trash2, Users, Eye, Download, Lightbulb, Upload, Archive } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { localNow } from '@/core/biz/slots';
 import type { Booking, Contact, Order } from '@/core/biz/types';
@@ -23,6 +23,7 @@ import { KitchenTab } from './Kitchen';
 import { LanguagesTab } from './Languages';
 import { SeoTab } from './Seo';
 import { PayLinksTab } from './PayLinks';
+import { AiChatTab } from './AiChat';
 import { moduleOn } from '@/core/modules';
 import type { ModuleId } from '@/core/biz/types';
 import { Bars, Hub, Stat, StatusBadge, ago, downloadCsv, useHub, useHubState, useRecords } from './ui';
@@ -35,6 +36,7 @@ export const HUB_TABS: { id: string; label: string; icon: typeof BarChart3; modu
   { id: 'overview', label: 'Overview', icon: BarChart3 },
   { id: 'orders', label: 'Orders', icon: Inbox },
   { id: 'paylinks', label: 'Pay links', icon: Send },
+  { id: 'aichat', label: 'AI chat', icon: BotMessageSquare },
   { id: 'kitchen', label: 'Kitchen', icon: ChefHat, module: 'restaurant' },
   { id: 'store', label: 'Store', icon: ShoppingBag, module: 'store' },
   { id: 'bookings', label: 'Bookings', icon: CalendarDays, module: 'bookings' },
@@ -69,7 +71,7 @@ function HubShell({ initial, tab }: { initial: Site; tab: string }) {
   const go = (t: string) => nav.navigate(`/dashboard/sites/${site.id}${t === 'overview' ? '' : '/' + t}`);
   const publish = async () => { setPublishing(true); try { hub.setSite(await repo.publishSite(site)); toast.success('Live site updated'); } catch (e: any) { toast.error(e.message); } finally { setPublishing(false); } };
   const tabs = HUB_TABS.filter((t) => !t.module || moduleOn(site, t.module) || t.id === tab);
-  const T = ({ overview: Overview, orders: OrdersTab, paylinks: PayLinksTab, kitchen: KitchenTab, store: StoreTab, bookings: BookingsTab, crm: CrmTab, marketing: MarketingTab, events: EventsTab, content: ContentTab, learning: LearningTab, seo: SeoTab, languages: LanguagesTab, apps: AppsTab, developers: DevelopersTab } as Record<string, () => React.JSX.Element>)[tab] ?? Overview;
+  const T = ({ overview: Overview, orders: OrdersTab, paylinks: PayLinksTab, aichat: AiChatTab, kitchen: KitchenTab, store: StoreTab, bookings: BookingsTab, crm: CrmTab, marketing: MarketingTab, events: EventsTab, content: ContentTab, learning: LearningTab, seo: SeoTab, languages: LanguagesTab, apps: AppsTab, developers: DevelopersTab } as Record<string, () => React.JSX.Element>)[tab] ?? Overview;
   return (
     <Hub.Provider value={hub}>
       <DashboardLayout title={site.name} actions={<>{site.status === 'published' && <Button size="sm" variant="secondary" onClick={() => nav.navigate(`/s/${site.slug}`)} icon={<ExternalLink className="h-4 w-4" />}>View live</Button>}<Button size="sm" onClick={() => nav.navigate(`/editor/${site.id}`)} icon={<Pencil className="h-4 w-4" />}>Edit site</Button></>}>

@@ -1,5 +1,5 @@
 import type { Site } from '../types';
-import type { SiteBusiness, SiteSEO, WorkingHours } from './types';
+import type { ChatSettings, SiteBusiness, SiteSEO, WorkingHours } from './types';
 
 export const DEFAULT_HOURS: WorkingHours = { 0: null, 1: ['08:00', '17:00'], 2: ['08:00', '17:00'], 3: ['08:00', '17:00'], 4: ['08:00', '17:00'], 5: ['08:00', '17:00'], 6: ['09:00', '13:00'] };
 
@@ -25,7 +25,12 @@ export function defaultBusiness(): SiteBusiness {
     popups: [],
     i18n: { languages: [], showSwitcher: true, translations: {} },
     reviews: [],
+    chat: defaultChat(),
   };
+}
+
+export function defaultChat(): ChatSettings {
+  return { tone: 'friendly', welcome: '', whatsapp: '', bookings: true, leads: true, answers: [] };
 }
 
 export function defaultSEO(): SiteSEO {
@@ -55,6 +60,7 @@ export function biz(site: Site): SiteBusiness {
     popups: b.popups ?? [],
     i18n: { ...d.i18n, ...b.i18n, translations: b.i18n?.translations ?? {} },
     reviews: b.reviews ?? [],
+    chat: { ...d.chat, ...b.chat, answers: b.chat?.answers ?? [] },
   };
 }
 

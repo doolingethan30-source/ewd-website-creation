@@ -7,6 +7,8 @@ import type { BizRecord } from '@/core/biz/types';
 import type { Site } from '@/core/types';
 import { payfastSignature } from './billing';
 import { serviceClient } from './supabase';
+import { CHAT_MODEL, claudeChat, claudeConfigured } from './claude';
+import type { ChatAI } from '@/core/biz/chat';
 
 const rid = (p: string) => p + randomBytes(9).toString('hex').slice(0, 12);
 
@@ -144,12 +146,42 @@ export async function engineCtx(siteId: string, appUrl: string): Promise<EngineC
   const { data: s } = await db.from('published_sites').select('slug, custom_domain, owner_id').eq('site_id', siteId).maybeSingle();
   let ownerEmail: string | undefined;
   let slug = s?.slug;
+  let ownerId: string | undefined = s?.owner_id;
   if (!s) {
     const { data: draft } = await db.from('sites').select('slug, owner_id').eq('id', siteId).maybeSingle();
     slug = draft?.slug;
+    ownerId = draft?.owner_id;
     if (draft) ownerEmail = (await db.from('profiles').select('email').eq('id', draft.owner_id).single()).data?.email;
   } else ownerEmail = (await db.from('profiles').select('email').eq('id', s.owner_id).single()).data?.email;
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN || 'ewdmarketing.co.za';
   const baseUrl = s?.custom_domain ? `https://${s.custom_domain}` : `https://${slug}.${root}`;
-  return { store: serverStore(), messenger, crypto: serverCrypto, payments: livePayments(appUrl, await getSitePayfast(siteId).catch(() => null)), hooks: serverHooks, siteId, baseUrl, ownerEmail };
+  return { store: serverStore(), messenger, crypto: serverCrypto, payments: livePayments(appUrl, await getSitePayfast(siteId).catch(() => null)), hooks: serverHooks, siteId, baseUrl, ownerEmail, chat: ownerId && claudeConfigured() ? siteChatAI(ownerId) : undefined };
+}
+
+/**
+ * The website assistant: Claude, paid for with the SITE OWNER'S AI credits (1 per conversation).
+ * Only runs while the owner's plan includes it (Pro and Business) and they have credits left.
+ */
+export function siteChatAI(ownerId: string): ChatAI {
+  const db = serviceClient();
+  return {
+    async begin() {
+      const [{ data: plan }, { data: prof }] = await Promise.all([
+        db.rpc('effective_plan', { p_user: ownerId }),
+        db.from('profiles').select('ai_credits_used, ai_credits_period_start').eq('id', ownerId).maybeSingle(),
+      ]);
+      if (plan !== 'pro' && plan !== 'business') return { ok: false, reason: 'plan' };
+      const { data: lim } = await db.from('plan_limits').select('ai_credits').eq('plan', plan).maybeSingle();
+      if (prof && lim) {
+        const fresh = new Date(prof.ai_credits_period_start).getTime() < Date.now() - 30 * 864e5;
+        if ((fresh ? 0 : prof.ai_credits_used) + 1 > lim.ai_credits) return { ok: false, reason: 'credits' };
+      }
+      return { ok: true };
+    },
+    reply: (system, messages) => claudeChat(system, messages),
+    async charge() {
+      const { error } = await db.rpc('charge_ai_credits', { p_user: ownerId, p_cost: 1, p_action: 'site_chat', p_model: CHAT_MODEL });
+      if (error) throw new Error(error.message);
+    },
+  };
 }
