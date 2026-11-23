@@ -7,7 +7,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { PLANS, limitsFor } from '@/core/plans';
 import type { Site } from '@/core/types';
-import { repo } from '@/data';
+import { peekSites, repo, sitesAge } from '@/data';
 import { Link, useNav } from '@/lib/nav';
 import { LogoMark, useAppTheme, useSession } from '@/ui/brand';
 import { openSignup } from '@/ui/guest';
@@ -64,19 +64,26 @@ const matches = (item: Item, path: string) => (item.match ? item.match(path) : p
 function useCurrentSite() {
   const { path } = useNav();
   const user = useSession((s) => s.user);
-  const [sites, setSites] = useState<Site[] | null>(null);
+  // Start from the last known list so site items don't pop in after every page change.
+  const [sites, setSites] = useState<Site[] | null>(() => (user ? peekSites() : null));
   const [siteId, setSiteId] = useState<string | null>(() => read(SITE_KEY));
-  useEffect(() => { if (!user) return; repo.listSites().then(setSites).catch(() => setSites([])); }, [user]);
+  // The sidebar only needs site names: reuse a list fetched in the last 30s (any change clears it) instead of re-downloading every site.
+  useEffect(() => { if (!user) return; const c = peekSites(); if (c && sitesAge() < 30_000) { setSites(c); return; } repo.listSites().then(setSites).catch(() => setSites([])); }, [user]);
   const fromPath = path.match(/^\/dashboard\/sites\/([^/]+)/)?.[1] ?? path.match(/^\/editor\/([^/]+)/)?.[1] ?? null;
   useEffect(() => { if (fromPath) { setSiteId(fromPath); write(SITE_KEY, fromPath); } }, [fromPath]);
   const valid = sites?.find((s) => s.id === siteId) ? siteId : sites?.[0]?.id ?? null;
   return { sites, siteId: valid, setSiteId: (id: string) => { setSiteId(id); write(SITE_KEY, id); } };
 }
 
+// Remembered for the session once read, so later page changes start in the right state
+// (instead of starting expanded and animating closed again on every page for people who collapsed it).
+let collapsedMemo: boolean | null = null;
+let groupsMemo: Record<string, boolean> | null = null;
+
 export function useSidebarCollapsed() {
-  const [collapsed, setCollapsed] = useState(false);
-  useEffect(() => { setCollapsed(read(COLLAPSE_KEY) === '1'); }, []);
-  return { collapsed, toggle: () => setCollapsed((c) => { write(COLLAPSE_KEY, c ? '0' : '1'); return !c; }) };
+  const [collapsed, setCollapsed] = useState(() => collapsedMemo ?? false);
+  useEffect(() => { if (collapsedMemo === null) { collapsedMemo = read(COLLAPSE_KEY) === '1'; setCollapsed(collapsedMemo); } }, []);
+  return { collapsed, toggle: () => setCollapsed((c) => { write(COLLAPSE_KEY, c ? '0' : '1'); collapsedMemo = !c; return !c; }) };
 }
 
 export function Sidebar({ collapsed = false, onToggleCollapse, onNavigate, mobile }: { collapsed?: boolean; onToggleCollapse?: () => void; onNavigate?: () => void; mobile?: boolean }) {
@@ -84,11 +91,11 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onNavigate, mobil
   const nav = useNav();
   const { sites, siteId, setSiteId } = useCurrentSite();
   const [q, setQ] = useState('');
-  const [closed, setClosed] = useState<Record<string, boolean>>({});
+  const [closed, setClosed] = useState<Record<string, boolean>>(() => groupsMemo ?? {});
   const searchRef = useRef<HTMLInputElement>(null);
   const navRef = useRef<HTMLElement>(null);
-  useEffect(() => { try { setClosed(JSON.parse(read(GROUPS_KEY) || '{}')); } catch { /* ignore */ } }, []);
-  const toggleGroup = (id: string) => setClosed((c) => { const n = { ...c, [id]: !c[id] }; write(GROUPS_KEY, JSON.stringify(n)); return n; });
+  useEffect(() => { if (groupsMemo === null) { try { groupsMemo = JSON.parse(read(GROUPS_KEY) || '{}'); } catch { groupsMemo = {}; } setClosed(groupsMemo!); } }, []);
+  const toggleGroup = (id: string) => setClosed((c) => { const n = { ...c, [id]: !c[id] }; write(GROUPS_KEY, JSON.stringify(n)); groupsMemo = n; return n; });
 
   const groups = useMemo(() => buildGroups(siteId, !!user?.isAdmin), [siteId, user?.isAdmin]);
   const term = q.trim().toLowerCase();

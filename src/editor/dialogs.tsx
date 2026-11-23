@@ -8,7 +8,6 @@ import { env } from '@/lib/env';
 import { useNav } from '@/lib/nav';
 import { Badge, Button, Input, Label, Modal, Spinner, cn, confirmDialog, timeAgo, toast } from '@/ui/kit';
 import { useSession } from '@/ui/brand';
-import { premiumPublishBlock } from '@/data/templates';
 import { sampleContentLeft, type SampleContent } from '@/core/templates/sample';
 import { useEditor } from './store';
 
@@ -28,7 +27,7 @@ export function PublishDialog({ open, onClose, onPublished }: { open: boolean; o
   const [premiumNote, setPremiumNote] = useState<string | null>(null);
   const [sample, setSample] = useState<SampleContent | null>(null);
   useEffect(() => { if (open) { setSlug(site.slug); setDone(false); } }, [open, site.slug]);
-  useEffect(() => { if (!open || !site.templateId) return setPremiumNote(null); repo.getTemplate(site.templateId, { includeDrafts: true }).then((t) => { setPremiumNote(premiumPublishBlock(plan, t)); setSample(sampleContentLeft(site, t as any)); }).catch(() => {}); }, [open, site.templateId, plan]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!open || !site.templateId) return setPremiumNote(null); Promise.all([repo.getTemplate(site.templateId, { includeDrafts: true }), import('@/data/templates')]).then(([t, { premiumPublishBlock }]) => { setPremiumNote(premiumPublishBlock(plan, t)); setSample(sampleContentLeft(site, t as any)); }).catch(() => {}); }, [open, site.templateId, plan]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (slug === site.slug) return setAvail(true);
     setAvail(null);

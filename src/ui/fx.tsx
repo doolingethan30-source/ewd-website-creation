@@ -86,6 +86,33 @@ export function usePointerParallax(strength = 1) {
   return p;
 }
 
+/**
+ * Same smoothed pointer motion as usePointerParallax, but applied straight to the element's transform each frame
+ * (no React re-render per frame, so the live site inside the device isn't redrawn 60 times a second).
+ * `toTransform(x, y)` receives the same values usePointerParallax returns; `active()` can pause writes.
+ */
+export function usePointerTransform<T extends HTMLElement>(toTransform: (x: number, y: number) => string, strength = 1, active?: () => boolean) {
+  const ref = useRef<T>(null);
+  const pos = useRef({ x: 0, y: 0 });
+  const fn = useRef(toTransform); fn.current = toTransform;
+  const on = useRef(active); on.current = active;
+  useEffect(() => {
+    if (!finePointer() || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let tx = 0, ty = 0, x = 0, y = 0, raf = 0, running = false;
+    const tick = () => {
+      x += (tx - x) * 0.08; y += (ty - y) * 0.08;
+      pos.current = { x: x * strength, y: y * strength };
+      const el = ref.current;
+      if (el && (!on.current || on.current())) el.style.transform = fn.current(pos.current.x, pos.current.y);
+      if (Math.abs(tx - x) + Math.abs(ty - y) > 0.001) raf = requestAnimationFrame(tick); else running = false;
+    };
+    const move = (e: PointerEvent) => { tx = (e.clientX / window.innerWidth) * 2 - 1; ty = (e.clientY / window.innerHeight) * 2 - 1; if (!running) { running = true; raf = requestAnimationFrame(tick); } };
+    window.addEventListener('pointermove', move, { passive: true });
+    return () => { window.removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
+  }, [strength]);
+  return { ref, pos };
+}
+
 /** Drifting light particles on a canvas. Light enough to sit behind content. */
 export function Particles({ className, density = 1, color = '57,255,122' }: { className?: string; density?: number; color?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -155,19 +182,20 @@ export function LightField({ className }: { className?: string }) {
 
 /** A floating 3D laptop + phone + tablet showing live websites. Follows the pointer; floats on its own. */
 export function DeviceShowcase({ laptop, phone, tablet, className }: { laptop: ReactNode; phone?: ReactNode; tablet?: ReactNode; className?: string }) {
-  const p = usePointerParallax(1);
   const [inView, setInView] = useState(false);
+  const inViewRef = useRef(false); inViewRef.current = inView;
+  const tilt = (x: number, y: number) => `rotateX(${14 - y * 5}deg) rotateY(${-16 + x * 9}deg)`;
+  const { ref: rig, pos } = usePointerTransform<HTMLDivElement>(tilt, 1, () => inViewRef.current);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.15 }); io.observe(el); return () => io.disconnect();
   }, []);
-  const rx = 14 - p.y * 5, ry = -16 + p.x * 9;
   return (
     <div ref={ref} className={cn('relative mx-auto aspect-[16/10] w-full max-w-[980px] select-none [perspective:1600px]', className)} aria-hidden>
       {/* floor reflection & glow */}
       <div className="absolute inset-x-[8%] bottom-[2%] h-[18%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(57,255,122,.22),transparent)] blur-2xl" />
-      <div className={cn('absolute inset-0 [transform-style:preserve-3d] transition-transform duration-[1200ms] ease-out', inView ? 'opacity-100' : 'opacity-0 [transform:translateY(30px)]')} style={{ transform: inView ? `rotateX(${rx}deg) rotateY(${ry}deg)` : undefined, transitionProperty: 'opacity' }}>
+      <div ref={rig} className={cn('absolute inset-0 [transform-style:preserve-3d] transition-transform duration-[1200ms] ease-out', inView ? 'opacity-100' : 'opacity-0 [transform:translateY(30px)]')} style={{ transform: inView ? tilt(pos.current.x, pos.current.y) : undefined, transitionProperty: 'opacity' }}>
         {/* Laptop */}
         <div className="absolute left-[12%] top-[6%] w-[70%] animate-float max-sm:animate-none [transform-style:preserve-3d]">
           <div className="relative [transform-style:preserve-3d]">

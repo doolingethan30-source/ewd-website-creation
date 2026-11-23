@@ -1,6 +1,7 @@
 'use client';
+import { useShallow } from 'zustand/react/shallow';
 import { ArrowUp, Crosshair, RotateCcw, Sparkles, X } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { BLOCKS } from '@/core/blocks';
 import { applyOps } from '@/core/ops';
 import { PLANS, limitsFor } from '@/core/plans';
@@ -14,11 +15,11 @@ interface Msg { role: 'user' | 'ai'; text: string; changes?: number; engine?: 'c
 const SUGGESTIONS_SITE = ['Adapt this template to my business: ', 'Completely redesign my homepage', 'Make this website look more luxurious', 'Improve the typography and spacing', 'Add an animated hero section', 'Optimise my website for mobile', 'Add a booking section', 'Add animations', 'Write SEO for this page'];
 const SUGGESTIONS_BLOCK = ['Redesign this section', 'Make this shorter', 'Give it a dark background', 'Centre this section', 'Add more space'];
 
-export function AIPanel({ onClose }: { onClose?: () => void }) {
+export const AIPanel = memo(function AIPanel({ onClose }: { onClose?: () => void }) {
   const site = useEditor((s) => s.site)!;
   const page = useEditor(currentPage)!;
   const block = useEditor(selectedBlock);
-  const { replaceSite, undo, select } = useEditor();
+  const { replaceSite, undo, select } = useEditor(useShallow((s) => ({ replaceSite: s.replaceSite, undo: s.undo, select: s.select })));
   const { user, refresh } = useSession();
   const [msgs, setMsgs] = useState<Msg[]>([{ role: 'ai', text: `Hi${user?.fullName ? ' ' + user.fullName.split(' ')[0] : ''}! Tell me what to change and I'll edit your site directly — only the parts you mention. Select a section first to focus my changes there.` }]);
   const [input, setInput] = useState('');
@@ -105,4 +106,4 @@ export function AIPanel({ onClose }: { onClose?: () => void }) {
       </div>
     </div>
   );
-}
+});

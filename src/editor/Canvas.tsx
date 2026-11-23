@@ -1,9 +1,10 @@
 'use client';
+import { useShallow } from 'zustand/react/shallow';
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { ArrowDown, ArrowUp, Bookmark, Copy, GripVertical, Plus, Trash2 } from 'lucide-react';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 const ScaleCtx = createContext(1);
 import { BLOCKS } from '@/core/blocks';
@@ -16,10 +17,11 @@ import { currentPage, useEditor } from './store';
 
 export const DEVICE_WIDTH = { desktop: 1280, tablet: 820, mobile: 390 } as const;
 
-function SortableBlock({ block, index, total, children }: { block: Block; index: number; total: number; children: ReactNode }) {
-  const { selectedId, select, moveBlock, duplicateBlock, removeBlock } = useEditor();
+// Each section only re-renders when its own selection or content changes (not when another section is clicked or edited).
+const SortableBlock = memo(function SortableBlock({ block, index, total, children }: { block: Block; index: number; total: number; children: ReactNode }) {
+  const selected = useEditor((s) => s.selectedId === block.id);
+  const { select, moveBlock, duplicateBlock, removeBlock } = useEditor(useShallow((s) => ({ select: s.select, moveBlock: s.moveBlock, duplicateBlock: s.duplicateBlock, removeBlock: s.removeBlock })));
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: block.id });
-  const selected = selectedId === block.id;
   const scale = useContext(ScaleCtx);
   const t = transform ? { ...transform, x: transform.x / scale, y: transform.y / scale } : null;
   const saveComponent = async () => {
@@ -50,7 +52,7 @@ function SortableBlock({ block, index, total, children }: { block: Block; index:
       {children}
     </div>
   );
-}
+}, (a, b) => a.block === b.block && a.index === b.index && a.total === b.total);
 
 const TB = ({ label, children, className, ...rest }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string }) => (
   <button aria-label={label} title={label} className={cn('rounded-md p-1.5 transition hover:bg-white/15 disabled:opacity-30', className)} {...rest}>{children}</button>
@@ -65,14 +67,22 @@ function EndDrop({ empty }: { empty: boolean }) {
   );
 }
 
-export function Canvas({ previewing }: { previewing: boolean }) {
+export const Canvas = memo(function Canvas({ previewing }: { previewing: boolean }) {
   const site = useEditor((s) => s.site)!;
   const page = useEditor(currentPage)!;
-  const { bp, setProp, select, setPage } = useEditor();
+  const { bp, setProp, select, setPage } = useEditor(useShallow((s) => ({ bp: s.bp, setProp: s.setProp, select: s.select, setPage: s.setPage })));
   const openPicker = usePicker((s) => s.open);
   const [previewPath, setPreviewPath] = useState(page.path);
   useEffect(() => { setPreviewPath(page.path); }, [page.path, previewing]);
   const width = DEVICE_WIDTH[bp];
+  // Stable callbacks and item list, so unchanged sections can skip re-rendering.
+  const onEditText = useCallback((id: string, path: string, v: string) => setProp(id, path, v), [setProp]);
+  const onPickImage = useCallback((id: string, path: string) => openPicker((url) => setProp(id, path, url)), [openPicker, setProp]);
+  const total = page.blocks.length;
+  const wrapBlock = useCallback((b: Block, node: ReactNode, i: number) => <SortableBlock key={b.id} block={b} index={i} total={total}>{node}</SortableBlock>, [total]);
+  const idsKey = page.blocks.map((b) => b.id).join('|');
+  const items = useMemo(() => idsKey ? idsKey.split('|') : [], [idsKey]);
+  const onBackground = useCallback(() => select(null), [select]);
 
   if (previewing) {
     const pPage = findPage(site, previewPath);
@@ -89,19 +99,19 @@ export function Canvas({ previewing }: { previewing: boolean }) {
   }
 
   return (
-    <Frame width={width} bp={bp} onBackgroundClick={() => select(null)}>
-      <SortableContext items={page.blocks.map((b) => b.id)} strategy={verticalListSortingStrategy}>
+    <Frame width={width} bp={bp} onBackgroundClick={onBackground}>
+      <SortableContext items={items} strategy={verticalListSortingStrategy}>
         <SiteRenderer
           site={site} page={page} editable currentPath={page.path}
-          onEditText={(id, path, v) => setProp(id, path, v)}
-          onPickImage={(id, path) => openPicker((url) => setProp(id, path, url))}
-          wrapBlock={(b, node, i) => <SortableBlock key={b.id} block={b} index={i} total={page.blocks.length}>{node}</SortableBlock>}
+          onEditText={onEditText}
+          onPickImage={onPickImage}
+          wrapBlock={wrapBlock}
         />
       </SortableContext>
       <EndDrop empty={page.blocks.length === 0} />
     </Frame>
   );
-}
+});
 
 function Frame({ width, bp, children, onBackgroundClick }: { width: number; bp: string; children: ReactNode; onBackgroundClick?: () => void }) {
   // Render at the real device width and scale to fit, so "desktop" always shows the desktop layout.

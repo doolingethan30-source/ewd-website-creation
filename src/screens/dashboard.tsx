@@ -3,18 +3,19 @@ import { ArrowRight, BarChart3, Copy, ExternalLink, Globe, Inbox, LayoutGrid, La
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GUEST_RETENTION_DAYS, PLANS, limitsFor } from '@/core/plans';
 import type { AnalyticsSummary, FormSubmission, Site } from '@/core/types';
-import { repo } from '@/data';
+import { peekSites, repo } from '@/data';
 import { env } from '@/lib/env';
 import { Link, useNav } from '@/lib/nav';
 import { RequireAuth, useSession } from '@/ui/brand';
 import { Badge, Button, Card, Empty, SectionLabel, Segmented, Spinner, cn, confirmDialog, timeAgo, toast } from '@/ui/kit';
-import { SiteThumb } from './marketing';
+import { SiteThumb } from './site-thumb';
 import { DashboardLayout } from './dashboard-layout';
 import { openSignup } from '@/ui/guest';
 import { DomainWizard } from './domain-wizard';
 
 export function useSites() {
-  const [sites, setSites] = useState<Site[] | null>(null);
+  // Show the last known list instantly (if nothing changed since), then refresh it.
+  const [sites, setSites] = useState<Site[] | null>(() => peekSites());
   const reload = useCallback(() => repo.listSites().then(setSites).catch((e) => { toast.error(e.message); setSites([]); }), []);
   useEffect(() => { reload(); }, [reload]);
   return { sites, reload };

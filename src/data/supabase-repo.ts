@@ -2,13 +2,16 @@ import { createBrowserClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { uid } from '@/core/blocks';
 import { slugify } from '@/core/factory';
-import { SiteSpecSchema, specToSite } from '@/core/ai-spec';
-import { EditResultSchema } from '@/core/ops';
 import type { AnalyticsSummary, Site, SiteVersion, UserProfile } from '@/core/types';
 import { env } from '@/lib/env';
-import { instantiateTemplate, type TemplateDef } from '@/core/templates';
+import type { TemplateDef } from '@/core/templates';
 import { RepoError, type Repo } from './repo';
-import { findTemplate, listSummaries, type TemplateRecord } from './templates';
+import type { TemplateRecord } from './templates';
+
+// The template catalogue and the AI validators are large; they load only when a screen needs them,
+// so sign-in, the dashboard and published sites don't download them.
+const templatesLib = () => import('./templates');
+const templatesCore = () => import('@/core/templates');
 
 let client: SupabaseClient | null = null;
 
@@ -49,10 +52,13 @@ function toProfile(row: any): UserProfile {
 const fromRow = (row: any): Site => ({ ...(row.document as Site), id: row.id, ownerId: row.owner_id, name: row.name, slug: row.slug, status: row.status, publishedAt: row.published_at ?? undefined, customDomain: row.domain ?? (row.document as Site).customDomain, updatedAt: row.updated_at, createdAt: row.created_at });
 const toRow = (s: Site) => ({ id: s.id, owner_id: s.ownerId, name: s.name, slug: s.slug, document: { ...s, customDomain: undefined }, status: s.status });
 
+/** The signed-in user's id for new rows. Read from the local session (no network round trip);
+ *  the database still checks ownership on every write. */
 async function uidOrThrow() {
-  const { data } = await supabase().auth.getUser();
-  if (!data.user) throw new RepoError('Please sign in to continue.', 'auth');
-  return data.user.id;
+  const { data } = await supabase().auth.getSession();
+  const id = data.session?.user?.id;
+  if (!id) throw new RepoError('Please sign in to continue.', 'auth');
+  return id;
 }
 
 const CLAIM_KEY = 'ewd:pending-claim';
@@ -153,9 +159,11 @@ export const supabaseRepo: Repo = {
     return fromRow(data);
   },
   async saveSite(site) {
-    const { data, error } = await supabase().from('sites').update({ ...toRow(site), updated_at: new Date().toISOString() }).eq('id', site.id).select().single();
+    const row = toRow(site);
+    // Ask only for the columns the database may set; the document is what we just sent (saves re-downloading it on every autosave).
+    const { data, error } = await supabase().from('sites').update({ ...row, updated_at: new Date().toISOString() }).eq('id', site.id).select('id, owner_id, name, slug, status, published_at, updated_at, created_at').single();
     if (error) fail(error);
-    return fromRow({ ...data, domain: site.customDomain });
+    return fromRow({ ...data, document: row.document, domain: site.customDomain });
   },
   async deleteSite(id) {
     const { error } = await supabase().from('sites').delete().eq('id', id);
@@ -253,13 +261,13 @@ export const supabaseRepo: Repo = {
 
   async aiGenerate(prompt) {
     const owner = await uidOrThrow();
-    const res = await api<{ spec: unknown; creditsUsed: number }>('/api/ai/generate', { prompt });
+    const [res, { SiteSpecSchema, specToSite }] = await Promise.all([api<{ spec: unknown; creditsUsed: number }>('/api/ai/generate', { prompt }), import('@/core/ai-spec')]);
     const parsed = SiteSpecSchema.safeParse(res.spec);
     if (!parsed.success) throw new RepoError('The AI returned an invalid site. Please try again.', 'unknown');
     return { result: specToSite(parsed.data, owner), engine: 'claude', creditsUsed: res.creditsUsed };
   },
   async aiEdit(req) {
-    const res = await api<{ result: unknown; creditsUsed: number }>('/api/ai/edit', req);
+    const [res, { EditResultSchema }] = await Promise.all([api<{ result: unknown; creditsUsed: number }>('/api/ai/edit', req), import('@/core/ops')]);
     const parsed = EditResultSchema.safeParse(res.result);
     if (!parsed.success) throw new RepoError('The AI returned an invalid change set. Nothing was modified.', 'unknown');
     return { result: parsed.data, engine: 'claude', creditsUsed: res.creditsUsed };
@@ -315,10 +323,11 @@ export const supabaseRepo: Repo = {
     return api('/api/site/action', { siteId, action, payload });
   },
   // ---------- templates ----------
-  async listTemplates(o) { return listSummaries(await templateRecords(), !!o?.includeDrafts); },
-  async getTemplate(id, o) { return findTemplate(await templateRecords(), id, !!o?.includeDrafts); },
+  async listTemplates(o) { const [{ listSummaries }, recs] = await Promise.all([templatesLib(), templateRecords()]); return listSummaries(recs, !!o?.includeDrafts); },
+  async getTemplate(id, o) { const [{ findTemplate }, recs] = await Promise.all([templatesLib(), templateRecords()]); return findTemplate(recs, id, !!o?.includeDrafts); },
   async useTemplate(id, o = {}) {
-    const t = findTemplate(await templateRecords(), id, true);
+    const [{ findTemplate }, { instantiateTemplate }, recs] = await Promise.all([templatesLib(), templatesCore(), templateRecords()]);
+    const t = findTemplate(recs, id, true);
     if (!t) throw new RepoError('That template is no longer available.', 'not_found');
     const owner = await uidOrThrow();
     const created = await supabaseRepo.createSite(instantiateTemplate(t, { ...o, ownerId: owner }));

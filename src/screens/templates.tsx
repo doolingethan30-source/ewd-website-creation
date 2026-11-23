@@ -12,7 +12,7 @@ import { useSession } from '@/ui/brand';
 import { LightField, Particles, Tilt } from '@/ui/fx';
 import { isFlagship } from '@/core/templates';
 import { Badge, Button, Input, Select, Spinner, cn } from '@/ui/kit';
-import { MarketingFooter, MarketingNav } from './marketing';
+import { MarketingFooter, MarketingNav } from './marketing-chrome';
 
 // ---------------------------------------------------------------- data
 

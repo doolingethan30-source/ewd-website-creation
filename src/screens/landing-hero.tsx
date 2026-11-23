@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Coffee, ShoppingCart } from 'lucide-react';
 import { Link } from '@/lib/nav';
 import { VenomRibbon } from '@/three/VenomRibbon';
-import { CountUp, Reveal, Tilt, usePointerParallax, WhenNear } from '@/ui/fx';
+import { CountUp, Reveal, Tilt, usePointerTransform, WhenNear } from '@/ui/fx';
 import { cn } from '@/ui/kit';
 import coffeeAsset from '@/assets/brew-house-coffee.jpg';
 const coffeeSrc: string = typeof coffeeAsset === 'string' ? coffeeAsset : (coffeeAsset as { src: string }).src;
@@ -12,15 +12,17 @@ import { TemplateThumb } from './templates';
 
 /** The hero centrepiece: a glossy laptop running a live EWD site, wrapped in a 3D Venom ribbon. */
 export function HeroLaptop({ templateId = 'brew-house' }: { templateId?: string }) {
-  const p = usePointerParallax(1);
+  const tilt = (x: number, y: number) => `rotateX(${8 - y * 4}deg) rotateY(${-18 + x * 8}deg) rotateZ(1.5deg)`;
+  const { ref: rig } = usePointerTransform<HTMLDivElement>(tilt);
   return (
     <div className="relative mx-auto w-full max-w-[600px] [perspective:1800px]" aria-hidden>
       {/* the ribbon sits behind and around the laptop */}
       <WhenNear className="pointer-events-none z-0"><VenomRibbon className="pointer-events-none absolute -inset-x-[38%] -inset-y-[48%] z-0" /></WhenNear>
       <div className="absolute inset-x-[6%] bottom-[-6%] z-0 h-[22%] rounded-[50%] bg-[radial-gradient(closest-side,rgba(57,255,122,.35),transparent)] blur-2xl" />
       <div
+        ref={rig}
         className="relative z-10 [transform-style:preserve-3d] transition-transform duration-300 ease-out"
-        style={{ transform: `rotateX(${8 - p.y * 4}deg) rotateY(${-18 + p.x * 8}deg) rotateZ(1.5deg)` }}
+        style={{ transform: tilt(0, 0) }}
       >
         <div className="animate-float max-sm:animate-none [transform-style:preserve-3d]">
           {/* lid */}

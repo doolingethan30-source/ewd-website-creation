@@ -1,6 +1,7 @@
 'use client';
+import { useShallow } from 'zustand/react/shallow';
 import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Copy, ImagePlus, Monitor, Plus, RotateCcw, Smartphone, Tablet, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { create } from 'zustand';
 import { BLOCKS, resolveStyle, uid, type Field } from '@/core/blocks';
 import { biz } from '@/core/biz/defaults';
@@ -117,7 +118,7 @@ const SEG = 'flex rounded-lg bg-salt p-0.5 dark:bg-denim-800';
 const segBtn = (on: boolean) => cn('flex-1 rounded-md px-2 py-1 text-xs font-medium capitalize transition', on ? 'bg-white text-ink shadow-sm dark:bg-denim-600 dark:text-white' : 'text-ink-muted hover:text-ink dark:text-denim-300');
 
 function StylePanel({ block }: { block: Block }) {
-  const { bp, setBp, patchStyle, clearResponsive } = useEditor();
+  const { bp, setBp, patchStyle, clearResponsive } = useEditor(useShallow((s) => ({ bp: s.bp, setBp: s.setBp, patchStyle: s.patchStyle, clearResponsive: s.clearResponsive })));
   const s = resolveStyle(block, bp);
   const overridden = bp !== 'desktop' && block.responsive?.[bp] && Object.keys(block.responsive[bp]!).length > 0;
   const set = (patch: Partial<Block['style']>) => patchStyle(block.id, patch, bp);
@@ -230,10 +231,10 @@ function EffectsPanel({ block }: { block: Block }) {
   );
 }
 
-export function Inspector() {
+export const Inspector = memo(function Inspector() {
   const block = useEditor(selectedBlock);
   const page = useEditor(currentPage);
-  const { patchProps, removeBlock, duplicateBlock, moveBlock } = useEditor();
+  const { patchProps, removeBlock, duplicateBlock, moveBlock } = useEditor(useShallow((s) => ({ patchProps: s.patchProps, removeBlock: s.removeBlock, duplicateBlock: s.duplicateBlock, moveBlock: s.moveBlock })));
   const [tab, setTab] = useState<'content' | 'style'>('content');
   if (!block || !page) return null;
   const def = BLOCKS[block.type];
@@ -272,4 +273,4 @@ export function Inspector() {
       </div>
     </div>
   );
-}
+});

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
 import { Badge } from '@/ui/kit';
-import { MarketingFooter, MarketingNav } from './marketing';
+import { MarketingFooter, MarketingNav } from './marketing-chrome';
 
 const ENV: [string, string, string][] = [
   ['NEXT_PUBLIC_SUPABASE_URL', 'Supabase → Project settings → API', 'Switches the app from demo mode to live mode'],

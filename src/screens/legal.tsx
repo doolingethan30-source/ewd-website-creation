@@ -1,7 +1,7 @@
 'use client';
 import type { ReactNode } from 'react';
 import { Link } from '@/lib/nav';
-import { MarketingFooter, MarketingNav } from './marketing';
+import { MarketingFooter, MarketingNav } from './marketing-chrome';
 
 /** Business details used on the legal pages. Update these if anything changes. */
 export const LEGAL = {

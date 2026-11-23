@@ -1,7 +1,7 @@
 'use client';
 import { env } from '@/lib/env';
 import { fontStack, googleFontsUrl } from '@/core/fonts';
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useId, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { biz } from '@/core/biz/defaults';
 import { defaultLang, splitLang, translateSite } from '@/core/i18n';
 import type { Block, BlockStyle, Product, Site } from '@/core/types';
@@ -47,7 +47,8 @@ const DIVIDERS: Record<string, string> = {
   curve: 'M0,64 C480,0 960,0 1440,64 Z',
 };
 
-export function BlockView({ block }: { block: Block }) {
+/** One section. Memoised: it re-renders only when its own block or the shared render context changes. */
+export const BlockView = memo(function BlockView({ block }: { block: Block }) {
   const R = RENDERERS[block.type];
   if (!R) return null;
   const isNav = block.type === 'navbar';
@@ -82,6 +83,31 @@ export function BlockView({ block }: { block: Block }) {
       </section>
     </BlockCtx.Provider>
   );
+});
+
+// Blocks that read every page's sections (the site search index) always get the freshest context.
+const NEEDS_ALL_BLOCKS = new Set<Block['type']>(['search']);
+
+/** True when a and b hold the same values (by reference) for every key except those skipped. */
+function sameExcept(a: Record<string, any>, b: Record<string, any>, skip: string[]) {
+  if (a === b) return true;
+  const ka = Object.keys(a), kb = Object.keys(b);
+  if (ka.length !== kb.length) return false;
+  for (const k of ka) if (!skip.includes(k) && a[k] !== b[k]) return false;
+  return true;
+}
+
+/**
+ * Returns the previous site object while only section content changed (the common case while editing),
+ * so sections that didn't change can skip re-rendering. Any change to theme, settings, collections or page
+ * details produces the new object as before.
+ */
+function useSiteShell(site: Site): Site {
+  const prev = useRef(site);
+  const p = prev.current;
+  const same = p === site || (sameExcept(p, site, ['pages', 'updatedAt']) && p.pages.length === site.pages.length && p.pages.every((pg, i) => sameExcept(pg, site.pages[i], ['blocks'])));
+  if (!same) prev.current = site;
+  return prev.current;
 }
 
 // ---------- theme ----------
@@ -195,6 +221,14 @@ export function SiteRenderer(props: RenderCtx & { wrapBlock?: (block: Block, nod
   const basePage = full && !editable ? full.pages.find((p) => p.id === props.page.id) ?? props.page : props.page;
   const page = activeLang ? site.pages.find((p) => p.id === basePage.id) ?? basePage : basePage;
   const ctx: RenderCtx = { ...props, site, page, currentPath, lang: activeLang };
+  // Sections read site-wide data (theme, collections, page list) but not other sections' content,
+  // so they get a context that stays the same while only section content is being edited.
+  const shell = useSiteShell(site);
+  const shellPage = shell.pages.find((x) => x.id === page.id) ?? page;
+  const { onEditText, onPickImage, onNavigate, onSubmitForm, onSiteAction, onCheckout, showBranding, thumbnail, linkTokens } = props;
+  const sectionCtx = useMemo<RenderCtx>(() => ({ ...ctx, site: shell, page: shellPage }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shell, shellPage, editable, currentPath, activeLang, onEditText, onPickImage, onNavigate, onSubmitForm, onSiteAction, onCheckout, showBranding, thumbnail, linkTokens]);
   useEffect(() => { if (!editable && !props.thumbnail) document.documentElement.lang = activeLang ?? defaultLang(base); }, [activeLang, editable, props.thumbnail, base]);
   useSiteFonts(site);
   const root = useRef<HTMLDivElement>(null);
@@ -220,7 +254,7 @@ export function SiteRenderer(props: RenderCtx & { wrapBlock?: (block: Block, nod
   const blocks = post || gated ? page.blocks.filter((b) => b.type === 'navbar' || b.type === 'footer') : page.blocks;
 
   return (
-    <Ctx.Provider value={ctx}>
+    <Ctx.Provider value={sectionCtx}>
       <MemberCtx.Provider value={member}>
         <CartCtx.Provider value={cartApi}>
           <SiteStyles />
@@ -228,10 +262,10 @@ export function SiteRenderer(props: RenderCtx & { wrapBlock?: (block: Block, nod
           <div ref={root} data-scope={scope} className={`ewd-site ${editable ? 'ewd-edit' : ''} ${className ?? ''}`} data-btn={g.buttonStyle} style={themeVars(site)}>
             {props.showBranding && !editable && !props.thumbnail && <BrandBar />}
             {blocks.map((b, i) => {
-              const node = <BlockView key={b.id} block={b} />;
+              const node = NEEDS_ALL_BLOCKS.has(b.type) ? <Ctx.Provider key={b.id} value={ctx}><BlockView block={b} /></Ctx.Provider> : <BlockView key={b.id} block={b} />;
               if ((post || gated) && b.type === 'footer') {
                 return [
-                  gated ? <MembersGate key="gate" site={site} /> : post && (
+                  gated ? <Ctx.Provider key="gate" value={ctx}><MembersGate site={site} /></Ctx.Provider> : post && (
                     <section key="post" className="ewd-sec" style={{ '--pad-d': '96px' } as CSSProperties}>
                       <article className="ewd-wrap ewd-article">
                         <a href="/blog" className="ewd-meta" onClick={(e) => { e.preventDefault(); props.onNavigate?.(activeLang ? `/${activeLang}/blog` : '/blog'); }}>← All posts</a>
@@ -249,10 +283,12 @@ export function SiteRenderer(props: RenderCtx & { wrapBlock?: (block: Block, nod
               return wrapBlock ? wrapBlock(b, node, i) : node;
             })}
             {!editable && cart.length > 0 && !cartOpen && <button className="ewd-cart-btn" onClick={() => setCartOpen(true)}>Cart · {cart.reduce((n, x) => n + x.qty, 0)}</button>}
-            {!editable && <CartDrawer lines={cart} setLines={setCart} open={cartOpen} setOpen={setCartOpen} />}
-            {!editable && <OrderBanner />}
-            {!editable && <SitePopups />}
-            {!editable && <AppsRuntime />}
+            <Ctx.Provider value={ctx}>
+              {!editable && <CartDrawer lines={cart} setLines={setCart} open={cartOpen} setOpen={setCartOpen} />}
+              {!editable && <OrderBanner />}
+              {!editable && <SitePopups />}
+              {!editable && <AppsRuntime />}
+            </Ctx.Provider>
           </div>
         </CartCtx.Provider>
       </MemberCtx.Provider>

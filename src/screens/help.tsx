@@ -4,7 +4,7 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { env } from '@/lib/env';
 import { Link } from '@/lib/nav';
 import { cn } from '@/ui/kit';
-import { MarketingFooter, MarketingNav } from './marketing';
+import { MarketingFooter, MarketingNav } from './marketing-chrome';
 
 export const SUPPORT_EMAIL = 'hello@ewdmarketing.co.za';
 /** Optional WhatsApp support number in international format without "+", e.g. 27821234567 (NEXT_PUBLIC_SUPPORT_WHATSAPP). */

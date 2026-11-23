@@ -1,8 +1,9 @@
 'use client';
+import { useShallow } from 'zustand/react/shallow';
 import { FONT_NAMES } from '@/core/fonts';
 import { useDraggable } from '@dnd-kit/core';
 import { Copy, Eye, EyeOff, FileText, Home, Layers, LayoutGrid, Package, Palette, Plus, Puzzle, Settings, ShoppingBag, Trash2, Image as ImageIcon, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { BLOCKS, BLOCK_ORDER } from '@/core/blocks';
 import { slugify } from '@/core/factory';
 import { art } from '@/core/images';
@@ -126,7 +127,7 @@ function SectionsTab() {
 // ---------- Layers ----------
 function LayersPanel() {
   const page = useEditor(currentPage)!;
-  const { selectedId, select, patchStyle, removeBlock, moveBlock } = useEditor();
+  const { selectedId, select, patchStyle, removeBlock, moveBlock } = useEditor(useShallow((s) => ({ selectedId: s.selectedId, select: s.select, patchStyle: s.patchStyle, removeBlock: s.removeBlock, moveBlock: s.moveBlock })));
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   return (
     <>
@@ -157,7 +158,7 @@ function LayersPanel() {
 // ---------- Pages ----------
 function PagesPanel() {
   const site = useEditor((s) => s.site)!;
-  const { pageId, setPage, addPage, patchPage, removePage, duplicatePage } = useEditor();
+  const { pageId, setPage, addPage, patchPage, removePage, duplicatePage } = useEditor(useShallow((s) => ({ pageId: s.pageId, setPage: s.setPage, addPage: s.addPage, patchPage: s.patchPage, removePage: s.removePage, duplicatePage: s.duplicatePage })));
   const user = useSession((s) => s.user);
   const page = site.pages.find((p) => p.id === pageId)!;
   const limit = limitsFor(user).pagesPerSite;
@@ -307,7 +308,7 @@ const contrast = (a: string, b: string) => { const [x, y] = [hexLum(a), hexLum(b
 
 function CheckPanel() {
   const site = useEditor((s) => s.site)!;
-  const { select, setPage, patchProps, patchPage } = useEditor();
+  const { select, setPage, patchProps, patchPage } = useEditor(useShallow((s) => ({ select: s.select, setPage: s.setPage, patchProps: s.patchProps, patchPage: s.patchPage })));
   const issues: { level: 'error' | 'warn'; text: string; fix?: () => void; go?: () => void }[] = [];
   const t = site.theme;
   const c1 = contrast(t.text, t.background), c2 = contrast('#FFFFFF', t.accent), c3 = contrast(t.text, t.surface);
@@ -537,7 +538,7 @@ function MediaPanel() {
   return (<><PanelHead title="Media library" desc="Shared across all your sites." /><div className="flex-1 overflow-y-auto p-3"><MediaGrid accept="any" /></div></>);
 }
 
-export function SidebarPanel({ panel }: { panel: PanelId }) {
+export const SidebarPanel = memo(function SidebarPanel({ panel }: { panel: PanelId }) {
   const P = { add: AddPanel, layers: LayersPanel, pages: PagesPanel, theme: ThemePanel, media: MediaPanel, blog: BlogPanel, store: StorePanel, components: ComponentsPanel, check: CheckPanel, settings: SettingsPanel }[panel];
   return <div className="flex h-full flex-col">{<P />}</div>;
-}
+});

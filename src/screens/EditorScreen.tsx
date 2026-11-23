@@ -1,4 +1,5 @@
 'use client';
+import { useShallow } from 'zustand/react/shallow';
 import { DndContext, DragOverlay, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core';
 import { ArrowLeft, ChevronDown, Eye, EyeOff, History, Monitor, Redo2, Rocket, Smartphone, Sparkles, Tablet, Undo2, Check, Save, LayoutTemplate } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -16,9 +17,6 @@ import { GenerationReport } from '@/editor/GenReport';
 import { currentPage, useEditor } from '@/editor/store';
 import { Logo, RequireAuth, ThemeToggle, useSession } from '@/ui/brand';
 import { GuestBanner, openSignup } from '@/ui/guest';
-import { TEMPLATE_CATEGORIES } from '@/core/templates';
-import { saveSiteAsTemplate } from './template-admin';
-import { templateSite, useTemplateLibrary } from './templates';
 import { Badge, Button, IconButton, Spinner, cn, toast } from '@/ui/kit';
 
 export default function EditorScreen({ siteId }: { siteId: string }) {
@@ -32,14 +30,15 @@ function Editor({ siteId }: { siteId: string }) {
     const cur = useEditor.getState().site; if (!cur?.settings.templateDraftOf) return;
     try {
       const id = cur.settings.templateDraftOf;
-      const t = await repo.getTemplate(id, { includeDrafts: true });
+      // Admin-only tools load on demand so the editor doesn't download the template catalogue.
+      const [t, { TEMPLATE_CATEGORIES }, { saveSiteAsTemplate }, { templateSite, useTemplateLibrary }] = await Promise.all([repo.getTemplate(id, { includeDrafts: true }), import('@/core/templates'), import('./template-admin'), import('./templates')]);
       const { settings: _s, ...rest } = cur;
       await saveSiteAsTemplate({ ...rest, settings: { ...cur.settings, templateDraftOf: undefined } }, { id, name: t?.name ?? cur.name, category: t?.category ?? TEMPLATE_CATEGORIES[0] });
       templateSite(id, true); useTemplateLibrary.getState().load(true, true);
       toast.success('Template updated in the library.');
     } catch (e: any) { toast.error(e.message); }
   };
-  const { site, load, revision, undo, redo, past, future, bp, setBp, selectedId, select, removeBlock, duplicateBlock, insertBlock, moveBlock, pageId, setPage } = useEditor();
+  const { site, load, revision, undo, redo, past, future, bp, setBp, selectedId, select, removeBlock, duplicateBlock, insertBlock, moveBlock, pageId, setPage } = useEditor(useShallow((s) => ({ site: s.site, load: s.load, revision: s.revision, undo: s.undo, redo: s.redo, past: s.past, future: s.future, bp: s.bp, setBp: s.setBp, selectedId: s.selectedId, select: s.select, removeBlock: s.removeBlock, duplicateBlock: s.duplicateBlock, insertBlock: s.insertBlock, moveBlock: s.moveBlock, pageId: s.pageId, setPage: s.setPage })));
   const page = useEditor(currentPage);
   const [error, setError] = useState('');
   const [panel, setPanel] = useState<PanelId | null>('add');

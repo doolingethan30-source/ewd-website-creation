@@ -13,7 +13,7 @@ import { openSignup } from '@/ui/guest';
 import { Badge, Button, Input, Label, Textarea, cn, confirmDialog, toast } from '@/ui/kit';
 import { PLANS, limitsFor } from '@/core/plans';
 import type { Site } from '@/core/types';
-import { SiteThumb } from './marketing';
+import { SiteThumb } from './site-thumb';
 import { loadJob, newJob, runPipeline, saveJob, type GenJob, type Progress } from '@/core/gen/pipeline';
 import { DIRECTIONS } from '@/core/design';
 import { renderCheck } from './render-check';
