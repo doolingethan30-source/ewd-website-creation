@@ -38,8 +38,10 @@ export interface Crypto {
 
 export interface Payments {
   mode: 'demo' | 'live';
+  /** True when online payment is set up (the owner connected PayFast). Absent means unknown. */
+  ready?: boolean;
   /** Returns how the customer pays (redirect / form post) or null when no provider is configured. */
-  create(input: { kind: 'order' | 'booking' | 'rsvp'; id: string; siteId: string; amount: number; currency: string; description: string; email: string; returnUrl: string }): Promise<{ redirectUrl?: string; form?: { action: string; fields: Record<string, string> } } | null>;
+  create(input: { kind: 'order' | 'booking' | 'rsvp' | 'paylink'; id: string; siteId: string; amount: number; currency: string; description: string; email: string; returnUrl: string }): Promise<{ redirectUrl?: string; form?: { action: string; fields: Record<string, string> } } | null>;
 }
 
 /** Outbound HTTP for webhooks. Absent in demo mode, where deliveries are recorded but not sent. */
@@ -607,7 +609,7 @@ export async function joinWaitlist(ctx: EngineCtx, p: { eventId: string; ticketT
 }
 
 // ---------- Dispatcher ----------
-export type PublicAction = 'quote' | 'cart' | 'checkout' | 'order' | 'slots' | 'book' | 'booking' | 'rsvp' | 'subscribe' | 'form' | 'member_signup' | 'member_login' | 'member_content' | 'lesson' | 'review' | 'waitlist';
+export type PublicAction = 'quote' | 'cart' | 'checkout' | 'order' | 'slots' | 'book' | 'booking' | 'rsvp' | 'subscribe' | 'form' | 'member_signup' | 'member_login' | 'member_content' | 'lesson' | 'review' | 'waitlist' | 'paylink' | 'paylink_pay';
 
 export async function dispatch(ctx: EngineCtx, action: PublicAction, payload: any) {
   switch (action) {
@@ -627,6 +629,8 @@ export async function dispatch(ctx: EngineCtx, action: PublicAction, payload: an
     case 'lesson': return lessonComplete(ctx, payload);
     case 'review': return submitReview(ctx, payload);
     case 'waitlist': return joinWaitlist(ctx, payload);
+    case 'paylink': return (await import('./paylinks')).publicPayLink(ctx, clean(payload.code, 32));
+    case 'paylink_pay': return (await import('./paylinks')).payPayLink(ctx, clean(payload.code, 32), clean(payload.email, 200));
     default: throw new BizError('Unknown action.');
   }
 }

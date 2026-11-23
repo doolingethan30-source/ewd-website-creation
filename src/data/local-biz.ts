@@ -56,7 +56,7 @@ function ctxFor(siteId: string): EngineCtx {
     baseUrl: `https://${site?.slug ?? 'site'}.ewdmarketing.co.za`,
     // Demo: messages are recorded in the outbox (status "demo"), never actually sent.
     messenger: { send: async () => ({ status: 'demo' as const }) },
-    payments: { mode: 'demo', create: async () => null },
+    payments: { mode: 'demo', ready: true, create: async () => null },
     crypto: {
       async hashPassword(pw, salt) { const s = salt ?? uid('s'); return { hash: await sha(s + ':' + pw), salt: s }; },
       async sign(payload) { const body = btoa(JSON.stringify(payload)); return `${body}.${(await sha('demo-secret' + body)).slice(0, 32)}`; },
@@ -111,7 +111,8 @@ export const localBizMethods: Pick<Repo, 'listRecords' | 'saveRecord' | 'deleteR
     return wrap(async () => {
       if (action === 'demo_pay') {
         // Demo stand-in for the Stripe/PayFast webhook.
-        const { kind, id } = payload as { kind: 'order' | 'booking' | 'rsvp'; id: string };
+        const { kind, id } = payload as { kind: 'order' | 'booking' | 'rsvp' | 'paylink'; id: string };
+        if (kind === 'paylink') return (await import('@/core/biz/paylinks')).markPayLinkPaid(ctx, id, { provider: 'demo', ref: 'demo-' + Date.now() });
         if (kind === 'order') return markOrderPaid(ctx, id, { provider: 'demo', ref: 'demo-' + Date.now() });
         if (kind === 'booking') { const b = (await ctx.store.list<Booking>(siteId, 'booking')).find((x) => x.id === id); return markBookingPaid(ctx, id, b?.data.deposit ?? 0); }
         return markRsvpPaid(ctx, id);

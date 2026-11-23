@@ -7,8 +7,8 @@ import { clientIp, handler, json, rateLimit } from '@/server/http';
 
 export const runtime = 'nodejs';
 
-const ACTIONS = ['quote', 'cart', 'checkout', 'order', 'slots', 'book', 'booking', 'rsvp', 'subscribe', 'form', 'member_signup', 'member_login', 'member_content', 'lesson', 'review', 'waitlist'] as const;
-const LIMITS: Partial<Record<PublicAction, number>> = { checkout: 10, book: 10, rsvp: 10, subscribe: 10, member_signup: 5, member_login: 15, form: 10, review: 5, waitlist: 10 };
+const ACTIONS = ['quote', 'cart', 'checkout', 'order', 'slots', 'book', 'booking', 'rsvp', 'subscribe', 'form', 'member_signup', 'member_login', 'member_content', 'lesson', 'review', 'waitlist', 'paylink', 'paylink_pay'] as const;
+const LIMITS: Partial<Record<PublicAction, number>> = { checkout: 10, book: 10, rsvp: 10, subscribe: 10, member_signup: 5, member_login: 15, form: 10, review: 5, waitlist: 10, paylink: 60, paylink_pay: 20 };
 const Body = z.object({ siteId: z.string().max(64), action: z.enum(ACTIONS), payload: z.record(z.string(), z.any()).default({}) });
 
 /** Public endpoint for visitor actions on published sites (checkout, bookings, RSVPs, members…). */

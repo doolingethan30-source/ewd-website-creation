@@ -187,6 +187,14 @@ export async function ownerOp(ctx: EngineCtx, op: string, p: any, plan?: PlanId)
       await log(ctx, b.data.contactId, 'booking', `Booking confirmed by business`);
       return { ok: true };
     }
+    case 'paylink_create': {
+      const { createPayLink } = await import('./paylinks');
+      return createPayLink(ctx, p);
+    }
+    case 'paylink_cancel': {
+      const { cancelPayLink } = await import('./paylinks');
+      return cancelPayLink(ctx, String(p.id ?? ''));
+    }
     case 'send_invoice': {
       const rec = (await ctx.store.list<Invoice>(ctx.siteId, 'invoice')).find((x) => x.id === p.invoiceId);
       if (!rec) throw new BizError('Invoice not found.', 'not_found');

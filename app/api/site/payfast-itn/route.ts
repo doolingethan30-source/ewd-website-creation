@@ -1,5 +1,6 @@
 import { markBookingPaid, markOrderPaid, markRsvpPaid } from '@/core/biz/engine';
-import type { Booking, Order, Rsvp } from '@/core/biz/types';
+import { markPayLinkPaid } from '@/core/biz/paylinks';
+import type { Booking, Order, PayLink, Rsvp } from '@/core/biz/types';
 import { engineCtx } from '@/server/biz';
 import { payfastItnSignatureOk } from '@/server/billing';
 import { getSitePayfast, payfastHostFor } from '@/server/site-payments';
@@ -35,6 +36,10 @@ export async function POST(req: Request) {
     const r = (await ctx.store.list<Rsvp>(siteId, 'rsvp')).find((x) => x.id === id);
     if (!r || !close(r.data.amount)) return new Response('Amount mismatch', { status: 400 });
     await markRsvpPaid(ctx, id);
+  } else if (kind === 'paylink') {
+    const l = (await ctx.store.list<PayLink>(siteId, 'paylink')).find((x) => x.id === id);
+    if (!l || !close(l.data.amount)) return new Response('Amount mismatch', { status: 400 });
+    await markPayLinkPaid(ctx, id, { provider: 'payfast', ref: d.pf_payment_id, email: d.email_address, name: [d.name_first, d.name_last].filter(Boolean).join(' ') });
   }
   return new Response('OK');
 }

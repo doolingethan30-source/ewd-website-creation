@@ -141,7 +141,24 @@ export interface SiteBusiness {
 export type RecordKind =
   | 'contact' | 'order' | 'coupon' | 'giftcard' | 'cart' | 'booking' | 'rsvp' | 'deal' | 'invoice' | 'activity'
   | 'campaign' | 'automation' | 'job' | 'outbox' | 'member' | 'download' | 'progress'
-  | 'review' | 'waitlist' | 'apikey' | 'webhook' | 'delivery' | 'paycfg';
+  | 'review' | 'waitlist' | 'apikey' | 'webhook' | 'delivery' | 'paycfg' | 'paylink';
+
+/** A payment request the owner sends (usually on WhatsApp); the customer pays it on the website with PayFast. */
+export interface PayLink {
+  code: string;            // public, unguessable code used in the URL: /pay/{code}
+  description: string;     // shown to the customer
+  amount: number;
+  currency: string;
+  customerName: string;
+  customerPhone: string;
+  status: 'open' | 'paid' | 'cancelled';
+  expiresAt: string | null;
+  openedAt?: string;
+  paidAt?: string;
+  provider?: string;
+  ref?: string;
+  payerEmail?: string;
+}
 
 export interface BizRecord<T = any> { id: string; siteId: string; kind: RecordKind; data: T; createdAt: string; updatedAt: string }
 

@@ -124,6 +124,7 @@ export const serverHooks: Hooks = {
 export function livePayments(baseAppUrl: string, payfast: SitePayfast | null): Payments {
   return {
     mode: 'live',
+    ready: !!payfast,
     async create(i) {
       if (!payfast) return null; // manual / EFT — the owner marks the order paid
       const fields: [string, string][] = [
@@ -131,7 +132,7 @@ export function livePayments(baseAppUrl: string, payfast: SitePayfast | null): P
         ['return_url', i.returnUrl], ['cancel_url', i.returnUrl], ['notify_url', `${baseAppUrl}/api/site/payfast-itn`],
         ['email_address', i.email], ['m_payment_id', i.id], ['amount', i.amount.toFixed(2)], ['item_name', i.description.slice(0, 100)],
         ['custom_str1', i.siteId], ['custom_str2', i.kind], ['custom_str3', i.id],
-      ];
+      ].filter(([, v]) => v !== '') as [string, string][];
       fields.push(['signature', payfastSignature(fields, payfast.passphrase || undefined)]);
       return { form: { action: `${payfastHostFor(payfast.sandbox)}/eng/process`, fields: Object.fromEntries(fields) } };
     },

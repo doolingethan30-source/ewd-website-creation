@@ -2,6 +2,7 @@
 import {
   BarChart3, Blocks, CalendarDays, ChevronDown, ChevronsUpDown, CreditCard, Globe, Image as ImageIcon, Inbox, LayoutGrid, LayoutTemplate,
   LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Gauge, ShieldCheck, ShoppingBag, Sparkles, Sun, UsersRound, X, type LucideIcon,
+  Send,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -38,6 +39,7 @@ function buildGroups(siteId: string | null, isAdmin: boolean): Group[] {
       { id: 'forms', label: 'Forms', icon: Inbox, href: '/dashboard/forms', keywords: 'inbox submissions enquiries leads' },
       { id: 'domains', label: 'Domains', icon: Globe, href: '/dashboard/domains', keywords: 'dns custom domain ssl' },
       ...siteItems([
+        { id: 'paylinks', label: 'Pay links', icon: Send, href: hub('paylinks'), siteTab: 'paylinks', keywords: 'payment link whatsapp payfast request money invoice pay', match: onHubTab('paylinks') },
         { id: 'bookings', label: 'Bookings', icon: CalendarDays, href: hub('bookings'), siteTab: 'bookings', keywords: 'appointments calendar reservations', match: onHubTab('bookings') },
         { id: 'store', label: 'E-commerce', icon: ShoppingBag, href: hub('store'), siteTab: 'store', keywords: 'store shop products orders', match: onHubTab('store') },
         { id: 'apps', label: 'Integrations', icon: Blocks, href: hub('apps'), siteTab: 'apps', keywords: 'apps integrations whatsapp analytics pixel', match: onHubTab('apps') },
