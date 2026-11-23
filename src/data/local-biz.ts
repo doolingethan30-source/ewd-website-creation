@@ -5,6 +5,7 @@ import { dispatch, formSubmitted, markBookingPaid, markOrderPaid, markRsvpPaid, 
 import { ownerOp } from '@/core/biz/owner';
 import { parseKey, runApi } from '@/core/api';
 import { moduleActive } from '@/core/modules';
+import { PLANS } from '@/core/plans';
 import { BizError } from '@/core/biz/pricing';
 import type { BizRecord, Booking, Order, Rsvp, TeamMember } from '@/core/biz/types';
 import type { Site } from '@/core/types';
@@ -133,6 +134,8 @@ export const localBizMethods: Pick<Repo, 'listRecords' | 'saveRecord' | 'deleteR
     email = email.trim().toLowerCase();
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new RepoError('Enter a valid email.', 'validation');
     if (db.team.some((t) => t.ownerId === u.id && t.email === email)) throw new RepoError('That person is already on your team.', 'validation');
+    const lim = PLANS[u.plan].limits.collaborators;
+    if (db.team.filter((t) => t.ownerId === u.id).length >= lim) throw new RepoError(lim ? `Your ${PLANS[u.plan].name} plan includes ${lim} collaborator${lim === 1 ? '' : 's'}. Upgrade to invite more.` : 'Collaborators are available on Starter, Pro and Business.', 'limit');
     const t = { id: uid('tm'), ownerId: u.id, email, role, status: 'invited' as const, invitedAt: now() };
     db.team.push(t); save();
     return t;

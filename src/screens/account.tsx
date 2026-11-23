@@ -5,6 +5,7 @@ import type { FormSubmission, PlanId, Site, UsageSummary } from '@/core/types';
 import { ROLE_PERMS, type TeamMember } from '@/core/biz/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
+import { PLANS, PLAN_ORDER, UNLIMITED_COLLABORATORS, collaboratorsText } from '@/core/plans';
 import { Link, useNav } from '@/lib/nav';
 import { RequireAuth, useSession } from '@/ui/brand';
 import { Badge, Button, Card, Empty, Input, Label, PageHeader, Select, Spinner, cn, confirmDialog, toast } from '@/ui/kit';
@@ -122,19 +123,43 @@ function Team() {
   const [role, setRole] = useState<TeamMember['role']>('editor');
   const load = () => repo.listTeam().then(setItems).catch((e) => { toast.error(e.message); setItems([]); });
   useEffect(() => { load(); }, []);
+  const nav = useNav();
+  const plan = user?.plan ?? 'free';
+  const limit = PLANS[plan].limits.collaborators;
+  const used = items?.length ?? 0;
+  const full = limit < UNLIMITED_COLLABORATORS && used >= limit;
+  const next = PLAN_ORDER.slice(PLAN_ORDER.indexOf(plan) + 1).find((id) => PLANS[id].limits.collaborators > limit);
   const ROLES: [TeamMember['role'], string][] = [['admin', 'Admin — everything incl. billing & team'], ['editor', 'Editor — sites, store, bookings, CRM, marketing'], ['staff', 'Staff — bookings, orders & customers'], ['viewer', 'Viewer — read-only']];
   return (
     <>
-      <PageHeader title="Team" description="Give colleagues access to your websites with role-based permissions." />
-      <Card className="mb-6 p-6">
-        <h3 className="t-heading text-ink dark:text-white">Invite a team member</h3>
-        <p className="mt-1 text-sm text-ink-muted">They get access to all websites on your account with the permissions of their role. Invitations activate when they sign up or sign in with this email.</p>
-        <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => { e.preventDefault(); try { await repo.inviteTeam(email, role); setEmail(''); toast.success(repo.mode === 'demo' ? 'Invitation recorded (demo mode does not send email)' : 'Invitation created — ask them to sign up with this email'); load(); } catch (x: any) { toast.error(x.message); } }}>
-          <Input type="email" required placeholder="colleague@business.co.za" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <Select className="sm:w-64" value={role} onChange={(e) => setRole(e.target.value as TeamMember['role'])}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
-          <Button type="submit">Invite</Button>
-        </form>
-      </Card>
+      <PageHeader title="Team" description="Invite collaborators to work on your websites, with role-based permissions." />
+      {limit === 0 ? (
+        <Card className="mb-6 p-6" data-testid="team-upgrade">
+          <h3 className="t-heading text-ink dark:text-white">Work on your websites together</h3>
+          <p className="mt-1 text-sm text-ink-muted">Invite colleagues, clients or a designer with their own login and the right permissions. Starter includes {PLANS.starter.limits.collaborators} collaborators, Pro {PLANS.pro.limits.collaborators} and Business unlimited.</p>
+          <Button className="mt-4" onClick={() => nav.navigate('/dashboard/billing')}>See plans</Button>
+        </Card>
+      ) : (
+        <Card className="mb-6 p-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h3 className="t-heading text-ink dark:text-white">Invite a collaborator</h3>
+            <span className="t-num text-[13px] text-ink-muted" data-testid="team-count">{used} of {collaboratorsText(limit)} used</span>
+          </div>
+          <p className="mt-1 text-sm text-ink-muted">They get access to all websites on your account with the permissions of their role. Invitations activate when they sign up or sign in with this email.</p>
+          {full ? (
+            <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-salt-50 px-4 py-3 text-[13.5px] dark:bg-denim-800" data-testid="team-full">
+              <span className="flex-1">Your {PLANS[plan].name} plan includes {limit} collaborator{limit === 1 ? '' : 's'}.{next ? ` ${PLANS[next].name} includes ${collaboratorsText(PLANS[next].limits.collaborators).toLowerCase()}.` : ''}</span>
+              {next && <Button size="sm" onClick={() => nav.navigate('/dashboard/billing')}>Upgrade</Button>}
+            </div>
+          ) : (
+            <form className="mt-4 flex flex-col gap-2 sm:flex-row" onSubmit={async (e) => { e.preventDefault(); try { await repo.inviteTeam(email, role); setEmail(''); toast.success(repo.mode === 'demo' ? 'Invitation recorded (demo mode does not send email)' : 'Invitation created. Ask them to sign up with this email.'); load(); } catch (x: any) { toast.error(x.message); } }}>
+              <Input type="email" required placeholder="colleague@business.co.za" value={email} onChange={(e) => setEmail(e.target.value)} />
+              <Select className="sm:w-64" value={role} onChange={(e) => setRole(e.target.value as TeamMember['role'])}>{ROLES.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</Select>
+              <Button type="submit">Invite</Button>
+            </form>
+          )}
+        </Card>
+      )}
       <Card className="divide-y divide-line dark:divide-line-dark">
         <div className="flex items-center gap-3 p-4"><div className="flex h-9 w-9 items-center justify-center rounded-full bg-denim text-sm font-semibold text-white">{(user!.fullName || user!.email)[0]?.toUpperCase()}</div><div className="flex-1"><b className="text-sm">{user!.fullName || user!.email}</b><div className="text-xs text-ink-faint">{user!.email}</div></div><Badge tone="navy">Owner</Badge></div>
         {items === null ? <div className="p-6"><Spinner /></div> : items.map((t) => (

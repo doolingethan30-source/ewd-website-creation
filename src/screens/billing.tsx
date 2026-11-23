@@ -1,7 +1,7 @@
 'use client';
 import { ArrowRight, Check, ChevronDown, CreditCard, FileText, Minus, Receipt, ShieldCheck, Sparkles, X } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ANNUAL_MONTHS_CHARGED, PLANS, PLAN_ORDER, limitsFor, planPrice, type BillingInterval, type Plan } from '@/core/plans';
+import { ANNUAL_MONTHS_CHARGED, PLANS, PLAN_ORDER, collaboratorsText, limitsFor, planPrice, type BillingInterval, type Plan } from '@/core/plans';
 import type { PlanId, UsageSummary } from '@/core/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
@@ -236,7 +236,7 @@ const ROWS: { group: string; rows: Row[] }[] = [
   ] },
   { group: 'Business tools', rows: [
     { label: 'Store products', get: (p) => (p.limits.products ? num(p.limits.products) : no) }, { label: 'Form submissions per month', get: (p) => num(p.limits.formSubmissionsPerMonth) },
-    { label: 'Email campaigns & automations', get: (p) => (feat(p, /email campaigns/i) ? yes : no) }, { label: 'Team roles & permissions', get: (p) => (feat(p, /team roles/i) ? yes : no) }, { label: 'Priority support', get: (p) => (feat(p, /priority support/i) ? yes : no) },
+    { label: 'Email campaigns & automations', get: (p) => (feat(p, /email campaigns/i) ? yes : no) }, { label: 'Collaborators (team roles)', get: (p) => (p.limits.collaborators ? collaboratorsText(p.limits.collaborators) : no) }, { label: 'Priority support', get: (p) => (feat(p, /priority support/i) ? yes : no) },
     { label: 'Monthly visits (fair-use guide)', get: (p) => num(p.limits.monthlyVisits) },
   ] },
 ];
@@ -267,7 +267,7 @@ function Comparison({ currentId }: { currentId: PlanId | null }) {
 
 function ReviewModal({ id, current, interval, provider, usage, busy, onClose, onConfirm, paid }: { id: PlanId; current: { name: string; limits: Plan['limits']; priceZAR: number }; interval: BillingInterval; provider: Provider; usage: UsageSummary | null; busy: boolean; onClose: () => void; onConfirm: () => void; paid: boolean }) {
   const p = PLANS[id]; const cycle = planPrice(id, interval); const demo = repo.mode === 'demo';
-  const diffs: [string, string, string][] = [['Websites', num(current.limits.sites), num(p.limits.sites)], ['AI credits / month', num(current.limits.aiCreditsPerMonth), num(p.limits.aiCreditsPerMonth)], ['Media storage', mbText(current.limits.storageMB), mbText(p.limits.storageMB)], ['Custom domains', num(current.limits.customDomains), num(p.limits.customDomains)], ['Pages per site', num(current.limits.pagesPerSite), num(p.limits.pagesPerSite)]];
+  const diffs: [string, string, string][] = [['Websites', num(current.limits.sites), num(p.limits.sites)], ['AI credits / month', num(current.limits.aiCreditsPerMonth), num(p.limits.aiCreditsPerMonth)], ['Media storage', mbText(current.limits.storageMB), mbText(p.limits.storageMB)], ['Custom domains', num(current.limits.customDomains), num(p.limits.customDomains)], ['Pages per site', num(current.limits.pagesPerSite), num(p.limits.pagesPerSite)], ['Collaborators', collaboratorsText(current.limits.collaborators), collaboratorsText(p.limits.collaborators)]];
   const over: string[] = [];
   if (usage) { if (usage.sites > p.limits.sites) over.push(`${usage.sites} websites (this plan includes ${p.limits.sites})`); if (usage.storageMB > p.limits.storageMB) over.push(`${mbText(Math.round(usage.storageMB))} of media (this plan includes ${mbText(p.limits.storageMB)})`); if (usage.published > p.limits.publishedSites) over.push(`${usage.published} published sites (this plan includes ${p.limits.publishedSites})`); }
   const down = PLAN_ORDER.indexOf(id) < PLAN_ORDER.indexOf(PLAN_ORDER.find((x) => PLANS[x].name === current.name) ?? 'free');

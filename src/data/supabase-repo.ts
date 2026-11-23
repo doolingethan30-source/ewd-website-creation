@@ -347,7 +347,7 @@ export const supabaseRepo: Repo = {
     const owner = await uidOrThrow();
     const row = { id: uid('tm'), owner_id: owner, email: email.trim().toLowerCase(), role };
     const { data, error } = await supabase().from('team_members').insert(row).select().single();
-    if (error) fail(error.code === '23505' ? { message: 'That person is already on your team.' } : error);
+    if (error) fail(error.code === '23505' ? { message: 'That person is already on your team.' } : /collaborator/i.test(error.message) ? { message: error.message.replace(/^.*?(Your|Collaborators)/, '$1') } : error);
     return { id: data.id, email: data.email, role: data.role, status: data.status, invitedAt: data.invited_at };
   },
   async updateTeam(id, role) { const { error } = await supabase().from('team_members').update({ role }).eq('id', id); if (error) fail(error); },

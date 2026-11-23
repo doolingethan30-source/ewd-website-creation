@@ -210,9 +210,9 @@ export function initLanding(host, TR) {
   /* pricing */
   var P = [
     ['Free', 0, ['1 published website', 'yoursite.ewdmarketing.co.za with HTTPS', '40 AI credits a month', 'Forms, CRM and bookings'], false, 'Start free'],
-    ['Starter', 199, ['3 websites', '1 custom domain with SSL', '150 AI credits a month', 'Remove EWD branding'], false, 'Choose Starter'],
-    ['Pro', 449, ['10 websites', '10 custom domains', '600 AI credits a month', 'Online store, 200 products', 'Email campaigns and automations'], true, 'Choose Pro'],
-    ['Business', 1199, ['50 websites', '50 custom domains', '3,000 AI credits a month', 'Unlimited online store', 'Team roles and priority support'], false, 'Choose Business']
+    ['Starter', 199, ['3 websites', '1 custom domain with SSL', '150 AI credits a month', 'Remove EWD branding', '2 collaborators'], false, 'Choose Starter'],
+    ['Pro', 449, ['10 websites', '10 custom domains', '600 AI credits a month', 'Online store, 200 products', 'Email campaigns and automations', '5 collaborators'], true, 'Choose Pro'],
+    ['Business', 1199, ['50 websites', '50 custom domains', '3,000 AI credits a month', 'Unlimited online store', 'Unlimited collaborators, priority support'], false, 'Choose Business']
   ];
   var yearly = true, fmt = function (n) { return 'R' + n.toLocaleString('en-ZA').replace(/ /g, ' '); };
   function plans() {
