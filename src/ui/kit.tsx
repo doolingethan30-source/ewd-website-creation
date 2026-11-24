@@ -14,12 +14,12 @@ type Size = 'xs' | 'sm' | 'md' | 'lg';
  * important action on a screen (generate, publish, start building). No glows; depth comes from a 1px inner edge.
  */
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-denim-900 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_1px_2px_rgba(11,23,38,.2)] hover:bg-denim-800 dark:bg-salt dark:text-denim-950 dark:hover:bg-white',
-  navy: 'bg-denim-900 text-white shadow-[inset_0_1px_0_rgba(255,255,255,.08),0_1px_2px_rgba(11,23,38,.2)] hover:bg-denim-800 dark:bg-salt dark:text-denim-950 dark:hover:bg-white',
-  accent: 'bg-kumquat text-stealth shadow-[inset_0_1px_0_rgba(255,255,255,.22),0_1px_2px_rgba(185,87,12,.35)] hover:bg-kumquat-600',
-  secondary: 'bg-white text-ink border border-line shadow-[0_1px_2px_rgba(11,23,38,.04)] hover:border-line-strong hover:bg-salt-50 dark:bg-white/[.04] dark:text-salt dark:border-line-dark dark:hover:bg-white/[.07] dark:hover:border-line-dark-strong',
+  primary: 'lg-btn-primary text-white',
+  navy: 'lg-btn-primary text-white',
+  accent: 'lg-btn-accent text-stealth',
+  secondary: 'lg-btn-secondary text-ink',
   outline: 'border border-current/25 hover:bg-black/[.04] dark:hover:bg-white/[.06]',
-  ghost: 'text-ink-soft hover:bg-denim-900/[.05] hover:text-ink dark:text-denim-100 dark:hover:bg-white/[.06] dark:hover:text-white',
+  ghost: 'text-ink-soft hover:bg-white/70 hover:text-ink',
   danger: 'bg-red-600 text-white hover:bg-red-700 shadow-[inset_0_1px_0_rgba(255,255,255,.12)]',
 };
 const SIZES: Record<Size, string> = {
@@ -55,7 +55,7 @@ export const IconButton = ({ label, active, className, children, ...rest }: Butt
   </button>
 );
 
-const fieldBase = 'w-full rounded-lg border border-line bg-white px-3 text-[13.5px] text-ink shadow-[0_1px_2px_rgba(11,23,38,.03)] placeholder:text-ink-faint transition-[border-color,box-shadow] hover:border-line-strong focus:border-denim-400 focus:outline-none focus:ring-[3px] focus:ring-denim-500/[.12] disabled:bg-salt-50 disabled:text-ink-muted dark:border-line-dark dark:bg-white/[.03] dark:text-salt dark:placeholder:text-denim-300/50 dark:hover:border-line-dark-strong dark:focus:border-denim-300 dark:focus:ring-salt/10';
+const fieldBase = 'w-full rounded-lg border border-line-strong bg-white px-3 text-[13.5px] text-ink placeholder:text-ink-faint transition-[border-color,box-shadow] hover:border-ink-faint focus:border-ink focus:outline-none focus:ring-[3px] focus:ring-ink/[.08] disabled:bg-salt-50 disabled:text-ink-muted dark:border-line-dark dark:bg-white/[.03] dark:text-salt dark:placeholder:text-denim-300/50 dark:hover:border-line-dark-strong dark:focus:border-denim-300 dark:focus:ring-salt/10';
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(({ className, ...p }, ref) => <input ref={ref} className={cn(fieldBase, 'h-9', className)} {...p} />);
 Input.displayName = 'Input';
@@ -75,7 +75,7 @@ export function Label({ children, hint, htmlFor }: { children: ReactNode; hint?:
 
 export function Toggle({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label?: string }) {
   return (
-    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={cn('relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors', checked ? 'bg-denim-900 dark:bg-kumquat' : 'bg-salt-300 dark:bg-white/15')}>
+    <button type="button" role="switch" aria-checked={checked} aria-label={label} onClick={() => onChange(!checked)} className={cn('relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors', checked ? 'bg-ink' : 'bg-salt-300 shadow-[inset_0_1px_2px_rgba(10,13,12,.12)]')}>
       <span className={cn('inline-block h-3.5 w-3.5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.25)] transition-transform', checked ? 'translate-x-[16px]' : 'translate-x-0.5')} />
     </button>
   );
@@ -95,17 +95,16 @@ export function Badge({ children, tone = 'neutral', className, dot }: { children
 }
 
 export function Card({ children, className, ...rest }: { children: ReactNode; className?: string } & React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('rounded-2xl border border-line bg-white shadow-card dark:border-line-dark dark:bg-denim-900', className)} {...rest}>{children}</div>;
+  return <div className={cn('lg-card rounded-2xl dark:border-line-dark dark:bg-denim-900', className)} {...rest}>{children}</div>;
 }
 
 /** Page header used across the product: title, optional description, actions on the right. */
 export function PageHeader({ title, description, actions, eyebrow, className }: { title: ReactNode; description?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; className?: string }) {
   return (
-    <div className={cn('mb-8 flex flex-wrap items-end justify-between gap-4', className)}>
+    <div className={cn('mb-10 flex flex-wrap items-end justify-between gap-4', className)} data-eyebrow={typeof eyebrow === 'string' ? eyebrow : undefined}>
       <div className="min-w-0">
-        {eyebrow && <div className="t-eyebrow mb-2 text-ink-faint dark:text-denim-300">{eyebrow}</div>}
-        <h1 className="t-title text-ink dark:text-white">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-[14px] text-ink-muted dark:text-denim-300">{description}</p>}
+        <h1 className="text-[28px] font-semibold leading-[1.2] tracking-[-.025em] text-ink dark:text-white">{title}</h1>
+        {description && <p className="mt-2 max-w-2xl text-[15px] text-ink-muted dark:text-denim-300">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -120,9 +119,9 @@ export function SectionLabel({ children, action, className }: { children: ReactN
 /** Segmented control (exclusive options). */
 export function Segmented<T extends string>({ value, onChange, options, size = 'md', className, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; icon?: ReactNode; title?: string }[]; size?: 'sm' | 'md'; className?: string; label?: string }) {
   return (
-    <div role="group" aria-label={label} className={cn('inline-flex items-center gap-0.5 rounded-lg bg-denim-900/[.05] p-0.5 dark:bg-white/[.06]', className)}>
+    <div role="group" aria-label={label} className={cn('lg-pills inline-flex items-center gap-0.5 rounded-full p-[3px]', className)}>
       {options.map((o) => (
-        <button key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value} aria-label={o.title} title={o.title} className={cn('inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors', size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3 text-[13px]', value === o.value ? 'bg-white text-ink shadow-[0_1px_2px_rgba(11,23,38,.1),0_0_0_1px_rgba(11,23,38,.04)] dark:bg-white/[.12] dark:text-white dark:shadow-none' : 'text-ink-muted hover:text-ink dark:text-denim-300 dark:hover:text-white')}>
+        <button key={o.value} type="button" onClick={() => onChange(o.value)} aria-pressed={value === o.value} aria-label={o.title} title={o.title} className={cn('inline-flex items-center justify-center gap-1.5 rounded-full font-medium transition-colors', size === 'sm' ? 'h-7 px-2.5 text-xs' : 'h-8 px-3.5 text-[13px]', value === o.value ? 'lg-pill-on' : 'text-ink-muted hover:text-ink')}>
           {o.icon}{o.label}
         </button>
       ))}
@@ -146,8 +145,8 @@ export function Modal({ open, onClose, title, description, children, footer, wid
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-denim-950/45 animate-fade-up" style={{ animationDuration: '.18s' }} onClick={onClose} />
-      <div ref={ref} className={cn('relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-2xl bg-white shadow-pop animate-scale-in dark:bg-denim-900 dark:text-salt dark:ring-1 dark:ring-white/10', wide ? 'max-w-4xl' : 'max-w-lg')}>
+      <div className="lg-scrim absolute inset-0 animate-fade-up" style={{ animationDuration: '.18s' }} onClick={onClose} />
+      <div ref={ref} className={cn('lg-glass-strong lg-sheen relative flex max-h-[90vh] w-full flex-col overflow-hidden rounded-[20px] animate-scale-in', wide ? 'max-w-4xl' : 'max-w-lg')}>
         <div className="flex items-start justify-between gap-4 px-6 pb-4 pt-5">
           <div>
             <h2 className="text-[17px] font-semibold tracking-[-.015em] text-ink dark:text-white">{title}</h2>
@@ -156,7 +155,7 @@ export function Modal({ open, onClose, title, description, children, footer, wid
           <IconButton label="Close" onClick={onClose} className="-mr-2 -mt-1"><X className="h-4 w-4" /></IconButton>
         </div>
         <div className="overflow-y-auto px-6 pb-6">{children}</div>
-        {footer && <div className="flex justify-end gap-2 border-t border-line bg-salt-50/70 px-6 py-3 dark:border-line-dark dark:bg-white/[.02]">{footer}</div>}
+        {footer && <div className="flex justify-end gap-2 border-t border-black/[.06] px-6 py-3">{footer}</div>}
       </div>
     </div>
   );
@@ -182,9 +181,9 @@ export const toast = Object.assign((message: ReactNode) => useToasts.getState().
 export function Toaster() {
   const { items, drop } = useToasts();
   return (
-    <div className="pointer-events-none fixed bottom-4 left-1/2 z-[200] flex w-full max-w-sm -translate-x-1/2 flex-col gap-2 px-4" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[92px] left-1/2 z-[200] lg:bottom-4 flex w-full max-w-sm -translate-x-1/2 flex-col gap-2 px-4" aria-live="polite">
       {items.map((t) => (
-        <div key={t.id} onClick={() => drop(t.id)} className="pointer-events-auto flex items-start gap-2.5 rounded-xl bg-denim-950 px-4 py-3 text-[13.5px] text-white shadow-pop ring-1 ring-white/10 animate-fade-up dark:bg-denim-800">
+        <div key={t.id} onClick={() => drop(t.id)} className="lg-toast pointer-events-auto flex items-start gap-2.5 rounded-2xl px-4 py-3 text-[13.5px] text-white animate-fade-up">
           <span className={cn('mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full', t.tone === 'error' ? 'bg-red-400' : t.tone === 'success' ? 'bg-emerald-400' : 'bg-kumquat')} />
           <div className="leading-snug">{t.message}</div>
         </div>
@@ -233,8 +232,8 @@ export function Spinner({ className }: { className?: string }) {
 
 export function Empty({ icon, title, body, action }: { icon: ReactNode; title: string; body: string; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center rounded-2xl border border-dashed border-line-strong bg-white/40 px-6 py-14 text-center dark:border-line-dark-strong dark:bg-white/[.02]">
-      <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl border border-line bg-white text-ink-soft shadow-card dark:border-line-dark dark:bg-white/5 dark:text-denim-100 [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</div>
+    <div className="flex flex-col items-center rounded-2xl px-6 py-16 text-center">
+      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-full border border-line bg-white/70 text-ink-soft dark:border-line-dark dark:bg-white/5 dark:text-denim-100 [&_svg]:h-[18px] [&_svg]:w-[18px]">{icon}</div>
       <h3 className="t-heading text-ink dark:text-white">{title}</h3>
       <p className="mt-1 max-w-sm text-[13.5px] text-ink-muted dark:text-denim-300">{body}</p>
       {action && <div className="mt-5">{action}</div>}

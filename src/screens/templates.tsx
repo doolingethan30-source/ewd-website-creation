@@ -288,14 +288,13 @@ export function TemplatesScreen({ templateId }: { templateId?: string }) {
   ) : null;
 
   return (
-    <div className="min-h-screen bg-salt text-ink dark:bg-stealth dark:text-salt">
+    <div className="lg-ambient min-h-screen text-ink">
       <MarketingNav />
       <section className="grain relative isolate overflow-hidden border-b border-line bg-white pb-12 pt-28 dark:border-white/[.06] dark:bg-stealth">
         <LightField />
         <Particles className="hidden opacity-60 dark:block" density={0.5} />
         <div className="relative mx-auto max-w-7xl px-5">
-          <div className="t-eyebrow text-venom-ink">{list ? list.length : '50+'} professionally designed templates</div>
-          <h1 className="mt-4 max-w-3xl t-display text-[44px] text-chrome sm:text-[68px]">Start with a design <span className="italic text-venom-ink">you love.</span></h1>
+          <h1 className="max-w-3xl text-[38px] font-semibold leading-[1.08] tracking-[-.035em] text-ink sm:text-[52px]">Start with a design you love.</h1>
           <p className="mt-4 max-w-2xl text-lg text-ink-muted dark:text-denim-300">Every template is a complete, working website — real pages, bookings, stores and forms. Preview it, then make it yours in the editor or let AI adapt it to your business. {!user && 'No sign-up needed to start.'}</p>
           <div className="mt-8 flex max-w-2xl items-center gap-2 glass rounded-full p-1.5 shadow-metal transition focus-within:border-venom/50 focus-within:shadow-[0_0_0_4px_rgba(57,255,122,.12)]">
             <Search className="ml-3 h-5 w-5 shrink-0 text-ink-faint" />

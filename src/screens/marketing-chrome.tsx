@@ -15,7 +15,7 @@ export function MarketingNav({ dark }: { dark?: boolean }) {
   const onDark = dark && !scrolled && !open;
   const member = user && !user.isGuest;
   return (
-    <header className={cn('fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300', onDark ? 'border-b border-transparent' : 'border-b border-line bg-salt/80 backdrop-blur-xl backdrop-saturate-150 max-sm:bg-salt/95 dark:border-white/[.06] dark:bg-stealth/75 dark:max-sm:bg-stealth/95')}>
+    <header className={cn('fixed inset-x-0 top-0 z-50 transition-[background-color,border-color] duration-300', onDark ? 'border-b border-transparent' : 'lg-bar')}>
       <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-8 px-5 sm:px-8">
         <Link href="/" className={onDark ? 'text-white [&_span_span]:!text-stealth-200' : 'text-ink dark:text-white'}><Logo /></Link>
         <nav className="hidden items-center gap-0.5 md:flex" aria-label="Main">

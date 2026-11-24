@@ -51,11 +51,11 @@ export function SubTabs<T extends string>({ tabs, value, onChange }: { tabs: [T,
 
 export function Stat({ label, value, sub, icon }: { label: string; value: ReactNode; sub?: ReactNode; icon?: ReactNode }) {
   return (
-    <Card className="p-5">
-      <div className="flex items-center gap-2 text-xs font-medium text-ink-muted dark:text-denim-300 [&_svg]:h-3.5 [&_svg]:w-3.5 [&_svg]:text-ink-faint">{icon}{label}</div>
-      <div className="t-num mt-2.5 text-[26px] font-semibold leading-none tracking-[-.02em] text-ink dark:text-white">{value}</div>
-      {sub && <div className="mt-1.5 text-xs text-ink-faint">{sub}</div>}
-    </Card>
+    <div className="min-w-0 py-1">
+      <div className="flex items-center gap-2 text-[13px] text-ink-muted [&_svg]:hidden">{icon}{label}</div>
+      <div className="t-num mt-2 text-[30px] font-medium leading-none tracking-[-.03em] text-ink">{value}</div>
+      {sub && <div className="mt-2 truncate text-[12px] text-ink-faint">{sub}</div>}
+    </div>
   );
 }
 
@@ -114,7 +114,7 @@ export function Bars({ data, format = (n: number) => String(n), height = 160 }: 
     <div className="flex items-end gap-1" style={{ height }} role="img" aria-label={data.map((d) => `${d.label}: ${format(d.value)}`).join(', ')}>
       {data.map((d, i) => (
         <div key={i} className="group relative flex flex-1 flex-col items-center justify-end" style={{ height: '100%' }}>
-          <div className="w-full rounded-t-[3px] bg-denim-600/80 transition group-hover:bg-denim-700 dark:bg-denim-200/70 dark:group-hover:bg-denim-100" style={{ height: `${Math.max(2, (d.value / max) * 100)}%` }} />
+          <div className="w-full rounded-t-[3px] bg-ink/20 transition group-hover:bg-ink/40" style={{ height: `${Math.max(2, (d.value / max) * 100)}%` }} />
           <span className="pointer-events-none absolute -top-6 whitespace-nowrap rounded bg-denim-900 px-1.5 py-0.5 text-[10px] text-white opacity-0 group-hover:opacity-100">{d.label}: {format(d.value)}</span>
         </div>
       ))}

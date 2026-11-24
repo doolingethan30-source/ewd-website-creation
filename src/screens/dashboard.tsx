@@ -33,7 +33,7 @@ function SiteMenu({ site, onChange }: { site: Site; onChange: () => void }) {
     <div className="relative" ref={ref}>
       <button onClick={(e) => { e.preventDefault(); setOpen(!open); }} className="-mr-1.5 inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-faint hover:bg-denim-900/[.05] hover:text-ink dark:hover:bg-white/[.07] dark:hover:text-white" aria-label="Site actions"><MoreHorizontal className="h-4 w-4" /></button>
       {open && (
-        <div className="absolute right-0 top-9 z-20 w-48 rounded-xl bg-white p-1 shadow-pop animate-scale-in dark:bg-denim-850 dark:ring-1 dark:ring-white/10">
+        <div className="lg-glass-strong absolute right-0 top-9 z-20 w-48 rounded-[14px] p-1 animate-scale-in">
           <button className={item} onClick={() => nav.navigate(`/editor/${site.id}`)}><Pencil className="h-4 w-4" />Edit site</button>
           {site.status === 'published' && <button className={item} onClick={() => nav.navigate(`/s/${site.slug}`)}><ExternalLink className="h-4 w-4" />View live</button>}
           <button className={item} onClick={() => nav.navigate(`/dashboard/sites/${site.id}`)}><Settings className="h-4 w-4" />Business hub</button>
@@ -54,15 +54,10 @@ type View = 'grid' | 'list';
 const SUGGESTIONS = ['Family dentist with online bookings', 'Coffee shop and bakery menu', 'Wedding photographer portfolio', 'Plumbing company with quote form'];
 const readView = (): View => { try { return localStorage.getItem('ewd:sites-view') === 'list' ? 'list' : 'grid'; } catch { return 'grid'; } };
 
-function Meter({ value, max, className }: { value: number; max: number; className?: string }) {
-  const pct = max > 0 ? Math.min(100, Math.round((value / max) * 100)) : 0;
-  return <div className={cn('h-1 overflow-hidden rounded-full bg-stealth-900/[.07] dark:bg-white/[.08]', className)} role="progressbar" aria-valuenow={value} aria-valuemin={0} aria-valuemax={max}><div className={cn('h-full rounded-full transition-[width] duration-700 ease-out', pct >= 90 ? 'bg-amber-500' : 'bg-venom-600 dark:bg-venom')} style={{ width: `${pct}%` }} /></div>;
-}
-
 function StatusPill({ live, className }: { live: boolean; className?: string }) {
   return (
-    <span className={cn('inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11px] font-medium backdrop-blur-md', live ? 'bg-stealth/80 text-venom ring-1 ring-venom/30' : 'bg-stealth/70 text-stealth-200 ring-1 ring-white/10', className)}>
-      <span className={cn('h-1.5 w-1.5 rounded-full', live ? 'bg-venom shadow-[0_0_8px_#39FF7A]' : 'bg-stealth-300')} />{live ? 'Live' : 'Draft'}
+    <span className={cn('lg-glass inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-medium', live ? 'text-venom-ink' : 'text-ink-muted', className)}>
+      <span className={cn('h-1.5 w-1.5 rounded-full', live ? 'bg-venom-700' : 'bg-ink-faint')} />{live ? 'Live' : 'Draft'}
     </span>
   );
 }
@@ -94,16 +89,12 @@ function DashboardInner() {
     { label: 'AI credits', value: `${user?.aiCreditsUsed ?? 0}`, note: `of ${credits} this month`, icon: Sparkles, meter: [user?.aiCreditsUsed ?? 0, credits] },
   ];
   return (
-    <DashboardLayout title="Websites" guestNotice={false} actions={<Button size="sm" onClick={() => nav.navigate('/new')} icon={<Plus className="h-4 w-4" />}>New site</Button>}>
+    <DashboardLayout title="Websites" guestNotice={false}>
       {/* Header */}
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+      <header className="mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <div className="t-eyebrow mb-2.5 flex items-center gap-2 text-ink-faint dark:text-stealth-300"><span className="h-px w-5 bg-venom-600 dark:bg-venom" />{new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })}</div>
-          <h1 className="text-[28px] font-semibold leading-[1.1] tracking-[-.03em] text-ink dark:text-white sm:text-[32px]">{`Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}${first ? `, ${first}` : ''}`}</h1>
-          <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-ink-muted dark:text-stealth-300">{sites?.length ? `You have ${sites.length} website${sites.length > 1 ? 's' : ''}${live ? `, ${live} live` : ''}. Pick up where you left off or start something new.` : 'Let’s create your first website. It only takes a minute.'}</p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="secondary" size="sm" onClick={() => nav.navigate('/templates')} icon={<LayoutTemplate className="h-4 w-4" />}>Templates</Button>
+          <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-.025em] text-ink dark:text-white sm:text-[30px]">{`Good ${hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening'}${first ? `, ${first}` : ''}`}</h1>
+          <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted dark:text-stealth-300">{sites?.length ? `You have ${sites.length} website${sites.length > 1 ? 's' : ''}${live ? `, ${live} live` : ''}. Pick up where you left off or start something new.` : 'Let’s create your first website. It only takes a minute.'}</p>
         </div>
       </header>
 
@@ -117,34 +108,32 @@ function DashboardInner() {
       )}
 
       {/* Stats */}
-      <section aria-label="Overview" className="mb-8 grid grid-cols-2 overflow-hidden rounded-2xl border border-line bg-white shadow-card dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:shadow-none lg:grid-cols-4">
-        {stats.map((s, k) => (
-          <div key={s.label} className={cn('group relative p-4 sm:p-5', k % 2 === 1 && 'border-l border-line dark:border-white/[.07]', k > 1 && 'border-t border-line dark:border-white/[.07] lg:border-t-0', k > 0 && 'lg:border-l lg:border-line lg:dark:border-white/[.07]')}>
-            <div className="flex items-center justify-between text-ink-faint dark:text-stealth-300"><span className="text-[12px] font-medium">{s.label}</span><s.icon className="h-3.5 w-3.5 transition-colors group-hover:text-venom-700 dark:group-hover:text-venom" /></div>
-            <div className="t-num mt-3 text-[28px] font-semibold leading-none tracking-[-.03em] text-ink dark:text-white">{s.value}</div>
-            {s.meter ? <Meter value={s.meter[0]} max={s.meter[1]} className="mt-3" /> : <div className="mt-3 h-1" />}
-            <div className="mt-2 truncate text-[11.5px] text-ink-faint dark:text-stealth-400">{s.note}</div>
+      <section aria-label="Overview" className="mb-10 grid grid-cols-2 gap-x-6 gap-y-7 border-b border-black/[.06] pb-9 lg:grid-cols-4">
+        {stats.map((s) => (
+          <div key={s.label} className="min-w-0">
+            <div className="text-[13px] text-ink-muted">{s.label}</div>
+            <div className="t-num mt-2 text-[30px] font-medium leading-none tracking-[-.03em] text-ink">{s.value}</div>
+            <div className="mt-2 truncate text-[12px] text-ink-faint">{s.note}</div>
           </div>
         ))}
       </section>
 
       {/* AI generate */}
-      <form className="relative mb-12 overflow-hidden rounded-2xl border border-stealth-800 bg-stealth p-5 text-white shadow-pop sm:p-7" onSubmit={(e) => { e.preventDefault(); submit(prompt); }}>
-        <div aria-hidden className="pointer-events-none absolute inset-0 opacity-[.5] [background-image:linear-gradient(rgba(255,255,255,.04)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,.04)_1px,transparent_1px)] [background-size:36px_36px] [mask-image:radial-gradient(ellipse_at_top_right,#000,transparent_70%)]" />
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-32 h-72 w-72 rounded-full bg-venom/20 blur-[90px] max-sm:hidden" />
+      <form className="relative mb-12" onSubmit={(e) => { e.preventDefault(); submit(prompt); }}>
         <div className="relative">
-          <div className="flex flex-wrap items-center gap-2.5"><span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-venom/10 text-venom ring-1 ring-venom/25"><Sparkles className="h-3.5 w-3.5" /></span><h2 className="text-[17px] font-semibold tracking-[-.015em]">Generate a website with AI</h2></div>
-          <p className="mt-1.5 max-w-lg text-[13px] text-stealth-300">Describe the business, the town and the pages you need. We’ll design, write and lay it out in about a minute.</p>
+          <div className="flex flex-wrap items-center gap-2"><Sparkles className="h-4 w-4 text-ink" strokeWidth={1.75} /><h2 className="text-[16px] font-semibold tracking-[-.01em] text-ink">Generate a website with AI</h2></div>
+          <p className="mt-1.5 max-w-lg text-[14px] text-ink-muted">Describe the business, the town and the pages you need. We’ll design, write and lay it out in about a minute.</p>
           <div className="mt-5 flex flex-col gap-2 sm:flex-row">
             <label className="group relative flex-1">
               <span className="sr-only">Describe a new website</span>
-              <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. A dentist in Bloemfontein" className="h-12 w-full rounded-xl border border-white/10 bg-white/[.05] px-4 text-[14.5px] text-white placeholder:text-stealth-400 transition focus:border-venom/60 focus:bg-white/[.07] focus:outline-none focus:ring-[3px] focus:ring-venom/15" />
+              <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="e.g. A dentist in Bloemfontein" className="lg-glass h-12 w-full rounded-xl px-4 text-[14.5px] text-ink placeholder:text-ink-faint transition focus:outline-none focus:ring-[1.5px] focus:ring-ink/60" />
             </label>
-            <button type="submit" className="group inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-venom px-6 text-[14px] font-semibold text-stealth shadow-[0_0_0_1px_rgba(57,255,122,.5),0_8px_28px_-6px_rgba(57,255,122,.45)] transition hover:bg-venom-300 hover:shadow-[0_0_0_1px_rgba(57,255,122,.7),0_10px_34px_-6px_rgba(57,255,122,.6)] active:scale-[.98]">Generate<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
+            <button type="submit" className="lg-btn-primary group inline-flex h-12 items-center justify-center gap-2 rounded-xl px-6 text-[14px] font-medium text-white transition active:scale-[.98]">Generate<ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" /></button>
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-[11.5px] text-stealth-400">Try</span>
-            {SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => setPrompt(s)} className="rounded-full border border-white/10 bg-white/[.03] px-3 py-1 text-[12px] text-stealth-200 transition hover:border-venom/40 hover:bg-venom/[.07] hover:text-white">{s}</button>)}
+            <span className="text-[12px] text-ink-faint">Try</span>
+            {SUGGESTIONS.map((s) => <button key={s} type="button" onClick={() => setPrompt(s)} className="lg-btn-secondary rounded-full px-3 py-1 text-[12.5px] text-ink-soft transition hover:text-ink">{s}</button>)}
+            <Link href="/templates" className="ml-auto inline-flex items-center gap-1.5 text-[13px] font-medium text-venom-ink hover:underline"><LayoutTemplate className="h-3.5 w-3.5" />Or start from a template</Link>
           </div>
         </div>
       </form>
@@ -166,11 +155,11 @@ function DashboardInner() {
       ) : view === 'grid' ? (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
           {shown.map((s) => (
-            <article key={s.id} className="group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition duration-300 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-pop dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:hover:border-venom/30 dark:hover:shadow-[0_20px_50px_-24px_rgba(57,255,122,.25)]">
-              <Link href={`/editor/${s.id}`} className="relative block overflow-hidden border-b border-line bg-salt-50 dark:border-white/[.07]" aria-label={`Edit ${s.name}`}>
+            <article key={s.id} className="lg-card group flex flex-col overflow-hidden rounded-2xl transition duration-300 hover:shadow-[0_12px_32px_-18px_rgba(16,24,20,.25)]">
+              <Link href={`/editor/${s.id}`} className="relative block overflow-hidden border-b border-black/[.05] bg-salt-50" aria-label={`Edit ${s.name}`}>
                 <div className="transition-transform duration-500 ease-out group-hover:scale-[1.025]"><SiteThumb site={s} scale={0.28} height={196} /></div>
                 <span className="absolute left-3 top-3"><StatusPill live={s.status === 'published'} /></span>
-                <span className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-stealth/55 via-transparent to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-md:hidden"><span className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-venom px-3 text-[12.5px] font-semibold text-stealth"><Pencil className="h-3.5 w-3.5" />Open editor</span></span>
+                <span className="absolute inset-0 flex items-end justify-end bg-gradient-to-t from-stealth/55 via-transparent to-transparent p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-md:hidden"><span className="lg-btn-primary inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12.5px] font-medium text-white"><Pencil className="h-3.5 w-3.5" />Open editor</span></span>
               </Link>
               <div className="flex items-start gap-3 px-4 pb-3 pt-4">
                 <div className="min-w-0 flex-1">
@@ -179,7 +168,7 @@ function DashboardInner() {
                 </div>
                 <SiteMenu site={s} onChange={reload} />
               </div>
-              <div className="mt-auto flex items-center gap-1.5 border-t border-line px-3 py-2.5 dark:border-white/[.07]">
+              <div className="mt-auto flex items-center gap-1.5 border-t border-black/[.05] px-3 py-2.5">
                 <span className="mr-auto truncate pl-1 text-[11.5px] text-ink-faint dark:text-stealth-400">Edited {timeAgo(s.updatedAt)} · {s.pages.length} page{s.pages.length === 1 ? '' : 's'}</span>
                 <Button size="xs" variant="ghost" onClick={() => nav.navigate(`/dashboard/sites/${s.id}`)} icon={<BarChart3 className="h-3.5 w-3.5" />}>Business</Button>
                 <Button size="xs" variant="secondary" onClick={() => nav.navigate(`/editor/${s.id}`)} icon={<Pencil className="h-3.5 w-3.5" />}>Edit</Button>
@@ -192,7 +181,7 @@ function DashboardInner() {
           </button>
         </div>
       ) : (
-        <div className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-card dark:divide-white/[.07] dark:border-white/[.08] dark:bg-[#111513] dark:shadow-none">
+        <div className="lg-card divide-y divide-black/[.05] overflow-hidden rounded-2xl">
           {shown.map((s) => (
             <div key={s.id} className="group flex items-center gap-3 px-3 py-3 transition-colors hover:bg-salt-50 dark:hover:bg-white/[.025] sm:gap-4 sm:px-4">
               <Link href={`/editor/${s.id}`} className="relative hidden h-14 w-24 shrink-0 overflow-hidden rounded-lg border border-line bg-salt-50 dark:border-white/[.08] sm:block" aria-label={`Edit ${s.name}`}><SiteThumb site={s} scale={0.075} height={56} /></Link>
@@ -281,7 +270,7 @@ function SiteDetailInner({ siteId }: { siteId: string }) {
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card className="p-6"><h3 className="mb-4 font-semibold">Traffic</h3>{stats ? (stats.views ? <Chart data={stats.series} /> : <p className="py-12 text-center text-sm text-ink-faint">{site.status === 'published' ? 'No visits yet — share your link to get started!' : 'Publish your site to start collecting analytics.'}</p>) : <Spinner />}</Card>
-        <Card className="p-6"><h3 className="mb-4 font-semibold">Top pages</h3>{stats?.topPages.length ? <ul className="space-y-3">{stats.topPages.map((p) => <li key={p.path}><div className="flex justify-between text-sm"><span className="truncate">{p.path}</span><b>{p.views}</b></div><div className="mt-1 h-1.5 rounded-full bg-salt dark:bg-denim-800"><div className="h-full rounded-full bg-denim dark:bg-denim-300" style={{ width: `${(p.views / stats.topPages[0].views) * 100}%` }} /></div></li>)}</ul> : <p className="text-sm text-ink-faint">No data yet.</p>}</Card>
+        <Card className="p-6"><h3 className="mb-4 font-semibold">Top pages</h3>{stats?.topPages.length ? <ul className="space-y-3">{stats.topPages.map((p) => <li key={p.path}><div className="flex justify-between text-sm"><span className="truncate">{p.path}</span><b>{p.views}</b></div><div className="mt-1.5 h-1"><div className="h-full rounded-full bg-ink/20" style={{ width: `${(p.views / stats.topPages[0].views) * 100}%` }} /></div></li>)}</ul> : <p className="text-sm text-ink-faint">No data yet.</p>}</Card>
       </div>
       <DomainCard site={site} onChange={setSite} />
       <Card className="mt-6 p-6">

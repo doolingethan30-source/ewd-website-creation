@@ -77,11 +77,10 @@ export function HelpScreen() {
     return TOPICS.map((t) => ({ ...t, articles: t.articles.filter((a) => words.every((w) => `${a.q} ${a.keywords}`.toLowerCase().includes(w))) })).filter((t) => t.articles.length);
   }, [q]);
   return (
-    <div className="min-h-screen bg-salt text-ink dark:bg-denim-950 dark:text-salt">
+    <div className="lg-ambient min-h-screen text-ink">
       <MarketingNav />
       <main className="mx-auto max-w-[860px] px-5 pb-24 pt-32 sm:px-8" data-testid="help-centre">
-        <p className="t-eyebrow text-venom-ink">Help centre</p>
-        <h1 className="t-display mt-3 text-[40px] leading-tight sm:text-[52px]">How can we help?</h1>
+        <h1 className="t-display text-[40px] leading-tight sm:text-[52px]">How can we help?</h1>
         <div className="relative mt-6">
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search — try “domain”, “payfast” or “bookings”" aria-label="Search help" className="h-12 w-full rounded-full border border-line bg-white pl-11 pr-11 text-[15px] outline-none focus:border-venom/60 dark:border-white/10 dark:bg-white/5" />

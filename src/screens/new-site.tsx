@@ -155,7 +155,7 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
     const max = limitsFor(user).sites;
     const first = limitGate.sites[0];
     return (
-      <div className="flex min-h-screen items-center justify-center bg-salt px-6 dark:bg-denim-950">
+      <div className="flex min-h-screen items-center justify-center lg-ambient px-6">
         <div className="w-full max-w-lg rounded-3xl border border-line bg-white p-8 text-center shadow-lift dark:border-line-dark dark:bg-denim-900" data-testid="site-limit">
           <Logo className="mx-auto mb-6 justify-center text-ink dark:text-white" />
           <h1 className="t-display text-[30px] leading-tight">You’ve used your {max === 1 ? 'website' : `${max} websites`}</h1>
@@ -173,7 +173,7 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
 
   if (existing && !generating) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-salt px-6 dark:bg-denim-950">
+      <div className="flex min-h-screen items-center justify-center lg-ambient px-6">
         <div className="w-full max-w-lg rounded-3xl border border-line bg-white p-8 text-center shadow-lift dark:border-line-dark dark:bg-denim-900" data-testid="guest-resume">
           <Logo className="mx-auto mb-6 justify-center text-ink dark:text-white" />
           <h1 className="t-display text-[32px] leading-tight">Your project is safe</h1>
@@ -191,7 +191,7 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
   if (generating) return <GeneratingScreen prompt={job?.prompt ?? prompt} job={job} progress={progress} error={genError} onRetry={() => { const j = loadJob(); if (j) generate(j); }} onUpgrade={() => nav.navigate('/dashboard/billing')} onReplace={async () => { const sites = await repo.listSites().catch(() => [] as Site[]); if (await replaceExisting(sites)) { const j = loadJob(); if (j) generate(j); } }} onCancel={() => { saveJob(null); setGenerating(false); setGenError(''); }} />;
 
   return (
-    <div className="min-h-screen bg-salt text-ink dark:bg-denim-950 dark:text-salt">
+    <div className="lg-ambient min-h-screen text-ink">
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b border-line/70 bg-salt/85 px-5 backdrop-blur sm:px-8 dark:border-white/[.06] dark:bg-stealth/85">
         <button onClick={() => nav.navigate('/dashboard')} className="flex items-center gap-2 text-sm text-ink-muted transition hover:text-ink dark:hover:text-white"><ArrowLeft className="h-4 w-4" /><span className="max-sm:sr-only">Dashboard</span></button>
         <Logo className="text-ink dark:text-white" />
@@ -200,8 +200,7 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
       <main className={cn('mx-auto px-5 pb-20 pt-10 sm:pt-14', mode === 'ai' ? 'max-w-6xl' : 'max-w-5xl')}>
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
           <div className="min-w-0">
-            <div className="t-eyebrow mb-2.5 flex items-center gap-2 text-ink-faint dark:text-denim-300"><span className="h-px w-5 bg-kumquat-700 dark:bg-kumquat" />New website</div>
-            <h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-.03em] sm:text-[38px]">What are we building today?</h1>
+                        <h1 className="text-[30px] font-semibold leading-[1.1] tracking-[-.03em] sm:text-[38px]">What are we building today?</h1>
             <p className="mt-2.5 max-w-lg text-[14.5px] leading-relaxed text-ink-muted dark:text-denim-300">Describe it and AI designs and writes it, start from a template, or begin blank. Every option gives you a fully editable site.</p>
           </div>
           <div className="inline-flex w-full rounded-xl bg-denim-900/[.05] p-0.5 sm:w-auto dark:bg-white/[.06]" role="tablist" aria-label="How to start">

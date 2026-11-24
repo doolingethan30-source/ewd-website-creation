@@ -167,7 +167,7 @@ function Editor({ siteId }: { siteId: string }) {
     return (
       <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragType(null)}>
         <div className="flex h-[100dvh] flex-col overflow-hidden bg-salt-200/60 text-ink dark:bg-[#070908] dark:text-salt" data-testid="phone-editor">
-          <header className="relative z-40 flex h-[54px] shrink-0 items-center gap-0.5 border-b border-line bg-white pl-1 pr-2 dark:border-white/[.07] dark:bg-[#0B0E0D]">
+          <header className="lg-bar relative z-40 flex h-[54px] shrink-0 items-center gap-0.5 pl-1 pr-2">
             <button className={icon} aria-label="Back to dashboard" onClick={() => nav.navigate('/dashboard')}><ArrowLeft className="h-5 w-5" strokeWidth={1.7} /></button>
             <div className="relative min-w-0 flex-1 pl-0.5">
               <button onClick={() => setPageMenu(!pageMenu)} className="block w-full min-w-0 text-left" aria-expanded={pageMenu} aria-label="Change page">
@@ -175,7 +175,7 @@ function Editor({ siteId }: { siteId: string }) {
                 <span className={cn('block truncate text-[11.5px] leading-tight', saveState === 'error' ? 'text-red-500' : 'text-ink-faint')}>{site.name} · {status}</span>
               </button>
               {pageMenu && (
-                <div className="absolute left-0 top-11 z-50 w-60 rounded-xl border border-line bg-white p-1.5 shadow-[0_16px_40px_-16px_rgba(10,13,12,.45)] animate-scale-in dark:border-white/10 dark:bg-[#151A18]">
+                <div className="lg-glass-strong absolute left-0 top-11 z-50 w-60 rounded-[14px] p-1.5 animate-scale-in">
                   {site.pages.map((p) => <button key={p.id} onClick={() => { setPage(p.id); setPageMenu(false); }} className={cn('flex h-11 w-full items-center justify-between rounded-lg px-3 text-left text-[14px] active:bg-stealth-900/[.05] dark:active:bg-white/[.06]', p.id === pageId ? 'font-semibold text-ink dark:text-white' : 'text-ink-soft dark:text-stealth-100')}>{p.title}<span className="text-xs text-ink-faint">{p.path}</span></button>)}
                   <button onClick={() => { setSheet({ kind: 'panel', id: 'pages' }); setPageMenu(false); }} className="flex h-11 w-full items-center rounded-lg px-3 text-left text-[14px] text-venom-ink active:bg-stealth-900/[.05] dark:text-venom">Manage pages</button>
                 </div>
@@ -216,7 +216,7 @@ function Editor({ siteId }: { siteId: string }) {
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragStart={onDragStart} onDragEnd={onDragEnd} onDragCancel={() => setDragType(null)}>
       <div className="flex h-screen flex-col overflow-hidden bg-salt-200/60 text-ink dark:bg-denim-950 dark:text-salt">
         {/* Top bar */}
-        <header className="relative z-40 flex h-14 shrink-0 items-center gap-2 border-b border-line bg-white px-2 dark:border-line-dark dark:bg-denim-900 sm:px-3">
+        <header className="lg-glass-strong lg-sheen relative z-40 mx-2 mb-1 mt-2 flex h-[52px] shrink-0 items-center gap-2 rounded-2xl px-2 sm:px-3">
           <IconButton label="Back to dashboard" onClick={() => nav.navigate('/dashboard')}><ArrowLeft className="h-4 w-4" /></IconButton>
           <Link href="/dashboard" className="hidden lg:block"><Logo className="text-ink dark:text-white [&>span>span]:hidden" /></Link>
           <div className="mx-1 hidden h-6 w-px bg-denim-100 dark:bg-denim-700 lg:block" />
@@ -225,7 +225,7 @@ function Editor({ siteId }: { siteId: string }) {
             <div className="relative">
               <button onClick={() => setPageMenu(!pageMenu)} className="flex items-center gap-1 text-xs text-ink-faint hover:text-ink-soft dark:hover:text-salt">{page.title} <span className="opacity-60">{page.path}</span><ChevronDown className="h-3 w-3" /></button>
               {pageMenu && (
-                <div className="absolute left-0 top-6 z-50 w-56 rounded-xl border border-line bg-white p-1 shadow-lift animate-scale-in dark:border-line-dark-strong dark:bg-denim-800" onMouseLeave={() => setPageMenu(false)}>
+                <div className="lg-glass-strong absolute left-0 top-6 z-50 w-56 rounded-[14px] p-1 animate-scale-in" onMouseLeave={() => setPageMenu(false)}>
                   {site.pages.map((p) => <button key={p.id} onClick={() => { setPage(p.id); setPageMenu(false); }} className={cn('flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-sm hover:bg-salt dark:hover:bg-denim-700', p.id === pageId && 'font-semibold')}>{p.title}<span className="text-xs text-ink-faint">{p.path}</span></button>)}
                   <button onClick={() => { setPanel('pages'); setPageMenu(false); }} className="w-full rounded-lg px-3 py-2 text-left text-sm text-ink hover:bg-salt dark:text-salt dark:hover:bg-denim-800">Manage pages…</button>
                 </div>

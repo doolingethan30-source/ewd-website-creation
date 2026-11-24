@@ -102,9 +102,8 @@ function BillingWorkspace() {
   return (
     <div>
       <header className="mb-8">
-        <div className="t-eyebrow mb-2.5 flex items-center gap-2 text-ink-faint dark:text-denim-300"><span className="h-px w-5 bg-kumquat-700 dark:bg-kumquat" />Account</div>
-        <h1 className="text-[28px] font-semibold leading-[1.1] tracking-[-.03em] sm:text-[32px]">Plan &amp; billing</h1>
-        <p className="mt-2 max-w-xl text-[14px] leading-relaxed text-ink-muted dark:text-denim-300">Your plan, usage and payment details. Upgrade, downgrade or cancel at any time.</p>
+                <h1 className="text-[28px] font-semibold leading-[1.15] tracking-[-.025em] sm:text-[30px]">Plan &amp; billing</h1>
+        <p className="mt-2 max-w-xl text-[15px] leading-relaxed text-ink-muted dark:text-denim-300">Your plan, usage and payment details. Upgrade, downgrade or cancel at any time.</p>
       </header>
 
       {returned === 'success' && <Callout tone="ok" title="Payment received" onClose={() => setReturned(null)}>Your plan updates as soon as {activeProvider ? PROVIDER_NAME[activeProvider] : env.billingProvider === 'paystack' ? 'Paystack' : 'PayFast'} confirms it — usually within a minute. This page refreshes automatically; you can also <button className="font-semibold underline underline-offset-2" onClick={() => refresh()}>check now</button>.</Callout>}
@@ -113,8 +112,7 @@ function BillingWorkspace() {
       {welcomeLive && <WelcomeBanner state={welcome!} onClaim={claim} />}
 
       {/* Overview */}
-      <section aria-label="Subscription overview" className="relative mb-10 overflow-hidden rounded-2xl border border-line bg-white shadow-card dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:shadow-none" data-testid="billing-overview">
-        <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-kumquat/10 blur-[80px]" />
+      <section aria-label="Subscription overview" className="lg-card relative mb-10 overflow-hidden rounded-2xl" data-testid="billing-overview">
         <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5"><span className={eyebrow}>Current plan</span><span className={cn('inline-flex h-5 items-center gap-1.5 rounded-md px-1.5 text-[11px] font-medium ring-1 ring-inset', tone === 'ok' ? 'bg-emerald-600/[.08] text-emerald-800 ring-emerald-700/15 dark:bg-kumquat/10 dark:text-kumquat dark:ring-kumquat/25' : tone === 'warn' ? 'bg-amber-500/10 text-amber-800 ring-amber-600/15 dark:text-amber-200 dark:ring-amber-400/20' : 'bg-denim-900/[.05] text-ink-soft ring-denim-900/[.06] dark:bg-white/[.07] dark:text-denim-100 dark:ring-white/[.06]')}><span className={cn('h-1.5 w-1.5 rounded-full', tone === 'ok' ? 'bg-emerald-500 dark:bg-kumquat' : tone === 'warn' ? 'bg-amber-500' : 'bg-ink-faint')} />{statusLabel}</span></div>
@@ -232,7 +230,7 @@ function UsageSection({ usage, guest, plan }: { usage: UsageSummary | null; gues
           return (
             <div key={r.label}>
               <div className="flex items-baseline justify-between gap-3 text-[13px]"><span className="font-medium text-ink-soft dark:text-denim-100">{r.label}</span><span className="t-num text-ink-muted dark:text-denim-300">{r.fmt(r.used)} / {r.limit > 0 ? r.fmt(r.limit) : r.limit === 0 ? 'account needed' : '∞'}</span></div>
-              <div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-denim-900/[.07] dark:bg-white/[.08]" role="progressbar" aria-label={r.label} aria-valuenow={r.used} aria-valuemin={0} aria-valuemax={r.limit || undefined}><div className={cn('h-full rounded-full transition-[width] duration-700 ease-out', pct >= 90 ? 'bg-red-500' : pct >= 70 ? 'bg-amber-500' : 'bg-kumquat-600 dark:bg-kumquat')} style={{ width: `${pct}%` }} /></div>
+              <div className="mt-2.5 h-1 overflow-hidden rounded-full" role="progressbar" aria-label={r.label} aria-valuenow={r.used} aria-valuemin={0} aria-valuemax={r.limit || undefined}><div className={cn('h-full rounded-full transition-[width] duration-700 ease-out', pct >= 90 ? 'bg-red-500' : pct >= 70 ? 'bg-amber-500' : 'bg-ink/25')} style={{ width: `${pct}%` }} /></div>
               {r.hint && <div className="mt-1.5 text-[11.5px] leading-snug text-ink-faint dark:text-denim-400">{r.hint}</div>}
             </div>
           );

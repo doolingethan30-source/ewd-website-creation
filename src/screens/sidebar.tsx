@@ -134,7 +134,7 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onNavigate, mobil
   return (
     <div className="flex h-full flex-col">
       {/* Brand + collapse — same height as the top bar so the hairlines line up */}
-      <div className={cn('flex h-14 shrink-0 items-center border-b border-line dark:border-white/[.06]', collapsed ? 'justify-center px-2' : 'justify-between pl-4 pr-2.5')}>
+      <div className={cn('flex h-14 shrink-0 items-center', collapsed ? 'justify-center px-2' : 'justify-between pl-4 pr-2.5')}>
         <Link href="/dashboard" onClick={onNavigate} className="flex min-w-0 items-center gap-2.5 rounded-md text-ink outline-none focus-visible:ring-2 focus-visible:ring-venom/60 dark:text-white" aria-label="EWD dashboard">
           <LogoMark size={28} />
           {!collapsed && <span className="truncate text-[14px] font-semibold tracking-[-.01em]">EWD<span className="ml-1.5 font-normal text-ink-muted dark:text-stealth-300">Website Creation</span></span>}
@@ -145,13 +145,13 @@ export function Sidebar({ collapsed = false, onToggleCollapse, onNavigate, mobil
 
       {/* Primary action + search */}
       <div className={cn('shrink-0 space-y-2 pt-3', collapsed ? 'px-2' : 'px-3')}>
-        <button onClick={() => go('/new')} title={collapsed ? 'New website' : undefined} className={cn('flex h-9 w-full items-center gap-2 rounded-lg bg-venom text-[13px] font-semibold text-stealth outline-none transition-[background-color,transform] duration-150 hover:bg-venom-400 focus-visible:ring-2 focus-visible:ring-venom/60 focus-visible:ring-offset-2 focus-visible:ring-offset-salt-50 active:scale-[.985] dark:focus-visible:ring-offset-stealth', collapsed ? 'justify-center' : 'px-3')}>
+        <button onClick={() => go('/new')} title={collapsed ? 'New website' : undefined} className={cn('lg-btn-secondary flex h-9 w-full items-center gap-2 rounded-lg text-[13px] font-medium text-ink outline-none transition-[background-color,transform] duration-150 focus-visible:ring-2 focus-visible:ring-venom/60 active:scale-[.985]', collapsed ? 'justify-center' : 'px-3')}>
           <Plus className="h-4 w-4" strokeWidth={2.25} />{!collapsed && 'New website'}
         </button>
         {collapsed ? (
           <button onClick={() => { onToggleCollapse?.(); setTimeout(() => searchRef.current?.focus(), 220); }} className={cn('flex h-9 w-full items-center justify-center rounded-lg', ghost)} aria-label="Search navigation" title="Search (/)"><Search className="h-4 w-4" strokeWidth={1.75} /></button>
         ) : (
-          <label className="group/search flex h-9 items-center gap-2 rounded-lg border border-line bg-white px-2.5 transition-[border-color,box-shadow] duration-150 focus-within:border-stealth-900/30 focus-within:shadow-[0_0_0_3px_rgba(57,255,122,.14)] dark:border-white/[.08] dark:bg-white/[.03] dark:focus-within:border-venom/50">
+          <label className="group/search flex h-9 items-center gap-2 rounded-lg border border-transparent bg-black/[.035] px-2.5 transition-[border-color,box-shadow] duration-150 focus-within:border-stealth-900/30 focus-within:shadow-[0_0_0_3px_rgba(57,255,122,.14)] dark:border-white/[.08] dark:bg-white/[.03] dark:focus-within:border-venom/50">
             <Search className="h-3.5 w-3.5 shrink-0 text-ink-faint" strokeWidth={1.75} />
             <input ref={searchRef} value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search…" aria-label="Search navigation"
               onKeyDown={(e) => { if (e.key === 'Enter' && results[0]) go(results[0].href); if (e.key === 'Escape') { setQ(''); (e.target as HTMLInputElement).blur(); } }}
@@ -212,9 +212,9 @@ function NavItem({ item, active, collapsed, onClick }: { item: Item; active: boo
         onMouseEnter={show} onMouseLeave={() => setTip(null)} onFocus={show} onBlur={() => setTip(null)}
         className={cn('group/item relative flex h-8 items-center gap-2.5 rounded-md text-[13px] outline-none transition-colors duration-150 focus-visible:ring-2 focus-visible:ring-venom/60',
           collapsed ? 'justify-center' : 'px-2.5',
-          active ? 'bg-stealth-900/[.06] font-medium text-ink dark:bg-white/[.075] dark:text-white' : 'font-medium text-ink-muted hover:bg-stealth-900/[.04] hover:text-ink dark:text-stealth-300 dark:hover:bg-white/[.05] dark:hover:text-white')}>
+          active ? 'lg-nav-on font-medium text-ink' : 'font-medium text-ink-muted hover:bg-white/60 hover:text-ink')}>
         {/* active indicator: a thin accent bar on the edge */}
-        <span aria-hidden className={cn('absolute -left-3 top-1/2 w-[2px] -translate-y-1/2 rounded-r-full bg-venom-ink transition-[height,opacity] duration-200 dark:bg-venom', collapsed && '-left-2', active ? 'h-4 opacity-100' : 'h-0 opacity-0')} />
+        
         <I className={cn('h-4 w-4 shrink-0 transition-colors duration-150', active ? 'text-ink dark:text-white' : 'text-ink-faint group-hover/item:text-ink-soft dark:text-stealth-400 dark:group-hover/item:text-stealth-100')} strokeWidth={1.75} />
         {!collapsed && <span className="truncate">{item.label}</span>}
       </Link>
@@ -229,7 +229,7 @@ function NavItem({ item, active, collapsed, onClick }: { item: Item; active: boo
 function SiteSwitcher({ sites, siteId, onChange }: { sites: Site[]; siteId: string; onChange: (id: string) => void }) {
   const nav = useNav();
   return (
-    <label className="mx-0 mb-1.5 mt-0.5 flex h-8 items-center gap-2 rounded-md border border-line bg-white px-2.5 text-[12.5px] transition-colors focus-within:border-stealth-900/30 dark:border-white/[.08] dark:bg-white/[.03] dark:focus-within:border-venom/50">
+    <label className="lg-btn-secondary mx-0 mb-1.5 mt-0.5 flex h-8 items-center gap-2 rounded-md px-2.5 text-[12.5px] transition-colors focus-within:border-stealth-900/30 dark:border-white/[.08] dark:bg-white/[.03] dark:focus-within:border-venom/50">
       <Globe className="h-3.5 w-3.5 shrink-0 text-ink-faint" strokeWidth={1.75} />
       <span className="sr-only">Website</span>
       <select value={siteId} onChange={(e) => {
@@ -265,13 +265,13 @@ function CreditsCard({ collapsed }: { collapsed: boolean }) {
     </Link>
   );
   return (
-    <div className="mx-3 mb-3 rounded-lg border border-line bg-white p-3 dark:border-white/[.08] dark:bg-white/[.03]">
+    <div className="mx-3 mb-2 px-2.5 py-2">
       <div className="flex items-baseline justify-between gap-2">
         <span className="text-[12px] font-medium text-ink-soft dark:text-stealth-200">AI credits</span>
         <span className="text-[11px] text-ink-faint">{user.isGuest ? 'Guest' : plan.name}</span>
       </div>
-      <div className="t-num mt-1 text-[18px] font-semibold leading-none tracking-[-.02em] text-ink dark:text-white">{left}<span className="ml-1 text-[12px] font-normal tracking-normal text-ink-faint">of {total} left</span></div>
-      <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-stealth-900/[.08] dark:bg-white/10" role="progressbar" aria-label="AI credits used" aria-valuenow={used} aria-valuemin={0} aria-valuemax={total}><div className={cn('h-full rounded-full transition-[width] duration-700', low ? 'bg-amber-500' : 'bg-venom-ink dark:bg-venom')} style={{ width: `${pct}%` }} /></div>
+      <div className="t-num mt-1 text-[15px] font-semibold leading-none tracking-[-.01em] text-ink dark:text-white">{left}<span className="ml-1 text-[12px] font-normal tracking-normal text-ink-faint">of {total} left</span></div>
+      <div className="mt-2 h-1 overflow-hidden rounded-full bg-transparent" role="progressbar" aria-label="AI credits used" aria-valuenow={used} aria-valuemin={0} aria-valuemax={total}><div className={cn('h-full rounded-full transition-[width] duration-700', low ? 'bg-amber-500' : 'bg-ink/25')} style={{ width: `${pct}%` }} /></div>
       <div className="mt-2 flex items-center justify-between text-[11.5px]">
         <span className="text-ink-faint">{user.isGuest ? 'Guest allowance' : `Resets ${resets}`}</span>
         {user.isGuest ? <button onClick={() => openSignup({ reason: 'save' })} className="font-medium text-ink underline underline-offset-2 hover:text-ink-soft dark:text-white">Create account</button>
@@ -298,14 +298,14 @@ function ProfileBar({ collapsed, onSignOut }: { collapsed: boolean; onSignOut: (
   const row = 'flex h-8 w-full items-center gap-2.5 rounded-md px-2 text-[13px] text-ink-soft transition-colors duration-150 hover:bg-stealth-900/[.05] dark:text-stealth-100 dark:hover:bg-white/[.07]';
   const icon = 'h-4 w-4 text-ink-faint';
   return (
-    <div ref={ref} className={cn('relative shrink-0 border-t border-line dark:border-white/[.06]', collapsed ? 'flex justify-center py-2.5' : 'p-2')}>
+    <div ref={ref} className={cn('relative shrink-0 border-t border-black/[.05]', collapsed ? 'flex justify-center py-2.5' : 'p-2')}>
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" className={cn('flex w-full items-center gap-2.5 rounded-md text-left outline-none transition-colors duration-150 hover:bg-stealth-900/[.045] focus-visible:ring-2 focus-visible:ring-venom/60 dark:hover:bg-white/[.05]', collapsed ? 'w-auto justify-center p-1' : 'p-1.5')} title={collapsed ? name : undefined}>
         {avatar}
         {!collapsed && <span className="min-w-0 flex-1 leading-tight"><span className="block truncate text-[13px] font-medium text-ink dark:text-white">{name}</span><span className="block truncate text-[11.5px] text-ink-faint">{user.isGuest ? 'Not signed in' : user.email}</span></span>}
         {!collapsed && <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-ink-faint" />}
       </button>
       {open && (
-        <div role="menu" className={cn('absolute z-50 min-w-[220px] overflow-hidden rounded-lg border border-line bg-white p-1 shadow-pop animate-scale-in dark:border-white/10 dark:bg-stealth-850', collapsed ? 'bottom-2 left-full ml-2' : 'bottom-full left-2 right-2 mb-1.5')}>
+        <div role="menu" className={cn('lg-glass-strong absolute z-50 min-w-[220px] overflow-hidden rounded-[14px] p-1 animate-scale-in', collapsed ? 'bottom-2 left-full ml-2' : 'bottom-full left-2 right-2 mb-1.5')}>
           {!user.isGuest && <div className="px-2 pb-2 pt-1.5"><div className="truncate text-[13px] font-medium text-ink dark:text-white">{name}</div><div className="truncate text-[11.5px] text-ink-faint">{user.email}</div></div>}
           {!user.isGuest && <div className="-mx-1 mb-1 h-px bg-line dark:bg-white/[.07]" />}
           {user.isGuest ? <>

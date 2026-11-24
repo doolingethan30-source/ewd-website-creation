@@ -15,11 +15,10 @@ export const LEGAL = {
 
 function Page({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-salt text-ink dark:bg-denim-950 dark:text-salt">
+    <div className="lg-ambient min-h-screen text-ink">
       <MarketingNav />
       <main className="mx-auto max-w-[760px] px-5 pb-24 pt-32 sm:px-8">
-        <p className="t-eyebrow text-venom-ink">Legal</p>
-        <h1 className="t-display mt-3 text-[40px] leading-tight sm:text-[52px]">{title}</h1>
+        <h1 className="t-display text-[40px] leading-tight sm:text-[52px]">{title}</h1>
         <p className="mt-3 text-sm text-ink-faint dark:text-stealth-400">Last updated {LEGAL.updated}</p>
         <div className="mt-6 text-[16px] leading-relaxed text-ink-muted dark:text-stealth-300">{intro}</div>
         <div className="legal mt-10 space-y-9 text-[15.5px] leading-relaxed text-ink-muted dark:text-stealth-300 [&_h2]:mb-3 [&_h2]:text-[20px] [&_h2]:font-semibold [&_h2]:text-ink dark:[&_h2]:text-white [&_li]:mt-1.5 [&_ul]:list-disc [&_ul]:pl-5 [&_a]:underline [&_a]:underline-offset-2">{children}</div>

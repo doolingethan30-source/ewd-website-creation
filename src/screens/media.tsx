@@ -200,8 +200,7 @@ function MediaWorkspace() {
       {/* Header */}
       <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
-          <div className="t-eyebrow mb-2.5 flex items-center gap-2 text-ink-faint dark:text-denim-300"><span className="h-px w-5 bg-kumquat-700 dark:bg-kumquat" />Library</div>
-          <h1 className="text-[28px] font-semibold leading-[1.1] tracking-[-.03em] sm:text-[32px]">Media library</h1>
+                    <h1 className="text-[28px] font-semibold leading-[1.1] tracking-[-.03em] sm:text-[32px]">Media library</h1>
           <p className="mt-2 max-w-lg text-[14px] leading-relaxed text-ink-muted dark:text-denim-300">Upload once, use on every website you own. Files here appear in each site’s editor.</p>
         </div>
         <div className="flex w-full items-center gap-2 sm:w-auto">

@@ -109,8 +109,7 @@ export function PricingTable({ standalone }: { standalone?: boolean }) {
     <section className={cn('mx-auto max-w-[1200px] px-5 sm:px-8', standalone ? 'pb-28 pt-36' : 'py-28')}>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
-          <div className="t-eyebrow text-venom-ink">Pricing</div>
-          <h2 className="t-display mt-4 text-[40px] text-chrome sm:text-[54px]">Build all your websites. Choose which one goes premium.</h2>
+          <h2 className="t-display text-[40px] text-chrome sm:text-[54px]">Build all your websites. Choose which one goes premium.</h2>
           <p className="mt-4 text-[16px] text-ink-muted dark:text-denim-300">Pay in rand with PayFast: card, Instant EFT or SnapScan. New accounts get 50% off their first payment for {WELCOME_HOURS} hours. Plans renew automatically; turn that off any time.</p>
         </div>
         <Segmented label="Billing period" value={term} onChange={setTerm} options={TERMS.map((t) => ({ value: t, label: termLabel(t) }))} />
@@ -144,6 +143,6 @@ export function PricingTable({ standalone }: { standalone?: boolean }) {
 }
 
 export function PricingScreen() {
-  return <div className="relative isolate min-h-screen overflow-hidden bg-salt text-ink dark:bg-stealth dark:text-salt"><LightField className="opacity-70" /><MarketingNav /><PricingTable standalone /><MarketingFooter /></div>;
+  return <div className="lg-ambient relative isolate min-h-screen overflow-hidden text-ink"><LightField className="opacity-70" /><MarketingNav /><PricingTable standalone /><MarketingFooter /></div>;
 }
 

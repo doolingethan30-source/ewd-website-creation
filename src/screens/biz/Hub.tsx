@@ -1,6 +1,6 @@
 'use client';
-import { BarChart3, BookOpen, Send, BotMessageSquare, Blocks, CalendarDays, ChefHat, Code2, ExternalLink, FileStack, Globe2, Inbox, Megaphone, Pencil, Rocket, Search, ShoppingBag, Ticket, Trash2, Users, Eye, Download, Lightbulb, Upload, Archive } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { BarChart3, BookOpen, ChevronDown, Send, BotMessageSquare, Blocks, CalendarDays, ChefHat, Code2, ExternalLink, FileStack, Globe2, Inbox, Megaphone, Pencil, Rocket, Search, ShoppingBag, Ticket, Trash2, Users, Eye, Download, Lightbulb, Upload, Archive } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { localNow } from '@/core/biz/slots';
 import type { Booking, Contact, Order } from '@/core/biz/types';
 import type { AnalyticsSummary, FormSubmission, Site } from '@/core/types';
@@ -75,11 +75,7 @@ function HubShell({ initial, tab }: { initial: Site; tab: string }) {
   return (
     <Hub.Provider value={hub}>
       <DashboardLayout title={site.name} actions={<>{site.status === 'published' && <Button size="sm" variant="secondary" onClick={() => nav.navigate(`/s/${site.slug}`)} icon={<ExternalLink className="h-4 w-4" />}>View live</Button>}<Button size="sm" onClick={() => nav.navigate(`/editor/${site.id}`)} icon={<Pencil className="h-4 w-4" />}>Edit site</Button></>}>
-        <div className="-mx-5 mb-8 flex gap-5 overflow-x-auto border-b border-line px-5 sm:-mx-10 sm:px-10 dark:border-line-dark" role="tablist">
-          {tabs.map(({ id, label, icon: I }) => { const on = tab === id || (id === 'overview' && !HUB_TABS.some((x) => x.id === tab)); return (
-            <button key={id} role="tab" aria-selected={on} onClick={() => go(id)} className={cn('relative flex shrink-0 items-center gap-2 pb-3 pt-1 text-[13.5px] font-medium transition-colors', on ? 'text-ink after:absolute after:inset-x-0 after:-bottom-px after:h-[2px] after:rounded-full after:bg-denim-900 dark:text-white dark:after:bg-salt' : 'text-ink-muted hover:text-ink dark:text-denim-300 dark:hover:text-white')}><I className={cn('h-4 w-4', on ? 'text-ink dark:text-white' : 'text-ink-faint')} strokeWidth={1.85} />{label}</button>
-          ); })}
-        </div>
+        <HubTabs tabs={tabs} tab={tab} go={go} />
         {hub.dirtyLive && (
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/25 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900 dark:bg-amber-400/10 dark:text-amber-100">
             <Rocket className="h-4 w-4" /><span className="flex-1">You changed catalogue, booking, event or content settings. Publish to update your live site.</span>
@@ -90,6 +86,43 @@ function HubShell({ initial, tab }: { initial: Site; tab: string }) {
         <MediaPicker open={!!picker.req} accept={picker.req?.accept} onClose={picker.close} onSelect={(url) => picker.req?.cb(url)} />
       </DashboardLayout>
     </Hub.Provider>
+  );
+}
+
+const PRIMARY = ['overview', 'orders', 'bookings', 'store', 'crm', 'marketing'];
+
+/** Main sections as tabs; the rest sit in a More menu so the row never runs off the screen. Floats as a glass strip. */
+function HubTabs({ tabs, tab, go }: { tabs: typeof HUB_TABS; tab: string; go: (id: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const f = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', f); document.addEventListener('keydown', k);
+    return () => { document.removeEventListener('mousedown', f); document.removeEventListener('keydown', k); };
+  }, [open]);
+  const current = HUB_TABS.some((x) => x.id === tab) ? tab : 'overview';
+  const main = PRIMARY.map((id) => tabs.find((t) => t.id === id)).filter(Boolean).slice(0, 5) as typeof HUB_TABS;
+  const more = tabs.filter((t) => !main.includes(t));
+  const moreOn = more.find((t) => t.id === current);
+  const tabCls = (on: boolean) => cn('relative flex h-11 shrink-0 items-center gap-2 text-[13.5px] font-medium transition-colors', on ? 'text-ink after:absolute after:inset-x-0 after:bottom-[7px] after:h-[1.5px] after:rounded-full after:bg-ink' : 'text-ink-muted hover:text-ink');
+  return (
+    <div className="lg-glass sticky top-[64px] z-20 -mx-3 mb-8 flex items-center gap-5 rounded-[14px] px-4 sm:-mx-4 sm:gap-6 sm:px-5" role="tablist">
+      <div className="flex min-w-0 items-center gap-5 overflow-x-auto [scrollbar-width:none] sm:gap-6">
+        {main.map(({ id, label }) => <button key={id} role="tab" aria-selected={current === id} onClick={() => go(id)} className={tabCls(current === id)}>{label}</button>)}
+      </div>
+      {more.length > 0 && (
+        <div ref={ref} className="relative shrink-0">
+          <button type="button" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)} className={tabCls(!!moreOn)} data-testid="hub-more">{moreOn ? moreOn.label : 'More'}<ChevronDown className={cn('h-3.5 w-3.5 transition-transform', open && 'rotate-180')} /></button>
+          <div className={cn('lg-glass-strong absolute right-0 top-[calc(100%+4px)] z-30 w-60 rounded-[14px] !bg-white/90 p-1.5', !open && 'hidden')}>
+            {more.map(({ id, label, icon: I }) => (
+              <button key={id} role="tab" aria-selected={current === id} onClick={() => { setOpen(false); go(id); }} className={cn('flex w-full items-center gap-2.5 rounded-[9px] px-2.5 py-2 text-left text-[13.5px] transition-colors', current === id ? 'lg-nav-on font-medium text-ink' : 'text-ink-soft hover:bg-white/70 hover:text-ink')}><I className="h-4 w-4 text-ink-faint" strokeWidth={1.75} />{label}</button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -135,7 +168,7 @@ function Overview() {
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-[2fr_1fr]">
         <Card className="p-6"><h3 className="mb-4 font-semibold">Traffic · 30 days</h3>{stats ? (stats.views ? <Chart data={stats.series} /> : <p className="py-12 text-center text-sm text-ink-faint">{site.status === 'published' ? 'No visits yet — share your link!' : 'Publish your site to start collecting analytics.'}</p>) : <Spinner />}</Card>
-        <Card className="p-6"><h3 className="mb-4 font-semibold">Top pages</h3>{stats?.topPages.length ? <ul className="space-y-3">{stats.topPages.map((p) => <li key={p.path}><div className="flex justify-between text-sm"><span className="truncate">{p.path}</span><b>{p.views}</b></div><div className="mt-1 h-1.5 rounded-full bg-salt dark:bg-denim-800"><div className="h-full rounded-full bg-denim dark:bg-denim-300" style={{ width: `${(p.views / stats.topPages[0].views) * 100}%` }} /></div></li>)}</ul> : <p className="text-sm text-ink-faint">No data yet.</p>}</Card>
+        <Card className="p-6"><h3 className="mb-4 font-semibold">Top pages</h3>{stats?.topPages.length ? <ul className="space-y-3">{stats.topPages.map((p) => <li key={p.path}><div className="flex justify-between text-sm"><span className="truncate">{p.path}</span><b>{p.views}</b></div><div className="mt-1.5 h-1"><div className="h-full rounded-full bg-ink/20" style={{ width: `${(p.views / stats.topPages[0].views) * 100}%` }} /></div></li>)}</ul> : <p className="text-sm text-ink-faint">No data yet.</p>}</Card>
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="p-6"><h3 className="mb-4 font-semibold">Traffic sources</h3>{stats?.sources?.length ? <BarList items={stats.sources} /> : <p className="text-sm text-ink-faint">Appears once visitors arrive.</p>}</Card>
@@ -164,7 +197,7 @@ function Overview() {
 function BarList({ items }: { items: { name: string; visits: number }[] }) {
   const max = Math.max(1, ...items.map((i) => i.visits));
   const total = items.reduce((n, i) => n + i.visits, 0) || 1;
-  return <ul className="space-y-2.5">{items.slice(0, 6).map((i) => <li key={i.name}><div className="flex justify-between text-[13px]"><span className="truncate">{i.name}</span><span className="t-num text-ink-muted">{Math.round((i.visits / total) * 100)}%</span></div><div className="mt-1 h-1.5 rounded-full bg-salt dark:bg-denim-800"><div className="h-full rounded-full bg-denim-600 dark:bg-denim-300" style={{ width: `${(i.visits / max) * 100}%` }} /></div></li>)}</ul>;
+  return <ul className="space-y-2.5">{items.slice(0, 6).map((i) => <li key={i.name}><div className="flex justify-between text-[13px]"><span className="truncate">{i.name}</span><span className="t-num text-ink-muted">{Math.round((i.visits / total) * 100)}%</span></div><div className="mt-1.5 h-1"><div className="h-full rounded-full bg-ink/20" style={{ width: `${(i.visits / max) * 100}%` }} /></div></li>)}</ul>;
 }
 
 function BackupCard() {
