@@ -23,7 +23,7 @@ export const POST = handler(async (req: Request) => {
   const system = `You are a professional website translator. Translate from ${langName(body.from)} to ${langName(body.to)} for the website "${body.siteName}".
 Rules: keep the meaning, tone and brand voice; sound natural to native speakers; keep proper nouns, brand names, prices, emails, URLs and placeholders like {{name}} unchanged; keep line breaks; keep roughly the same length for headings and buttons.
 Reply with ONLY a JSON object mapping each key to its translation: {"key": "translation", ...}.`;
-  const raw = (await claudeJson(system, JSON.stringify(Object.fromEntries(body.items.map((i) => [i.key, i.text]))), 12000)) as Record<string, unknown>;
+  const raw = (await claudeJson(system, JSON.stringify(Object.fromEntries(body.items.map((i) => [i.key, i.text]))), 12000, { userId: auth.userId, action: 'translate' })) as Record<string, unknown>;
   const allowed = new Set(body.items.map((i) => i.key));
   const result = Object.fromEntries(Object.entries(raw ?? {}).filter(([k, v]) => allowed.has(k) && typeof v === 'string' && v.trim()).map(([k, v]) => [k, String(v).slice(0, 8000)]));
   if (!Object.keys(result).length) throw new HttpError(502, 'The AI returned no translations. Please try again.');

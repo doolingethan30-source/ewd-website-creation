@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: 'EWD Website Creation', images: ['/brand/og-image.jpg'] },
 };
 
-export const viewport: Viewport = { themeColor: [{ media: '(prefers-color-scheme: light)', color: '#0A0D0C' }, { media: '(prefers-color-scheme: dark)', color: '#0A0D0C' }] };
+export const viewport: Viewport = { themeColor: '#F4F6F5', colorScheme: 'light' };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

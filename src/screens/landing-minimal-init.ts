@@ -53,11 +53,8 @@ export function initLanding(host, TR) {
     } else T.forEach(function (o) { draw(o, 0); });
   })();
 
-  /* theme */
+
   var root = document.documentElement;
-  $('#theme').addEventListener('click', function () {
-    var next = !root.classList.contains('dark'); root.classList.toggle('dark', next); try { localStorage.setItem('ewd:theme', next ? 'dark' : 'light'); } catch (x) {}
-  });
 
   /* mobile menu */
   var mm = $('#mmenu'), mb = $('#menuBtn');
@@ -209,23 +206,23 @@ export function initLanding(host, TR) {
 
   /* pricing */
   var P = [
-    ['Free', 0, ['1 published website', 'yoursite.ewdmarketing.co.za with HTTPS', '40 AI credits a month', 'Forms, CRM and bookings'], false, 'Start free'],
-    ['Starter', 199, ['3 websites', '1 custom domain with SSL', '150 AI credits a month', 'Remove EWD branding', '2 collaborators'], false, 'Choose Starter'],
-    ['Pro', 449, ['10 websites', '10 custom domains', '600 AI credits a month', 'Online store, 200 products', 'Email campaigns and automations', '5 collaborators'], true, 'Choose Pro'],
-    ['Business', 1199, ['50 websites', '50 custom domains', '3,000 AI credits a month', 'Unlimited online store', 'Unlimited collaborators, priority support'], false, 'Choose Business']
+    ['Free', 0, ['1 website', 'yoursite.ewdmarketing.co.za with HTTPS', '20 AI credits a month', '500 MB storage', 'Forms, CRM and bookings'], false, 'Start free'],
+    ['Starter', 299, ['Up to 10 websites, 1 premium', 'Custom domain on your premium site', '200 AI credits a month', '2 GB storage', 'Remove EWD branding', '2 collaborators'], false, 'Choose Starter'],
+    ['Pro', 599, ['Up to 15 websites, 1 premium', 'Custom domain on your premium site', '300 AI credits a month', '25 GB storage', 'AI chat, store and email campaigns', '5 collaborators'], true, 'Choose Pro'],
+    ['Business', 1499, ['Up to 25 websites, 2 premium', 'Custom domains on your premium sites', '500 AI credits a month', '100 GB storage', 'Unlimited online store', 'Unlimited collaborators, priority support'], false, 'Choose Business']
   ];
-  var yearly = true, fmt = function (n) { return 'R' + n.toLocaleString('en-ZA').replace(/ /g, ' '); };
+  var term = 'month', MONTHS = { month: 1, year: 12, '2year': 24, '3year': 36 }, LEN = { year: 'year', '2year': '2 years', '3year': '3 years' }, fmt = function (n) { return 'R' + n.toLocaleString('en-ZA').replace(/[ ,]/g, ' '); };
   function plans() {
     $('#plans').innerHTML = P.map(function (p) {
-      var m = yearly ? Math.round(p[1] * 10 / 12) : p[1], bill = p[1] === 0 ? 'Free forever' : yearly ? fmt(p[1] * 10) + ' billed yearly' : 'Billed monthly';
-      return '<div class="plan' + (p[3] ? ' hi' : '') + '"><h3>' + p[0] + '</h3><div class="amt">' + fmt(m) + '<small>/ month</small></div><div class="bill">' + bill + '</div><ul>' + p[2].map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul><a class="pill ' + (p[3] ? 'main' : 'line') + '" href="/signup" data-go="/signup">' + p[4] + '</a></div>';
+      var bill = p[1] === 0 ? 'Free forever' : term === 'month' ? 'Billed monthly' : fmt(p[1] * MONTHS[term]) + ' billed every ' + LEN[term];
+      return '<div class="plan' + (p[3] ? ' hi' : '') + '"><h3>' + p[0] + '</h3><div class="amt">' + fmt(p[1]) + '<small>/ month</small></div><div class="bill">' + bill + '</div><ul>' + p[2].map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul><a class="pill ' + (p[3] ? 'main' : 'line') + '" href="/signup" data-go="/signup">' + p[4] + '</a></div>';
     }).join('');
   }
   function knob() {
     var b = $$('#toggle button').filter(function (x) { return x.getAttribute('aria-pressed') === 'true'; })[0], k = $('#knob');
     k.style.width = b.offsetWidth + 'px'; k.style.transform = 'translateX(' + (b.offsetLeft - 4) + 'px)';
   }
-  $$('#toggle button').forEach(function (b) { b.addEventListener('click', function () { yearly = b.dataset.i === 'year'; $$('#toggle button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); knob(); plans(); }); });
+  $$('#toggle button').forEach(function (b) { b.addEventListener('click', function () { term = b.dataset.i; $$('#toggle button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); }); knob(); plans(); }); });
   plans(); knob(); TR.on(window, 'resize', knob); if (document.fonts && document.fonts.ready) document.fonts.ready.then(knob);
 
 }

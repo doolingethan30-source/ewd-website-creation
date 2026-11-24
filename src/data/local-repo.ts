@@ -1,7 +1,7 @@
 import { localEdit, localGenerate } from '@/core/ai-local';
 import { uid } from '@/core/blocks';
 import { buildSiteFromPreset, slugify } from '@/core/factory';
-import { AI_COST, GUEST_LIMITS, PLANS, limitsFor } from '@/core/plans';
+import { AI_COST, GUEST_LIMITS, PLANS, TERM_MONTHS, checkoutAmounts, limitsFor, normaliseEmail, sitePlan, welcomeEndsAt, welcomeOpen, type BillingTerm, type WelcomeState } from '@/core/plans';
 import { presetById } from '@/core/presets';
 import { builtinTemplate, instantiateTemplate, type TemplateDef } from '@/core/templates';
 import { validateTemplate } from '@/core/templates/validate';
@@ -85,6 +85,27 @@ export function me(db = load()) {
   return u;
 }
 
+/** Demo: a paid account always has a premium website (the first published one) until the owner chooses. */
+function demoPremium(db: DB, u: DB['users'][number]) {
+  if (u.plan === 'free') return [];
+  const own = db.sites.filter((x) => x.ownerId === u.id);
+  let p = (u.premiumSites ?? []).filter((id) => own.some((s) => s.id === id)).slice(0, PLANS[u.plan].limits.premiumSites);
+  if (!p.length && own.length) p = [(own.find((s) => s.status === 'published') ?? own[0]).id];
+  if (JSON.stringify(p) !== JSON.stringify(u.premiumSites ?? [])) { u.premiumSites = p; save(); }
+  return p;
+}
+function demoWelcome(db: DB, u: DB['users'][number]): WelcomeState {
+  const endsAt = welcomeEndsAt(u.createdAt).toISOString();
+  const base = { endsAt, claimed: !!u.welcomeClaimedAt, used: !!u.welcomeUsedAt };
+  if (u.isGuest) return { ...base, eligible: false, reason: 'Create a free account to get the welcome offer.' };
+  if (u.welcomeUsedAt) return { ...base, eligible: false, reason: 'You have already used your welcome offer.' };
+  if (!welcomeOpen(u.createdAt)) return { ...base, eligible: false, reason: 'The welcome offer is for the first 48 hours after creating an account.' };
+  const dup = db.users.find((x) => x.id !== u.id && x.welcomeClaimedAt && normaliseEmail(x.email) === normaliseEmail(u.email));
+  if (dup) return { ...base, eligible: false, reason: 'The welcome offer has already been claimed with this email address.' };
+  return { ...base, eligible: true };
+}
+type DemoSub = { plan: string; term: BillingTerm; renewsAt: string; autoRenew: boolean; renewAmount: number };
+
 function isAdminUser(db: DB) { const u = db.users.find((x) => x.id === db.session); return !!u && (u.isAdmin || u.id === 'user_demo'); }
 function requireAdmin(db: DB) { if (!isAdminUser(db)) throw new RepoError('Only administrators can manage templates.', 'auth'); }
 
@@ -166,6 +187,7 @@ export const localRepo: Repo = {
   async getUser() {
     const db = load();
     const u = db.users.find((x) => x.id === db.session);
+    if (u) demoPremium(db, u);
     return u ? strip(u) : null;
   },
   async ensureGuest() {
@@ -334,7 +356,8 @@ export const localRepo: Repo = {
     const { s } = mySite(saved.id);
     for (const [slug, snap] of Object.entries(db.published)) if (snap.id === s.id) delete db.published[slug];
     s.status = 'published'; s.publishedAt = now();
-    const { pub, priv } = splitPublic(publishSnapshot(s, me(db).plan, s.publishedAt));
+    const owner2 = me(db); const prem = demoPremium(db, owner2);
+    const { pub, priv } = splitPublic(publishSnapshot(s, sitePlan({ plan: owner2.plan, premiumSites: prem }, s.id), s.publishedAt));
     db.published[s.slug] = pub;
     db.privates[s.id] = priv;
     db.versions.push({ id: uid('ver'), siteId: s.id, label: 'Published', kind: 'publish', createdAt: now(), snapshot: structuredClone(s) });
@@ -359,8 +382,11 @@ export const localRepo: Repo = {
     if (!parsed.ok) throw new RepoError(parsed.error, 'validation');
     domain = parsed.value.domain;
     if (db.sites.some((x) => x.id !== siteId && x.customDomain?.domain === domain)) throw new RepoError('That domain is already connected to another site.', 'validation');
-    const used = db.sites.filter((x) => x.ownerId === u.id && x.customDomain && x.id !== siteId).length;
-    if (used >= PLANS[u.plan].limits.customDomains) throw new RepoError(`Custom domains need a paid plan (${PLANS[u.plan].name} allows ${PLANS[u.plan].limits.customDomains}).`, 'limit');
+    if (u.plan === 'free') throw new RepoError('Custom domains come with a paid plan.', 'limit');
+    const prem = demoPremium(db, u);
+    if (!prem.includes(siteId)) throw new RepoError('Custom domains are for your premium website. Make this website premium first (Plan & billing → Premium websites).', 'limit');
+    const used = db.sites.filter((x) => x.ownerId === u.id && x.customDomain && x.id !== siteId && prem.includes(x.id)).length;
+    if (used >= PLANS[u.plan].limits.customDomains) throw new RepoError(`Your ${PLANS[u.plan].name} plan includes ${PLANS[u.plan].limits.customDomains} custom domain${PLANS[u.plan].limits.customDomains > 1 ? 's' : ''}.`, 'limit');
     s.customDomain = { domain, status: 'pending', verificationToken: 'ewd-verify-' + uid('t').slice(2, 14), sslStatus: 'none' };
     save();
     return structuredClone(s);
@@ -499,14 +525,68 @@ export const localRepo: Repo = {
     throw new RepoError('AI translation runs on the EWD server with Claude, which isn’t connected in this demo. Type translations here, or deploy EWD with an ANTHROPIC_API_KEY to translate automatically.', 'validation');
   },
 
-  async startCheckout(plan) {
+  async startCheckout(plan, _provider, term = 'month', welcome = false) {
     await wait(700);
     const db = load(); const u = me(db);
     if (u.isGuest) throw needAccount('choose a plan');
-    u.plan = plan; save();
+    if (welcome) { const st = demoWelcome(db, u); if (!st.eligible || !st.claimed) throw new RepoError(st.reason ?? 'Claim the welcome offer first.', 'validation'); u.welcomeUsedAt = now(); }
+    if (plan === 'free') { u.plan = 'free'; delete (u as any).demoSub; save(); return { upgraded: true }; }
+    u.plan = plan;
+    const end = new Date(); end.setMonth(end.getMonth() + TERM_MONTHS[term]);
+    (u as any).demoSub = { plan, term, renewsAt: end.toISOString(), autoRenew: true, renewAmount: checkoutAmounts(plan, term, false).renew } satisfies DemoSub;
+    save(); demoPremium(db, u);
     return { upgraded: true };
   },
-  async getSubscription() { return null; },
+  async getSubscription() {
+    const u = me(); const s = (u as any).demoSub as DemoSub | undefined;
+    if (!s || u.plan === 'free') return null;
+    return { provider: 'payfast' as const, plan: u.plan, status: s.autoRenew ? 'active' : 'non-renewing', renewsAt: s.renewsAt, term: s.term, autoRenew: s.autoRenew, renewAmount: s.renewAmount };
+  },
+  async getWelcome() { const db = load(); return demoWelcome(db, me(db)); },
+  async claimWelcome() {
+    const db = load(); const u = me(db); const st = demoWelcome(db, u);
+    if (!st.eligible) return st;
+    u.welcomeClaimedAt = u.welcomeClaimedAt ?? now(); save();
+    return { ...st, claimed: true };
+  },
+  async setPremiumSite(siteId, opts = {}) {
+    await wait(300);
+    const db = load(); const u = me(db);
+    if (u.plan === 'free') throw new RepoError('Premium websites come with a paid plan.', 'limit');
+    const site = db.sites.find((x) => x.id === siteId && x.ownerId === u.id);
+    if (!site) throw new RepoError('Site not found.', 'not_found');
+    let prem = demoPremium(db, u);
+    if (prem.includes(siteId)) return { premiumSites: prem };
+    const slots = PLANS[u.plan].limits.premiumSites;
+    let losing: string | null = null;
+    if (prem.length >= slots) {
+      losing = opts.replace ?? (slots === 1 ? prem[0] : null);
+      if (!losing || !prem.includes(losing)) throw new RepoError('Choose which premium website to replace.', 'validation');
+      prem = prem.filter((id) => id !== losing);
+    }
+    u.premiumSites = [...prem, siteId];
+    let movedDomain: string | null = null;
+    const republish = (s: Site) => {
+      if (s.status !== 'published') return;
+      for (const [slug, snap] of Object.entries(db.published)) if (snap.id === s.id) delete db.published[slug];
+      const { pub, priv } = splitPublic(publishSnapshot(s, sitePlan(u, s.id), s.publishedAt));
+      db.published[s.slug] = pub; db.privates[s.id] = priv;
+    };
+    if (losing) {
+      const old = db.sites.find((x) => x.id === losing)!;
+      if (old.customDomain) { if (opts.moveDomain && !site.customDomain) { site.customDomain = old.customDomain; movedDomain = old.customDomain.domain; } old.customDomain = undefined; }
+      republish(old);
+    }
+    republish(site);
+    save();
+    return { premiumSites: u.premiumSites, movedDomain };
+  },
+  async setAutoRenew(on) {
+    const u = me(); const s = (u as any).demoSub as DemoSub | undefined;
+    if (!s) throw new RepoError('No active plan to change.', 'not_found');
+    s.autoRenew = on; save();
+    return { autoRenew: on, endsAt: s.renewsAt };
+  },
   async openBillingPortal() {
     return { message: 'Demo mode: billing portal opens Stripe or PayFast once credentials are configured.' };
   },

@@ -41,7 +41,7 @@ export const POST = handler(async (req: Request) => {
     const { prompt } = Strategy.parse(raw);
     const auth = await authorizeAIDeferred(req, AI_COST.generateSite, 'generate_site');
     const draft = localBrief(prompt);
-    const out = (await claudeJson(strategyPrompt(), `User's description:\n"""${prompt}"""\n\nA quick automatic reading (correct or improve it):\n${JSON.stringify({ industry: draft.industry, name: draft.name, location: draft.location, features: draft.features })}`, 7000)) as any;
+    const out = (await claudeJson(strategyPrompt(), `User's description:\n"""${prompt}"""\n\nA quick automatic reading (correct or improve it):\n${JSON.stringify({ industry: draft.industry, name: draft.name, location: draft.location, features: draft.features })}`, 6000, { userId: auth.userId, action: 'generate_strategy' })) as any;
     // Repair small slips instead of failing; anything unusable falls back to the built-in planner.
     const brief = repairBrief(out?.brief, draft);
     const { plan, repaired } = repairPlan(out?.plan, localPlan(brief, prompt));
@@ -64,7 +64,7 @@ export const POST = handler(async (req: Request) => {
       `Sitemap (use these paths for links):\n${sitemap}\nPrimary call to action: "${plan.navCta.label}" → ${plan.navCta.path}`,
       `Write this page now: "${page.title}" (${page.path}) — purpose: ${page.purpose}\nPlanned sections in order: ${JSON.stringify(page.sections)}`,
     ].join('\n\n');
-    const out = PageOut.safeParse(await claudeJson(pagePrompt(photosConfigured()), user, 8000));
+    const out = PageOut.safeParse(await claudeJson(pagePrompt(photosConfigured()), user, 8000, { userId: /^ip:/.test(t.user) ? null : t.user, action: 'generate_page' }));
     if (!out.success) throw new HttpError(502, `The AI returned an invalid “${page.title}” page. Retrying usually fixes this.`);
     const blocks = await resolvePhotos(out.data.blocks);
     return json({ blocks });

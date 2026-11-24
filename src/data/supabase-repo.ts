@@ -4,6 +4,7 @@ import { uid } from '@/core/blocks';
 import { slugify } from '@/core/factory';
 import type { AnalyticsSummary, Site, SiteVersion, UserProfile } from '@/core/types';
 import { env } from '@/lib/env';
+import { shrinkImage } from '@/lib/shrink-image';
 import type { TemplateDef } from '@/core/templates';
 import { RepoError, type Repo } from './repo';
 import type { TemplateRecord } from './templates';
@@ -46,7 +47,7 @@ async function api<T>(path: string, body?: unknown, method = 'POST'): Promise<T>
 }
 
 function toProfile(row: any): UserProfile {
-  return { id: row.id, email: row.email, fullName: row.full_name ?? '', plan: row.plan ?? 'free', billingProvider: row.billing_provider ?? undefined, isAdmin: !!row.is_admin, aiCreditsUsed: row.ai_credits_used ?? 0, aiCreditsPeriodStart: row.ai_credits_period_start, createdAt: row.created_at };
+  return { id: row.id, email: row.email, fullName: row.full_name ?? '', plan: row.plan ?? 'free', billingProvider: row.billing_provider ?? undefined, isAdmin: !!row.is_admin, aiCreditsUsed: row.ai_credits_used ?? 0, aiCreditsPeriodStart: row.ai_credits_period_start, createdAt: row.created_at, premiumSites: row.premium_sites ?? [], welcomeClaimedAt: row.welcome_claimed_at ?? undefined, welcomeUsedAt: row.welcome_used_at ?? undefined };
 }
 
 const fromRow = (row: any): Site => ({ ...(row.document as Site), id: row.id, ownerId: row.owner_id, name: row.name, slug: row.slug, status: row.status, publishedAt: row.published_at ?? undefined, customDomain: row.domain ?? (row.document as Site).customDomain, updatedAt: row.updated_at, createdAt: row.created_at });
@@ -212,8 +213,9 @@ export const supabaseRepo: Repo = {
     if (error) fail(error);
     return (data ?? []).map((r: any) => ({ id: r.id, name: r.name, url: r.url, kind: r.kind, size: r.size, createdAt: r.created_at }));
   },
-  async uploadMedia(file) {
+  async uploadMedia(original) {
     const owner = await uidOrThrow();
+    const file = await shrinkImage(original);
     const id = uid('m');
     const path = `${owner}/${id}-${file.name.replace(/[^\w.-]/g, '_')}`;
     const { error: upErr } = await supabase().storage.from('media').upload(path, file, { contentType: file.type, upsert: false });
@@ -282,16 +284,20 @@ export const supabaseRepo: Repo = {
     return { result: res.result, engine: 'claude', creditsUsed: res.creditsUsed };
   },
 
-  async startCheckout(plan, provider, interval = 'month') {
-    return api(`/api/billing/${provider}/checkout`, { plan, interval });
+  async startCheckout(plan, provider, term = 'month', welcome = false) {
+    return api(`/api/billing/${provider}/checkout`, { plan, interval: term, ...(provider === 'payfast' ? { welcome } : {}) });
   },
   async adminStats() { return api('/api/admin/stats', undefined, 'GET'); },
   async openBillingPortal() { return api('/api/billing/stripe/portal', {}); },
   async getSubscription() {
     const owner = await uidOrThrow();
-    const { data } = await supabase().from('subscriptions').select('provider, plan, status, current_period_end, updated_at').eq('user_id', owner).order('updated_at', { ascending: false }).limit(1).maybeSingle();
-    return data ? { provider: data.provider, plan: data.plan, status: String(data.status ?? ''), renewsAt: data.current_period_end ?? undefined } : null;
+    const { data } = await supabase().from('subscriptions').select('*').eq('user_id', owner).order('updated_at', { ascending: false }).limit(1).maybeSingle();
+    return data ? { provider: data.provider, plan: data.plan, status: String(data.status ?? ''), renewsAt: data.current_period_end ?? undefined, term: data.term ?? undefined, autoRenew: data.auto_renew ?? undefined, renewAmount: data.renew_amount != null ? Number(data.renew_amount) : undefined } : null;
   },
+  async getWelcome() { return api('/api/billing/welcome', undefined, 'GET'); },
+  async claimWelcome() { return api('/api/billing/welcome', {}); },
+  async setPremiumSite(siteId, opts = {}) { return api('/api/sites/premium', { siteId, ...opts }); },
+  async setAutoRenew(on) { return api('/api/billing/auto-renew', { on }); },
 
   async listRecords(siteId, kind) {
     if (kind === 'member') {

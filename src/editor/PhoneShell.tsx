@@ -1,10 +1,9 @@
 'use client';
-import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, History, LayoutGrid, Monitor, Moon, MoreHorizontal, Pencil, Save, Smartphone, Sparkles, Sun, Tablet, Trash2, X, LayoutTemplate } from 'lucide-react';
+import { ArrowDown, ArrowUp, Copy, Eye, EyeOff, History, LayoutGrid, Monitor, MoreHorizontal, Pencil, Save, Smartphone, Sparkles, Tablet, Trash2, X, LayoutTemplate } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { BLOCKS } from '@/core/blocks';
 import type { Breakpoint } from '@/core/types';
-import { useAppTheme } from '@/ui/brand';
 import { cn } from '@/ui/kit';
 import { PANELS, type PanelId } from './Sidebar';
 import { currentPage, useEditor } from './store';
@@ -129,7 +128,6 @@ export function PhoneMenu({ previewing, onPreview, onHistory, extra }: { preview
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const { bp, setBp } = useEditor(useShallow((s) => ({ bp: s.bp, setBp: s.setBp })));
-  const { dark, toggle } = useAppTheme();
   useEffect(() => {
     if (!open) return;
     const f = (e: PointerEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
@@ -151,7 +149,6 @@ export function PhoneMenu({ previewing, onPreview, onHistory, extra }: { preview
           </div>
           <button role="menuitem" className={row} onClick={() => { setOpen(false); onPreview(); }}>{previewing ? <EyeOff className={icon} strokeWidth={1.6} /> : <Eye className={icon} strokeWidth={1.6} />}{previewing ? 'Back to editing' : 'Preview site'}</button>
           <button role="menuitem" className={row} onClick={() => { setOpen(false); onHistory(); }}><History className={icon} strokeWidth={1.6} />Version history</button>
-          <button role="menuitem" className={row} onClick={toggle}>{dark ? <Sun className={icon} strokeWidth={1.6} /> : <Moon className={icon} strokeWidth={1.6} />}{dark ? 'Light mode' : 'Dark mode'}</button>
           {extra?.map((x) => <button key={x.label} role="menuitem" className={row} onClick={() => { setOpen(false); x.onClick(); }}>{x.icon === 'template' ? <LayoutTemplate className={icon} strokeWidth={1.6} /> : <Save className={icon} strokeWidth={1.6} />}{x.label}</button>)}
         </div>
       )}

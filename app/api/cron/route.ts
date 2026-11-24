@@ -3,6 +3,7 @@ import { engineCtx } from '@/server/biz';
 import { serviceClient } from '@/server/supabase';
 import { GUEST_RETENTION_DAYS } from '@/core/plans';
 import { runOnboarding } from '@/server/onboarding';
+import { runRenewals } from '@/server/renewals';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -23,5 +24,7 @@ export async function GET(req: Request) {
   for (const g of (stale ?? []) as { id: string }[]) { await serviceClient().auth.admin.deleteUser(g.id).catch(() => {}); guestsRemoved++; }
   // Welcome / tip emails for new customers (each sent once).
   const onboardingSent = await runOnboarding(origin).catch((e) => { console.error('[cron] onboarding', e); return 0; });
-  return Response.json({ sites: sites.length, processed, guestsRemoved, onboardingSent });
+  // Plan renewals: reminders, saved-card renewals for 2 and 3 year plans, and ending cancelled plans.
+  const renewals = await runRenewals(origin).catch((e) => { console.error('[cron] renewals', e); return null; });
+  return Response.json({ sites: sites.length, processed, guestsRemoved, onboardingSent, renewals });
 }

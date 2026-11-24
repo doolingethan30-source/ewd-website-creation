@@ -2,7 +2,7 @@
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from '@/lib/nav';
-import { Logo, ThemeToggle, useSession } from '@/ui/brand';
+import { Logo, useSession } from '@/ui/brand';
 import { Button, cn } from '@/ui/kit';
 
 // Marketing header and footer in their own module, so help, legal and docs pages don't download the home page.
@@ -22,7 +22,6 @@ export function MarketingNav({ dark }: { dark?: boolean }) {
           {links.map(([l, h]) => <Link key={h} href={h} className={cn('rounded-md px-3 py-1.5 text-[13.5px] font-medium transition-colors', onDark ? 'text-denim-200 hover:text-white' : 'text-ink-muted hover:text-ink dark:text-denim-200 dark:hover:text-white')}>{l}</Link>)}
         </nav>
         <div className="ml-auto hidden items-center gap-1.5 md:flex">
-          <ThemeToggle className={onDark ? '!text-denim-200 hover:!bg-white/10 hover:!text-white' : ''} />
           {!member && <Link href="/login" className={cn('rounded-md px-3 py-1.5 text-[13.5px] font-medium transition-colors', onDark ? 'text-denim-100 hover:text-white' : 'text-ink-soft hover:text-ink dark:text-denim-100 dark:hover:text-white')}>Sign in</Link>}
           <Link href={member ? '/dashboard' : user ? '/dashboard' : '/new'}>
             <Button size="sm" variant="accent" className="!h-9 !rounded-full !px-4 font-semibold shadow-glow">{member ? 'Dashboard' : user ? 'Continue building' : 'Start for free'}<ArrowRight className="h-3.5 w-3.5" /></Button>

@@ -205,6 +205,11 @@ export interface UserProfile {
   isGuest?: boolean;
   /** Can manage the template library. */
   isAdmin?: boolean;
+  /** Websites that get the paid plan's benefits (owner's choice, server-managed). */
+  premiumSites?: string[];
+  /** Welcome offer: when it was claimed / used (first payment made with it). */
+  welcomeClaimedAt?: string;
+  welcomeUsedAt?: string;
 }
 
 export interface UsageSummary {

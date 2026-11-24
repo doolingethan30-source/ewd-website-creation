@@ -1,11 +1,10 @@
 import { z } from 'zod';
-import { PLANS } from '@/core/plans';
-import { splitPublic } from '@/core/biz/defaults';
-import { publishSnapshot } from '@/core/publish';
+import { PLANS, sitePlan } from '@/core/plans';
+import { ensurePremiumSite } from '@/server/billing';
 import { handler, json } from '@/server/http';
 import { builtinTemplate } from '@/core/templates';
 import { premiumPublishBlock } from '@/data/templates';
-import { loadOwnedSite } from '@/server/sites';
+import { loadOwnedSite, writePublished } from '@/server/sites';
 import { getProfile, requireAccount, serviceClient } from '@/server/supabase';
 
 export const runtime = 'nodejs';
@@ -26,14 +25,10 @@ export const POST = handler(async (req: Request) => {
     if (block) return json({ error: block }, 402);
   }
   const now = new Date().toISOString();
-  const snapshot = publishSnapshot(site, profile.plan, now);
-  const admin = serviceClient();
-  const active = site.customDomain?.status === 'active' ? site.customDomain.domain : null;
-  const { pub, priv } = splitPublic(snapshot);
-  const { error } = await admin.from('published_sites').upsert({ site_id: site.id, owner_id: user.id, slug: site.slug, custom_domain: active, document: pub, private_document: priv, published_at: now });
-  if (error) throw new Error(error.message);
-  await admin.from('sites').update({ status: 'published', published_at: now }).eq('id', site.id);
-  await admin.from('site_versions').insert({ id: 'ver' + crypto.randomUUID().replace(/-/g, '').slice(0, 12), site_id: site.id, owner_id: user.id, label: 'Published', kind: 'publish', snapshot });
+  // Only premium websites get the paid plan; the rest of the account's websites publish on the Free version.
+  let premium = (profile.premium_sites ?? []) as string[];
+  if (profile.plan !== 'free' && !premium.length) { await ensurePremiumSite(user.id, profile.plan); premium = ((await getProfile(user.id)).premium_sites ?? []) as string[]; }
+  await writePublished(site, user.id, sitePlan({ plan: profile.plan, premiumSites: premium }, site.id), now);
   return json({ site: { ...site, status: 'published', publishedAt: now } });
 });
 

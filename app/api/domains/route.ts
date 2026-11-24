@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PLANS } from '@/core/plans';
+import { PLANS, sitePlan } from '@/core/plans';
 import { parseDomain, platformHosts } from '@/core/domains';
 import { HttpError, handler, json } from '@/server/http';
 import { loadOwnedSite } from '@/server/sites';
@@ -17,8 +17,11 @@ export const POST = handler(async (req: Request) => {
   const site = await loadOwnedSite(sb, body.siteId);
   const profile = await getProfile(user.id);
   const admin = serviceClient();
-  const { count } = await admin.from('domains').select('*', { count: 'exact', head: true }).eq('owner_id', user.id).neq('site_id', site.id);
-  if ((count ?? 0) >= PLANS[profile.plan].limits.customDomains) throw new HttpError(402, `Custom domains need a paid plan (${PLANS[profile.plan].name} allows ${PLANS[profile.plan].limits.customDomains}).`);
+  // Custom domains belong to premium websites (the paid plan applies to one website at a time, two on Business).
+  if (profile.plan === 'free') throw new HttpError(402, 'Custom domains come with a paid plan.');
+  if (sitePlan({ plan: profile.plan, premiumSites: profile.premium_sites ?? [] }, site.id) === 'free') throw new HttpError(402, 'Custom domains are for your premium website. Make this website premium first (Plan & billing → Premium websites).');
+  const { count } = await admin.from('domains').select('*', { count: 'exact', head: true }).eq('owner_id', user.id).neq('site_id', site.id).in('site_id', profile.premium_sites ?? []);
+  if ((count ?? 0) >= PLANS[profile.plan].limits.customDomains) throw new HttpError(402, `Your ${PLANS[profile.plan].name} plan includes ${PLANS[profile.plan].limits.customDomains} custom domain${PLANS[profile.plan].limits.customDomains > 1 ? 's' : ''}.`);
   const token = 'ewd-verify-' + crypto.randomUUID().replace(/-/g, '').slice(0, 20);
   const { error } = await admin.from('domains').upsert({ site_id: site.id, owner_id: user.id, domain, status: 'pending', verification_token: token, ssl_status: 'none', checked_at: null });
   if (error) throw new HttpError(error.code === '23505' ? 409 : 500, error.code === '23505' ? 'That domain is already connected to another site.' : error.message);

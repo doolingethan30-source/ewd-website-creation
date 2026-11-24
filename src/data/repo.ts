@@ -1,3 +1,4 @@
+import type { BillingTerm, WelcomeState } from '@/core/plans';
 import type { RecordCheck } from '@/core/domains';
 import type { EditResult } from '@/core/ops';
 import type { BizRecord, RecordKind, TeamMember } from '@/core/biz/types';
@@ -93,10 +94,18 @@ export interface Repo {
   aiTranslate(req: { siteName: string; from: string; to: string; items: { key: string; text: string }[] }): Promise<AIOutcome<Record<string, string>>>;
 
   // Billing
-  startCheckout(plan: PlanId, provider: 'stripe' | 'payfast' | 'paystack', interval?: 'month' | 'year'): Promise<{ redirectUrl?: string; form?: { action: string; fields: Record<string, string> }; upgraded?: boolean }>;
+  /** Start paying for a plan. `welcome` asks for the new-account offer (the server decides if it applies). */
+  startCheckout(plan: PlanId, provider: 'stripe' | 'payfast' | 'paystack', term?: BillingTerm, welcome?: boolean): Promise<{ redirectUrl?: string; form?: { action: string; fields: Record<string, string> }; upgraded?: boolean }>;
   openBillingPortal(): Promise<{ redirectUrl?: string; message?: string }>;
   /** The signed-in user's current subscription record (read-only, from the payment provider's notifications). */
-  getSubscription(): Promise<{ provider: 'stripe' | 'payfast' | 'paystack'; plan: PlanId; status: string; renewsAt?: string } | null>;
+  getSubscription(): Promise<{ provider: 'stripe' | 'payfast' | 'paystack'; plan: PlanId; status: string; renewsAt?: string; term?: BillingTerm; autoRenew?: boolean; renewAmount?: number } | null>;
+  /** Welcome offer (50% off the first payment for new accounts, 48 hours). */
+  getWelcome(): Promise<WelcomeState>;
+  claimWelcome(): Promise<WelcomeState>;
+  /** Choose which website gets the paid plan; `replace` names the premium website that gives it up when all slots are used. */
+  setPremiumSite(siteId: string, opts?: { replace?: string; moveDomain?: boolean }): Promise<{ premiumSites: string[]; movedDomain?: string | null }>;
+  /** Turn auto-renew on or off for the current plan. */
+  setAutoRenew(on: boolean): Promise<{ autoRenew: boolean; endsAt?: string }>;
 
   // Business records (owner / team, scoped per site)
   listRecords<T = any>(siteId: string, kind: RecordKind): Promise<BizRecord<T>[]>;

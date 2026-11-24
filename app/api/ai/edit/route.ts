@@ -28,7 +28,7 @@ export const POST = handler(async (req: Request) => {
     body.selectedBlockId ? `Selected block id: ${body.selectedBlockId} (scope changes to this block unless the user clearly means more)` : 'No block selected.',
     `Instruction: """${body.instruction}"""`,
   ].join('\n\n');
-  const raw = await claudeJson(editSystemPrompt(), user, 8000);
+  const raw = await claudeJson(editSystemPrompt(), user, 8000, { userId: auth.userId, action: 'edit_site' });
   const parsed = EditResultSchema.safeParse(raw);
   if (!parsed.success) throw new HttpError(502, 'The AI returned an invalid change set. Nothing was changed.');
   // Reject ops that reference ids not in this site (defence in depth against hallucinated ids).

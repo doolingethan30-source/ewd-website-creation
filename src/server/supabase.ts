@@ -36,7 +36,7 @@ export async function requireUser() {
 export async function getProfile(userId: string) {
   const { data } = await serviceClient().from('profiles').select('*').eq('id', userId).single();
   if (!data) throw new HttpError(404, 'Profile not found.');
-  return data as { id: string; email: string; plan: 'free' | 'starter' | 'pro' | 'business'; stripe_customer_id: string | null; ai_credits_used: number };
+  return data as { id: string; email: string; full_name?: string; plan: 'free' | 'starter' | 'pro' | 'business'; stripe_customer_id: string | null; ai_credits_used: number; created_at: string; premium_sites: string[] | null; welcome_claimed_at: string | null; welcome_used_at: string | null; billing_provider: string | null };
 }
 
 /** Like requireUser, but guests (anonymous sessions) are asked to create a free account. */

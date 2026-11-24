@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { AccountGate, GuestBanner } from '@/ui/guest';
 import { repo } from '@/data';
 import { Link, useNav } from '@/lib/nav';
-import { DemoBanner, LogoMark, RequireAuth, ThemeToggle, useSession } from '@/ui/brand';
+import { DemoBanner, LogoMark, RequireAuth, useSession } from '@/ui/brand';
 import { cn } from '@/ui/kit';
 import { Sidebar, useSidebarCollapsed } from './sidebar';
 
@@ -49,7 +49,6 @@ function Shell({ children, title, actions, accountOnly, guestNotice }: { childre
           <div className="ml-auto flex items-center gap-1">
             {actions}
             <Link href="/help" aria-label="Help centre" title="Help centre" className="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted transition-colors duration-150 hover:bg-stealth-900/[.05] hover:text-ink dark:text-stealth-200 dark:hover:bg-white/[.07] dark:hover:text-white"><CircleHelp className="h-[17px] w-[17px]" strokeWidth={1.75} /></Link>
-            <ThemeToggle />
           </div>
         </header>
         {guestNotice && <GuestBanner className="sticky top-14 z-20" />}

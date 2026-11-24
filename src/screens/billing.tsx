@@ -1,8 +1,8 @@
 'use client';
-import { ArrowRight, Check, ChevronDown, CreditCard, FileText, Minus, Receipt, ShieldCheck, Sparkles, X } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Crown, CreditCard, FileText, Minus, Receipt, Repeat, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { ANNUAL_MONTHS_CHARGED, PLANS, PLAN_ORDER, collaboratorsText, limitsFor, planPrice, type BillingInterval, type Plan } from '@/core/plans';
-import type { PlanId, UsageSummary } from '@/core/types';
+import { PLANS, PLAN_ORDER, TERMS, WELCOME_HOURS, checkoutAmounts, collaboratorsText, isLongTerm, limitsFor, sitePlan, termLabel, termLength, type BillingTerm, type Plan, type WelcomeState } from '@/core/plans';
+import type { PlanId, Site, UsageSummary } from '@/core/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
 import { Link } from '@/lib/nav';
@@ -10,15 +10,15 @@ import { useSession } from '@/ui/brand';
 import { openSignup } from '@/ui/guest';
 import { Button, Modal, Segmented, cn, toast } from '@/ui/kit';
 import { DashboardLayout } from './dashboard-layout';
+import { siteHost, useSites } from './dashboard';
 
 type Provider = 'payfast' | 'paystack' | 'stripe';
 const PROVIDER_NAME: Record<Provider, string> = { payfast: 'PayFast', paystack: 'Paystack', stripe: 'Stripe' };
-const R = (n: number) => `R${n.toLocaleString('en-ZA')}`;
+const R = (n: number) => { const v = Math.round(n * 100) / 100; const [i, d] = (v % 1 ? v.toFixed(2) : String(v)).split('.'); return `R${i.replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0')}${d ? '.' + d : ''}`; };
 const mbText = (mb: number) => (mb >= 1000 ? `${(mb / 1000).toLocaleString('en-ZA')} GB` : `${mb} MB`);
 const num = (n: number) => n.toLocaleString('en-ZA');
-const monthlyEquivalent = (id: PlanId, interval: BillingInterval) => (interval === 'year' && PLANS[id].priceZAR > 0 ? Math.round((PLANS[id].priceZAR * ANNUAL_MONTHS_CHARGED) / 12) : PLANS[id].priceZAR);
-const yearlySaving = (id: PlanId) => PLANS[id].priceZAR * 12 - planPrice(id, 'year');
-const niceStatus = (s: string) => ({ active: 'Active', complete: 'Active', completed: 'Active', trialing: 'Trial', past_due: 'Payment overdue', unpaid: 'Payment overdue', cancelled: 'Cancelled', canceled: 'Cancelled', failed: 'Payment failed', incomplete: 'Incomplete' } as Record<string, string>)[s.toLowerCase()] ?? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
+const niceTerm = (t?: string) => (t && (TERMS as string[]).includes(t) ? termLabel(t as BillingTerm) : null);
+const niceStatus = (s: string) => ({ 'non-renewing': 'Ends at term end', expired: 'Ended', payment_failed: 'Payment failed', active: 'Active', complete: 'Active', completed: 'Active', trialing: 'Trial', past_due: 'Payment overdue', unpaid: 'Payment overdue', cancelled: 'Cancelled', canceled: 'Cancelled', failed: 'Payment failed', incomplete: 'Incomplete' } as Record<string, string>)[s.toLowerCase()] ?? s.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 const statusTone = (label: string) => (label === 'Active' || label === 'Trial' ? 'ok' : label === 'Free' || label === 'Guest' ? 'neutral' : 'warn');
 
 const eyebrow = 'text-[11.5px] font-medium uppercase tracking-[.08em] text-ink-faint dark:text-denim-300';
@@ -30,7 +30,9 @@ export function BillingScreen() {
 function BillingWorkspace() {
   const { user, refresh } = useSession();
   const [provider, setProvider] = useState<Provider>(env.billingProvider);
-  const [interval, setBillingInterval] = useState<BillingInterval>('year');
+  const [term, setTerm] = useState<BillingTerm>('month');
+  const [welcome, setWelcome] = useState<WelcomeState | null>(null);
+  const [autoBusy, setAutoBusy] = useState(false);
   const [busy, setBusy] = useState<PlanId | null>(null);
   const [review, setReview] = useState<PlanId | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
@@ -48,6 +50,15 @@ function BillingWorkspace() {
 
   useEffect(() => { repo.getUsage().then(setUsage).catch(() => {}); }, [u.plan, u.aiCreditsUsed, u.isGuest]);
   useEffect(() => { if (!guest) repo.getSubscription().then(setSub).catch(() => {}); }, [guest, u.plan]);
+  useEffect(() => { if (!guest) repo.getWelcome().then(setWelcome).catch(() => setWelcome(null)); else setWelcome(null); }, [guest, u.id, u.welcomeUsedAt]);
+  // The welcome offer and 2/3 year plans are paid with PayFast.
+  const payfast = provider === 'payfast';
+  const terms: BillingTerm[] = payfast ? TERMS : ['month', 'year'];
+  useEffect(() => { if (!terms.includes(term)) setTerm('month'); }, [provider]); // eslint-disable-line react-hooks/exhaustive-deps
+  const welcomeLive = payfast && !!welcome?.eligible && !paid;
+  const welcomeOn = welcomeLive && !!welcome?.claimed;
+  const claim = async () => { try { const st = await repo.claimWelcome(); setWelcome(st); if (st.claimed && st.eligible) toast.success('Welcome offer claimed. 50% off your first payment is applied at checkout.'); else toast.error(st.reason ?? 'The offer is not available.'); } catch (e: any) { toast.error(e.message); } };
+  const toggleAuto = async (on: boolean) => { setAutoBusy(true); try { await repo.setAutoRenew(on); setSub(await repo.getSubscription()); toast.success(on ? 'Auto-renew is on' : 'Auto-renew is off. Your plan stays until the end of the term.'); } catch (e: any) { toast.error(e.message); } finally { setAutoBusy(false); } };
 
   // Coming back from the payment provider: show what happened, and pick up the new plan as soon as it lands.
   useEffect(() => {
@@ -65,7 +76,7 @@ function BillingWorkspace() {
     if (guest) return openSignup({ reason: 'feature', message: plan === 'free' ? 'Create your free account to save and publish.' : `Create your free account first, then upgrade to ${PLANS[plan].name}. Your project comes with you.`, then: plan === 'free' ? undefined : () => choose(plan) });
     setBusy(plan);
     try {
-      const r = await repo.startCheckout(plan, provider, interval);
+      const r = await repo.startCheckout(plan, provider, term, plan !== 'free' && welcomeOn);
       if (r.upgraded) { await refresh(); setReview(null); setCancelOpen(false); toast.success(`You're now on ${PLANS[plan].name}. ${repo.mode === 'demo' ? '(Demo — no payment taken)' : ''}`); }
       else if (r.redirectUrl) window.location.href = r.redirectUrl;
       else if (r.form) {
@@ -99,16 +110,20 @@ function BillingWorkspace() {
       {returned === 'success' && <Callout tone="ok" title="Payment received" onClose={() => setReturned(null)}>Your plan updates as soon as {activeProvider ? PROVIDER_NAME[activeProvider] : env.billingProvider === 'paystack' ? 'Paystack' : 'PayFast'} confirms it — usually within a minute. This page refreshes automatically; you can also <button className="font-semibold underline underline-offset-2" onClick={() => refresh()}>check now</button>.</Callout>}
       {returned === 'cancelled' && <Callout tone="neutral" title="Checkout cancelled" onClose={() => setReturned(null)}>Nothing was charged and your plan hasn’t changed. You can choose a plan again whenever you’re ready.</Callout>}
 
+      {welcomeLive && <WelcomeBanner state={welcome!} onClaim={claim} />}
+
       {/* Overview */}
       <section aria-label="Subscription overview" className="relative mb-10 overflow-hidden rounded-2xl border border-line bg-white shadow-card dark:border-white/[.08] dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:shadow-none" data-testid="billing-overview">
         <div aria-hidden className="pointer-events-none absolute -right-20 -top-24 h-56 w-56 rounded-full bg-kumquat/10 blur-[80px]" />
         <div className="relative grid gap-6 p-5 sm:p-7 lg:grid-cols-[1fr_auto] lg:items-center">
           <div>
             <div className="flex flex-wrap items-center gap-2.5"><span className={eyebrow}>Current plan</span><span className={cn('inline-flex h-5 items-center gap-1.5 rounded-md px-1.5 text-[11px] font-medium ring-1 ring-inset', tone === 'ok' ? 'bg-emerald-600/[.08] text-emerald-800 ring-emerald-700/15 dark:bg-kumquat/10 dark:text-kumquat dark:ring-kumquat/25' : tone === 'warn' ? 'bg-amber-500/10 text-amber-800 ring-amber-600/15 dark:text-amber-200 dark:ring-amber-400/20' : 'bg-denim-900/[.05] text-ink-soft ring-denim-900/[.06] dark:bg-white/[.07] dark:text-denim-100 dark:ring-white/[.06]')}><span className={cn('h-1.5 w-1.5 rounded-full', tone === 'ok' ? 'bg-emerald-500 dark:bg-kumquat' : tone === 'warn' ? 'bg-amber-500' : 'bg-ink-faint')} />{statusLabel}</span></div>
-            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-[34px] font-semibold leading-none tracking-[-.03em]">{current.name}</span>{current.priceZAR > 0 && <span className="t-num text-[15px] text-ink-muted dark:text-denim-300">R{current.priceZAR} / month</span>}</div>
+            <div className="mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-[34px] font-semibold leading-none tracking-[-.03em]">{current.name}</span>{current.priceZAR > 0 && <span className="t-num text-[15px] text-ink-muted dark:text-denim-300">{sub?.renewAmount && sub.term ? `${R(sub.renewAmount)} / ${termLength(sub.term)}` : `${R(current.priceZAR)} / month`}</span>}</div>
             <dl className="mt-4 flex flex-wrap gap-x-8 gap-y-2 text-[13px]">
               {paid && activeProvider && <div><dt className="text-ink-faint dark:text-denim-400">Billed through</dt><dd className="mt-0.5 font-medium">{PROVIDER_NAME[activeProvider]}</dd></div>}
-              {renews && <div><dt className="text-ink-faint dark:text-denim-400">Renews</dt><dd className="mt-0.5 font-medium">{renews}</dd></div>}
+              {niceTerm(sub?.term) && <div><dt className="text-ink-faint dark:text-denim-400">Billing</dt><dd className="mt-0.5 font-medium">{niceTerm(sub?.term)}</dd></div>}
+              {renews && <div><dt className="text-ink-faint dark:text-denim-400">{sub?.autoRenew === false ? 'Ends' : 'Renews'}</dt><dd className="mt-0.5 font-medium">{renews}</dd></div>}
+              {paid && sub?.provider === 'payfast' && sub.autoRenew !== undefined && <div><dt className="text-ink-faint dark:text-denim-400">Auto-renew</dt><dd className="mt-0.5"><button role="switch" aria-checked={sub.autoRenew} disabled={autoBusy || (!sub.autoRenew && !(sub.term && isLongTerm(sub.term)))} onClick={() => toggleAuto(!sub.autoRenew)} className={cn('relative inline-flex h-[18px] w-8 items-center rounded-full transition-colors disabled:opacity-50', sub.autoRenew ? 'bg-denim-900 dark:bg-kumquat' : 'bg-salt-300 dark:bg-white/15')} data-testid="auto-renew"><span className={cn('inline-block h-3.5 w-3.5 rounded-full bg-white shadow transition-transform', sub.autoRenew ? 'translate-x-[16px]' : 'translate-x-0.5')} /></button></dd></div>}
               <div><dt className="text-ink-faint dark:text-denim-400">AI credits reset</dt><dd className="t-num mt-0.5 font-medium">{resets}</dd></div>
               {guest && <div><dt className="text-ink-faint dark:text-denim-400">Saved for</dt><dd className="mt-0.5 font-medium">30 days without an account</dd></div>}
             </dl>
@@ -123,12 +138,14 @@ function BillingWorkspace() {
 
       <UsageSection usage={usage} guest={guest} plan={u.plan} />
 
+      {paid && <PremiumSites />}
+
       {/* Plans */}
       <section ref={plansRef} aria-labelledby="plans-h" className="mb-12 scroll-mt-20">
         <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-          <div><h2 id="plans-h" className="text-[18px] font-semibold tracking-[-.02em]">Choose your plan</h2><p className="mt-1 text-[13.5px] text-ink-muted dark:text-denim-300">Prices in rand. Pay yearly and get 2 months free.</p></div>
+          <div><h2 id="plans-h" className="text-[18px] font-semibold tracking-[-.02em]">Choose your plan</h2><p className="mt-1 text-[13.5px] text-ink-muted dark:text-denim-300">Prices in rand. Build several websites; your plan goes on {u.plan === 'business' ? 'two of them' : 'one of them'} at a time, and you choose which.</p></div>
           <div className="flex flex-wrap items-center gap-2.5 text-[13px]">
-            <Segmented label="Billing period" value={interval} onChange={setBillingInterval} options={[{ value: 'month', label: 'Monthly' }, { value: 'year', label: <>Yearly<span className="ml-1.5 rounded bg-kumquat/20 px-1.5 py-px text-[10.5px] font-semibold text-kumquat-800 dark:text-kumquat">2 months free</span></> }]} />
+            <Segmented label="Billing period" value={term} onChange={setTerm} options={terms.map((x) => ({ value: x, label: termLabel(x) }))} />
             {env.stripeEnabled && <><span className="text-ink-muted dark:text-denim-300">Pay with</span><Segmented size="sm" label="Payment provider" value={provider} onChange={setProvider} options={[{ value: env.billingProvider, label: env.billingProvider === 'paystack' ? 'Paystack · ZAR' : 'PayFast · ZAR' }, { value: 'stripe', label: 'Card · Stripe' }]} /></>}
           </div>
         </div>
@@ -140,16 +157,19 @@ function BillingWorkspace() {
                 {p.featured && <span className="absolute -top-2.5 left-5 rounded-full bg-kumquat px-2.5 py-0.5 text-[10.5px] font-semibold uppercase tracking-wide text-stealth">Most popular</span>}
                 <div className="flex items-center justify-between gap-2"><h3 className="text-[16px] font-semibold">{p.name}</h3>{isCurrent && <span className="rounded-md bg-denim-900/[.06] px-1.5 py-0.5 text-[11px] font-medium text-ink-soft dark:bg-white/10 dark:text-denim-100">Current</span>}</div>
                 <p className="mt-1 min-h-[2.5rem] text-[12.5px] leading-snug text-ink-muted dark:text-denim-300">{p.tagline}</p>
-                <div className="t-num mt-4 text-[34px] font-semibold leading-none tracking-[-.03em]">R{monthlyEquivalent(id, interval)}<span className="ml-1 text-sm font-normal text-ink-faint">/mo</span></div>
-                <p className="t-num mt-1.5 h-4 text-[12px] text-ink-faint dark:text-denim-400">{p.priceZAR === 0 ? 'Free forever' : interval === 'year' ? `${R(planPrice(id, 'year'))} billed yearly` : 'Billed monthly'}</p>
-                <p className="mt-1 h-5 text-[11.5px] font-medium text-emerald-700 dark:text-kumquat">{p.priceZAR > 0 && interval === 'year' ? `Save ${R(yearlySaving(id))} a year` : ''}</p>
+                {(() => { const a = checkoutAmounts(id, term, welcomeOn); const off = welcomeOn && p.priceZAR > 0; return (<>
+                  <p className="t-num mt-4 h-4 text-[12px] text-ink-faint line-through dark:text-denim-400">{off ? `${R(p.priceZAR)}/mo` : ''}</p>
+                  <div className="t-num mt-1 text-[34px] font-semibold leading-none tracking-[-.03em]">{R(off ? p.priceZAR / 2 : p.priceZAR)}<span className="ml-1 text-sm font-normal text-ink-faint">/mo</span></div>
+                  <p className="t-num mt-1.5 min-h-[2rem] text-[12px] leading-snug text-ink-faint dark:text-denim-400">{p.priceZAR === 0 ? 'Free forever' : off ? `${R(a.first)} for your first ${termLength(term)}, then ${R(a.renew)}${term === 'month' ? '/month' : ` every ${termLength(term)}`}` : term === 'month' ? 'Billed monthly' : `${R(a.renew)} billed every ${termLength(term)}`}</p>
+                  <p className="mt-1 h-5 text-[11.5px] font-medium text-emerald-700 dark:text-kumquat">{off ? `You save ${R(a.saved)} on your first payment` : ''}</p>
+                </>); })()}
                 <ul className="my-4 flex-1 space-y-2 border-t border-line pt-4 text-[13px] text-ink-soft dark:border-white/[.07] dark:text-denim-100">{p.features.map((f) => <li key={f} className="flex gap-2"><Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-kumquat" strokeWidth={2.5} />{f}</li>)}</ul>
                 <Button variant={isCurrent ? 'secondary' : p.featured ? 'primary' : 'secondary'} disabled={isCurrent} loading={busy === id} onClick={() => onPlanClick(id)} data-testid={`plan-${id}`}>{isCurrent ? 'Your plan' : guest ? (id === 'free' ? 'Create free account' : `Choose ${p.name}`) : t === 'up' ? `Upgrade to ${p.name}` : id === 'free' ? 'Downgrade to Free' : `Switch to ${p.name}`}</Button>
               </li>
             );
           })}
         </ul>
-        <p className="mt-4 flex max-w-3xl items-start gap-2 text-[12px] leading-relaxed text-ink-faint dark:text-denim-400"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />You are never charged automatically: a paid plan starts only when you choose it and confirm payment on {PROVIDER_NAME[provider]}’s secure page. EWD never sees or stores your card details.</p>
+        <p className="mt-4 flex max-w-3xl items-start gap-2 text-[12px] leading-relaxed text-ink-faint dark:text-denim-400"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />A paid plan starts only when you choose it and confirm payment on {PROVIDER_NAME[provider]}’s secure page. It then renews automatically at the end of each term; we email you 7 days before, and you can turn auto-renew off any time. EWD never sees or stores your card details.{!payfast ? ' 2 and 3 year plans and the welcome offer are paid with PayFast.' : ''}</p>
       </section>
 
       <Comparison currentId={guest ? null : u.plan} />
@@ -179,7 +199,7 @@ function BillingWorkspace() {
 
       <Policies provider={provider} />
 
-      {review && <ReviewModal id={review} current={current} interval={interval} provider={provider} usage={usage} busy={busy === review} onClose={() => setReview(null)} onConfirm={() => choose(review)} paid={paid} />}
+      {review && <ReviewModal id={review} current={current} term={term} welcome={welcomeOn} provider={provider} usage={usage} busy={busy === review} onClose={() => setReview(null)} onConfirm={() => choose(review)} paid={paid} />}
       {cancelOpen && <CancelModal provider={activeProvider} busy={busy === 'free' || portalBusy} message={portalMsg} onClose={() => setCancelOpen(false)} onPortal={openPortal} onDemoDowngrade={() => choose('free')} />}
     </div>
   );
@@ -265,25 +285,107 @@ function Comparison({ currentId }: { currentId: PlanId | null }) {
   );
 }
 
-function ReviewModal({ id, current, interval, provider, usage, busy, onClose, onConfirm, paid }: { id: PlanId; current: { name: string; limits: Plan['limits']; priceZAR: number }; interval: BillingInterval; provider: Provider; usage: UsageSummary | null; busy: boolean; onClose: () => void; onConfirm: () => void; paid: boolean }) {
-  const p = PLANS[id]; const cycle = planPrice(id, interval); const demo = repo.mode === 'demo';
-  const diffs: [string, string, string][] = [['Websites', num(current.limits.sites), num(p.limits.sites)], ['AI credits / month', num(current.limits.aiCreditsPerMonth), num(p.limits.aiCreditsPerMonth)], ['Media storage', mbText(current.limits.storageMB), mbText(p.limits.storageMB)], ['Custom domains', num(current.limits.customDomains), num(p.limits.customDomains)], ['Pages per site', num(current.limits.pagesPerSite), num(p.limits.pagesPerSite)], ['Collaborators', collaboratorsText(current.limits.collaborators), collaboratorsText(p.limits.collaborators)]];
+function ReviewModal({ id, current, term, welcome, provider, usage, busy, onClose, onConfirm, paid }: { id: PlanId; current: { name: string; limits: Plan['limits']; priceZAR: number }; term: BillingTerm; welcome: boolean; provider: Provider; usage: UsageSummary | null; busy: boolean; onClose: () => void; onConfirm: () => void; paid: boolean }) {
+  const p = PLANS[id]; const a = checkoutAmounts(id, term, welcome); const demo = repo.mode === 'demo';
+  const diffs: [string, string, string][] = [['Websites', num(current.limits.sites), num(p.limits.sites)], ['Premium websites', num(current.limits.premiumSites), num(p.limits.premiumSites)], ['AI credits / month', num(current.limits.aiCreditsPerMonth), num(p.limits.aiCreditsPerMonth)], ['Media storage', mbText(current.limits.storageMB), mbText(p.limits.storageMB)], ['Pages per site', num(current.limits.pagesPerSite), num(p.limits.pagesPerSite)], ['Collaborators', collaboratorsText(current.limits.collaborators), collaboratorsText(p.limits.collaborators)]];
   const over: string[] = [];
   if (usage) { if (usage.sites > p.limits.sites) over.push(`${usage.sites} websites (this plan includes ${p.limits.sites})`); if (usage.storageMB > p.limits.storageMB) over.push(`${mbText(Math.round(usage.storageMB))} of media (this plan includes ${mbText(p.limits.storageMB)})`); if (usage.published > p.limits.publishedSites) over.push(`${usage.published} published sites (this plan includes ${p.limits.publishedSites})`); }
   const down = PLAN_ORDER.indexOf(id) < PLAN_ORDER.indexOf(PLAN_ORDER.find((x) => PLANS[x].name === current.name) ?? 'free');
   return (
-    <Modal open onClose={onClose} title={`${down ? 'Switch to' : 'Upgrade to'} ${p.name}`} footer={<><Button variant="secondary" onClick={onClose}>Not now</Button><Button onClick={onConfirm} loading={busy} data-testid="review-confirm">{demo ? `Switch to ${p.name} (demo)` : `Continue to ${PROVIDER_NAME[provider]}`}<ArrowRight className="ml-1.5 h-4 w-4" /></Button></>}>
+    <Modal open onClose={onClose} title={`${down ? 'Switch to' : 'Upgrade to'} ${p.name}`} footer={<><Button variant="secondary" onClick={onClose}>Not now</Button><Button onClick={onConfirm} loading={busy} data-testid="review-confirm">{demo ? `Switch to ${p.name} (demo)` : `Pay ${R(a.first)} with ${PROVIDER_NAME[provider]}`}<ArrowRight className="ml-1.5 h-4 w-4" /></Button></>}>
       <div data-testid="review-modal">
         <div className="rounded-xl bg-denim-900/[.04] p-4 dark:bg-white/[.05]">
-          <div className="flex items-baseline justify-between gap-3"><span className="text-[13px] text-ink-muted dark:text-denim-300">{interval === 'year' ? 'Billed yearly' : 'Billed monthly'}</span><span className="t-num text-[24px] font-semibold tracking-[-.02em]">{R(cycle)}<span className="ml-1 text-[13px] font-normal text-ink-faint">/ {interval === 'year' ? 'year' : 'month'}</span></span></div>
-          {interval === 'year' && <p className="t-num mt-1 text-[12.5px] text-ink-muted dark:text-denim-300">That’s {R(monthlyEquivalent(id, 'year'))} a month. You save {R(yearlySaving(id))} compared with paying monthly.</p>}
-          <p className="mt-2 text-[12px] text-ink-faint dark:text-denim-400">Prices include VAT where applicable. {demo ? 'Demo mode — no payment is taken.' : `You pay once on ${PROVIDER_NAME[provider]}’s secure page; then it renews every ${interval === 'year' ? 'year' : 'month'} until you cancel.`}</p>
+          <div className="t-num space-y-1.5 text-[13.5px]">
+            <div className="flex justify-between gap-3"><span className="text-ink-muted dark:text-denim-300">{p.name}, {termLength(term)}</span><span>{R(a.renew)}</span></div>
+            {welcome && <div className="flex justify-between gap-3 text-emerald-700 dark:text-kumquat"><span>Welcome offer, 50% off</span><span>−{R(a.saved)}</span></div>}
+            <div className="flex items-baseline justify-between gap-3 border-t border-line pt-2 dark:border-white/[.08]"><span className="font-semibold">Total today</span><span className="text-[22px] font-semibold tracking-[-.02em]">{R(a.first)}</span></div>
+          </div>
+          <p className="mt-2 text-[12px] leading-snug text-ink-faint dark:text-denim-400">VAT included. {demo ? 'Demo mode — no payment is taken.' : `Renews automatically at ${R(a.renew)} every ${termLength(term)}${welcome ? ' (the welcome offer is for your first payment only)' : ''}. We email you 7 days before; turn auto-renew off any time.${isLongTerm(term) ? ' Your card is saved securely with PayFast for the renewal.' : ''}`}</p>
         </div>
-        <table className="mt-4 w-full text-[13px]"><thead><tr className="text-left text-[11.5px] uppercase tracking-[.06em] text-ink-faint dark:text-denim-400"><th className="pb-2 font-medium">What changes</th><th className="pb-2 font-medium">{current.name}</th><th className="pb-2 font-medium">{p.name}</th></tr></thead><tbody>{diffs.map(([l, a, b]) => <tr key={l} className="border-t border-line dark:border-white/[.07]"><td className="py-2 text-ink-soft dark:text-denim-100">{l}</td><td className="t-num py-2 text-ink-muted dark:text-denim-300">{a}</td><td className={cn('t-num py-2 font-medium', a !== b ? 'text-ink dark:text-white' : 'text-ink-muted dark:text-denim-300')}>{b}</td></tr>)}</tbody></table>
-        {over.length > 0 && <p className="mt-4 rounded-lg bg-amber-500/10 px-3 py-2.5 text-[12.5px] leading-snug text-amber-800 dark:text-amber-200" role="alert">You currently use {over.join(', ')}. Features above a plan’s limits pause until you’re back within them.</p>}
-        {!demo && paid && <p className="mt-4 text-[12px] leading-snug text-ink-faint dark:text-denim-400">{provider === 'paystack' ? 'Your previous Paystack subscription is cancelled automatically when this one starts.' : `This starts a new ${PROVIDER_NAME[provider]} subscription. Afterwards, open Manage billing to check that only one subscription is active, so you’re never billed twice.`}</p>}
+        <table className="mt-4 w-full text-[13px]"><thead><tr className="text-left text-[11.5px] uppercase tracking-[.06em] text-ink-faint dark:text-denim-400"><th className="pb-2 font-medium">What changes</th><th className="pb-2 font-medium">{current.name}</th><th className="pb-2 font-medium">{p.name}</th></tr></thead><tbody>{diffs.map(([l, x, y]) => <tr key={l} className="border-t border-line dark:border-white/[.07]"><td className="py-2 text-ink-soft dark:text-denim-100">{l}</td><td className="t-num py-2 text-ink-muted dark:text-denim-300">{x}</td><td className={cn('t-num py-2 font-medium', x !== y ? 'text-ink dark:text-white' : 'text-ink-muted dark:text-denim-300')}>{y}</td></tr>)}</tbody></table>
+        {over.length > 0 && <p className="mt-4 rounded-lg bg-amber-500/10 px-3 py-2.5 text-[12.5px] leading-snug text-amber-800 dark:text-amber-200" role="alert">You currently use {over.join(', ')}. You keep everything you have, but can't add more until you're within the plan's limits.</p>}
+        {!demo && paid && <p className="mt-4 text-[12px] leading-snug text-ink-faint dark:text-denim-400">{provider === 'paystack' ? 'Your previous Paystack subscription is cancelled automatically when this one starts.' : `This starts a new ${PROVIDER_NAME[provider]} subscription. Turn auto-renew off on your current plan (or cancel it in ${PROVIDER_NAME[provider]}) so you're never billed twice.`}</p>}
       </div>
     </Modal>
+  );
+}
+
+function WelcomeBanner({ state, onClaim }: { state: WelcomeState; onClaim: () => void }) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const ms = Math.max(0, new Date(state.endsAt).getTime() - now);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const parts: [string, string][] = [[pad(Math.floor(ms / 3600e3)), 'hours'], [pad(Math.floor((ms % 3600e3) / 60e3)), 'min'], [pad(Math.floor((ms % 60e3) / 1e3)), 'sec']];
+  if (ms <= 0) return null;
+  return (
+    <section aria-label="Welcome offer" className="relative mb-6 flex flex-wrap items-center gap-x-6 gap-y-4 overflow-hidden rounded-2xl bg-stealth px-5 py-4 text-white sm:px-6" data-testid="welcome-banner">
+      <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-kumquat/25 blur-[70px]" />
+      <div className="relative min-w-0 flex-1">
+        <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.12em] text-kumquat"><Zap className="h-3.5 w-3.5" />{state.claimed ? 'Welcome offer claimed' : 'Welcome offer · new accounts'}</div>
+        <div className="mt-1 text-[17px] font-semibold tracking-[-.01em]">{state.claimed ? 'Your 50% off is applied to your first payment' : '50% off your first payment'}</div>
+        <p className="mt-0.5 text-[13px] text-white/60">Any plan, any length. Pay within {WELCOME_HOURS} hours of creating your account.</p>
+      </div>
+      <div className="relative flex gap-1.5" aria-label="Time left" data-testid="welcome-countdown">{parts.map(([v, l]) => <div key={l} className="min-w-[56px] rounded-xl border border-white/10 bg-white/[.06] px-2 py-1.5 text-center"><b className="block font-mono text-[20px] font-medium leading-tight">{v}</b><span className="text-[10.5px] text-white/50">{l}</span></div>)}</div>
+      {!state.claimed && <Button onClick={onClaim} className="relative" data-testid="welcome-claim">Claim offer</Button>}
+    </section>
+  );
+}
+
+function PremiumSites() {
+  const { user, refresh } = useSession();
+  const { sites, reload } = useSites();
+  const [pick, setPick] = useState<Site | null>(null);
+  const [replace, setReplace] = useState<string>('');
+  const [moveDomain, setMoveDomain] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const u = user!;
+  const slots = PLANS[u.plan].limits.premiumSites;
+  const mine = (sites ?? []).filter((s) => s.ownerId === u.id);
+  const premium = (u.premiumSites ?? []).filter((id) => mine.some((s) => s.id === id)).slice(0, slots);
+  const losingId = premium.length >= slots ? (slots === 1 ? premium[0] : replace) : '';
+  const losing = mine.find((s) => s.id === losingId);
+  const open = (s: Site) => { setPick(s); setReplace(premium[0] ?? ''); setMoveDomain(true); };
+  const confirm = async () => {
+    if (!pick) return;
+    setBusy(true);
+    try {
+      const r = await repo.setPremiumSite(pick.id, { replace: losingId || undefined, moveDomain: !!losing?.customDomain && moveDomain });
+      await refresh(); await reload();
+      toast.success(`${pick.name} is now premium${r.movedDomain ? `, with ${r.movedDomain}` : ''}.`);
+      setPick(null);
+    } catch (e: any) { toast.error(e.message); } finally { setBusy(false); }
+  };
+  if (!sites) return <div className="mb-12 h-40 animate-pulse rounded-2xl bg-denim-900/[.04] dark:bg-white/[.04]" aria-hidden />;
+  return (
+    <section aria-labelledby="prem-h" className="mb-12" data-testid="premium-sites">
+      <div className="mb-5"><h2 id="prem-h" className="text-[18px] font-semibold tracking-[-.02em]">Premium websites</h2><p className="mt-1 text-[13.5px] text-ink-muted dark:text-denim-300">Your {PLANS[u.plan].name} plan goes on {slots === 1 ? 'one website' : `${slots} websites`} at a time: custom domain, no EWD banner and every {PLANS[u.plan].name} feature. Your other websites stay live on the free version. {mine.length} of {PLANS[u.plan].limits.sites} websites used.</p></div>
+      <ul className="space-y-2.5">
+        {mine.map((s) => { const on = premium.includes(s.id); return (
+          <li key={s.id} className={cn('flex flex-wrap items-center gap-4 rounded-2xl border bg-white px-4 py-3.5 dark:bg-white/[.03]', on ? 'border-denim-900 dark:border-kumquat/60' : 'border-line dark:border-white/[.08]')} data-premium={on}>
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2"><b className="text-[14.5px] font-semibold">{s.name}</b>{on ? <span className="inline-flex items-center gap-1 rounded-full bg-kumquat px-2 py-0.5 text-[11px] font-semibold text-stealth"><Crown className="h-3 w-3" />Premium</span> : <span className="rounded-full bg-denim-900/[.05] px-2 py-0.5 text-[11px] font-medium text-ink-muted dark:bg-white/[.07] dark:text-denim-300">Free version</span>}{s.status !== 'published' && <span className="text-[11.5px] text-ink-faint">Draft</span>}</div>
+              <div className="mt-0.5 truncate font-mono text-[12px] text-ink-muted dark:text-denim-300">{siteHost(s)}</div>
+            </div>
+            {on ? <span className="text-[12.5px] font-medium text-emerald-700 dark:text-kumquat">{sitePlan(u, s.id) === u.plan ? 'Premium' : ''}</span> : <Button size="sm" variant="secondary" icon={<Repeat className="h-4 w-4" />} onClick={() => open(s)} data-testid={`make-premium-${s.id}`}>{premium.length < slots ? 'Make premium' : 'Move premium here'}</Button>}
+          </li>
+        ); })}
+      </ul>
+      {pick && (
+        <Modal open onClose={() => setPick(null)} title={`Make ${pick.name} premium?`} footer={<><Button variant="secondary" onClick={() => setPick(null)}>Cancel</Button><Button onClick={confirm} loading={busy} disabled={premium.length >= slots && !losingId} data-testid="premium-confirm">{losing ? 'Move premium' : 'Make premium'}</Button></>}>
+          <div className="space-y-4 text-[13.5px] leading-relaxed text-ink-soft dark:text-denim-100">
+            {premium.length >= slots && slots > 1 && (
+              <div><div className="mb-1.5 text-[12.5px] font-medium text-ink-muted dark:text-denim-300">Which website gives up premium?</div><div className="space-y-1.5">{premium.map((id) => { const s = mine.find((x) => x.id === id)!; return <label key={id} className="flex cursor-pointer items-center gap-2.5 rounded-lg border border-line px-3 py-2 dark:border-white/10"><input type="radio" name="replace" checked={replace === id} onChange={() => setReplace(id)} />{s.name}</label>; })}</div></div>
+            )}
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {losing && <div className="rounded-xl bg-denim-900/[.04] p-3.5 dark:bg-white/[.05]"><div className="text-[11px] font-semibold uppercase tracking-[.06em] text-ink-faint">Becomes free</div><b className="mt-1 block">{losing.name}</b><p className="mt-1 text-[12.5px] text-ink-muted dark:text-denim-300">Shows the EWD banner and paid features switch off straight away.{losing.customDomain ? ` ${losing.customDomain.domain} ${moveDomain && !pick.customDomain ? 'moves to ' + pick.name : 'is disconnected'}.` : ''}</p></div>}
+              <div className={cn('rounded-xl bg-kumquat/10 p-3.5', !losing && 'sm:col-span-2')}><div className="text-[11px] font-semibold uppercase tracking-[.06em] text-ink-faint">Becomes premium</div><b className="mt-1 block">{pick.name}</b><p className="mt-1 text-[12.5px] text-ink-muted dark:text-denim-300">Banner removed and {PLANS[u.plan].name} features on.{pick.status === 'published' ? ' It is published again so the change shows now, including any edits you haven’t published yet.' : ''}</p></div>
+            </div>
+            {losing?.customDomain && !pick.customDomain && <label className="flex cursor-pointer items-center gap-2.5"><input type="checkbox" checked={moveDomain} onChange={(e) => setMoveDomain(e.target.checked)} data-testid="premium-move-domain" />Also move {losing.customDomain.domain} to {pick.name}</label>}
+            <p className="text-[12.5px] text-ink-faint">Nothing is deleted. You can move premium again any time.</p>
+          </div>
+        </Modal>
+      )}
+    </section>
   );
 }
 
@@ -302,9 +404,10 @@ function CancelModal({ provider, busy, message, onClose, onPortal, onDemoDowngra
 
 function Policies({ provider }: { provider: Provider }) {
   const items: [string, ReactNode][] = [
-    ['When am I charged?', <>Only when you choose a paid plan and confirm payment on {PROVIDER_NAME[provider]}’s secure page. Paid plans then renew every month, or every year on the yearly option, until you cancel. Yearly billing charges {ANNUAL_MONTHS_CHARGED} months for 12.</>],
+    ['When am I charged?', <>When you choose a paid plan and confirm payment on {PROVIDER_NAME[provider]}’s secure page. You can pay monthly, or for 1, 2 or 3 years up front. Every plan renews automatically at the end of its term at the same price; we email you 7 days before and you can turn auto-renew off any time. New accounts get 50% off their first payment if they pay within {WELCOME_HOURS} hours.</>],
+    ['How do premium websites work?', <>You can build several websites (10 on Starter, 15 on Pro, 25 on Business). Your plan goes on one of them at a time (two on Business): custom domain, no EWD banner and the plan’s features. The others stay live on their free EWD address. Move premium between websites from this page whenever you like.</>],
     ['What happens if I reach a limit?', <>The feature pauses instead of billing you. AI credits reset monthly and never roll into extra charges; storage, websites and domains are capped by your plan. Visit numbers are a fair-use guide — we’d email you before anything changed.</>],
-    ['Are there extra or hidden charges?', <>No. Prices are in South African rand and include VAT where applicable. There are no setup fees or per-site overage fees. Your domain registrar may charge separately for a custom domain.</>],
+    ['Are there extra or hidden charges?', <>No. Prices are in South African rand and include VAT where applicable. There are no setup fees or overage fees. A custom domain is a separate yearly service from your registrar.</>],
     ['How do upgrades, downgrades and cancellation work?', <>Upgrade or switch on this page. Cancelling is done with your payment provider (use Manage billing or the link in your receipt email) and moves you to Free. {PROVIDER_NAME[provider]} supports cards and local payment methods such as Instant EFT where enabled.</>],
     ['Need help with billing?', <>Visit the <Link href="/help" className="font-medium underline underline-offset-2">Help centre</Link> or email us from there and include the email you signed up with.</>],
   ];

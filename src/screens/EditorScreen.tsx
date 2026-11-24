@@ -16,7 +16,7 @@ import { PublishDialog, SavingIndicator, VersionsDialog } from '@/editor/dialogs
 import { GenerationReport } from '@/editor/GenReport';
 import { MoreGrid, PhoneMenu, PhoneTabs, SectionBar, Sheet, usePhone, type PhoneSheet } from '@/editor/PhoneShell';
 import { currentPage, useEditor } from '@/editor/store';
-import { Logo, RequireAuth, ThemeToggle, useSession } from '@/ui/brand';
+import { Logo, RequireAuth, useSession } from '@/ui/brand';
 import { GuestBanner, openSignup } from '@/ui/guest';
 import { Badge, Button, IconButton, Spinner, cn, toast } from '@/ui/kit';
 
@@ -244,7 +244,6 @@ function Editor({ siteId }: { siteId: string }) {
             <IconButton label="Undo (Ctrl+Z)" disabled={!past.length} onClick={undo}><Undo2 className="h-4 w-4" /></IconButton>
             <IconButton label="Redo (Ctrl+Shift+Z)" disabled={!future.length} onClick={redo}><Redo2 className="h-4 w-4" /></IconButton>
             <IconButton label="Version history" onClick={() => setVersionsOpen(true)}><History className="h-4 w-4" /></IconButton>
-            <ThemeToggle className="hidden sm:inline-flex" />
             <Button variant="secondary" size="sm" onClick={() => { setPreviewing(!previewing); select(null); }} icon={previewing ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />} className="hidden sm:inline-flex">{previewing ? 'Edit' : 'Preview'}</Button>
             {user?.isAdmin && site.settings.templateDraftOf && <Button variant="secondary" size="sm" icon={<LayoutTemplate className="h-4 w-4" />} onClick={saveAsTemplate} data-testid="save-as-template">Save as template</Button>}
             {user?.isGuest && <Button variant="secondary" size="sm" onClick={() => openSignup({ reason: 'save' })} icon={<Save className="h-4 w-4" />} data-testid="guest-save">Save</Button>}

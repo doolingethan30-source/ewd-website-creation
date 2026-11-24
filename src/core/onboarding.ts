@@ -73,7 +73,7 @@ export function onboardingEmail(step: OnboardingStep, o: { name: string; appUrl:
       return mk('Make your website look even more professional', 'Your site is live 🎉 What’s next?', [
         'Congratulations on going live! Two things make a big difference for customers:',
         '<b>Your own domain</b> — like <i>yourbusiness.co.za</i> instead of an ewdmarketing.co.za address. Our step-by-step wizard connects it for you.<br><b>No EWD banner</b> — paid plans remove it and add more AI credits, online bookings and a shop.',
-        'Paid plans start at R199/month, or get 2 months free when you pay yearly.',
+        'Paid plans start at R299/month, and new accounts get 50% off their first payment in their first 48 hours.',
       ], { label: 'See plans', url: `${o.appUrl}/dashboard/billing` });
   }
 }

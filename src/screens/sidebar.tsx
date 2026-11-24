@@ -1,7 +1,7 @@
 'use client';
 import {
   BarChart3, Blocks, CalendarDays, ChevronDown, ChevronsUpDown, CreditCard, Globe, Image as ImageIcon, Inbox, LayoutGrid, LayoutTemplate,
-  LifeBuoy, LogOut, Moon, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Gauge, ShieldCheck, ShoppingBag, Sparkles, Sun, UsersRound, X, type LucideIcon,
+  LifeBuoy, LogOut, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Gauge, ShieldCheck, ShoppingBag, Sparkles, UsersRound, X, type LucideIcon,
   Send,
   BotMessageSquare,
 } from 'lucide-react';
@@ -11,7 +11,7 @@ import { PLANS, limitsFor } from '@/core/plans';
 import type { Site } from '@/core/types';
 import { peekSites, repo, sitesAge } from '@/data';
 import { Link, useNav } from '@/lib/nav';
-import { LogoMark, useAppTheme, useSession } from '@/ui/brand';
+import { LogoMark, useSession } from '@/ui/brand';
 import { openSignup } from '@/ui/guest';
 import { cn } from '@/ui/kit';
 
@@ -283,7 +283,6 @@ function CreditsCard({ collapsed }: { collapsed: boolean }) {
 
 function ProfileBar({ collapsed, onSignOut }: { collapsed: boolean; onSignOut: () => void }) {
   const user = useSession((s) => s.user)!;
-  const { dark, toggle } = useAppTheme();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -316,7 +315,6 @@ function ProfileBar({ collapsed, onSignOut }: { collapsed: boolean; onSignOut: (
             <Link href="/dashboard/settings" onClick={() => setOpen(false)} role="menuitem" className={row}><Settings className={icon} strokeWidth={1.75} />Settings</Link>
             <Link href="/dashboard/billing" onClick={() => setOpen(false)} role="menuitem" className={row}><CreditCard className={icon} strokeWidth={1.75} />Billing</Link>
           </>}
-          <button role="menuitem" onClick={toggle} className={row}>{dark ? <Sun className={icon} /> : <Moon className={icon} />}{dark ? 'Light mode' : 'Dark mode'}</button>
           {!user.isGuest && <><div className="-mx-1 my-1 h-px bg-line dark:bg-white/[.07]" /><button role="menuitem" onClick={() => { setOpen(false); onSignOut(); }} className={cn(row, 'text-red-600 hover:bg-red-500/[.08] dark:text-red-400')}><LogOut className="h-4 w-4" />Sign out</button></>}
         </div>
       )}

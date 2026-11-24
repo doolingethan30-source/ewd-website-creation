@@ -1,6 +1,5 @@
 'use client';
-import { Moon, Sun } from 'lucide-react';
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { create } from 'zustand';
 import { repo } from '@/data';
 import type { UserProfile } from '@/core/types';
@@ -27,29 +26,8 @@ export function Logo({ className }: { className?: string; mono?: boolean }) {
   );
 }
 
-// ---------- Theme (light / dark) ----------
-export function useAppTheme() {
-  const [dark, setDark] = useState(false);
-  useEffect(() => { setDark(document.documentElement.classList.contains('dark')); }, []);
-  const toggle = () => {
-    const next = !document.documentElement.classList.contains('dark');
-    document.documentElement.classList.toggle('dark', next);
-    try { localStorage.setItem('ewd:theme', next ? 'dark' : 'light'); } catch { /* ignore */ }
-    setDark(next);
-  };
-  return { dark, toggle };
-}
-
 export { themeInitScript } from '@/lib/theme-script';
 
-export function ThemeToggle({ className }: { className?: string }) {
-  const { dark, toggle } = useAppTheme();
-  return (
-    <button onClick={toggle} aria-label="Toggle dark mode" title="Toggle dark mode" className={cn('inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted transition-colors hover:bg-denim-900/[.06] hover:text-ink dark:text-denim-200 dark:hover:bg-white/[.07] dark:hover:text-white', className)}>
-      {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-    </button>
-  );
-}
 
 // ---------- Session ----------
 interface SessionState { user: UserProfile | null; loading: boolean; refresh: () => Promise<UserProfile | null>; set: (u: UserProfile | null) => void }

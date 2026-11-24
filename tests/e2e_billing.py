@@ -33,24 +33,22 @@ async def main():
 
         async def t_prices():
             t = norm(await txt())
-            for x in ['R166','R374','R999','R11990','2monthsfree']: assert x in t, (x, t[:600])
-            await pg.click('button:has-text("Monthly")'); await pg.wait_for_timeout(300); t = norm(await txt())
-            for x in ['R199','R449','R1199']: assert x in t, x
-            assert 'Billedmonthly' in t
-            await pg.click('button:has-text("Yearly")'); await pg.wait_for_timeout(300)
-            assert 'billedyearly' in norm(await txt()).lower()
+            for x in ['R299','R599','R1499','Billedmonthly']: assert x in t, (x, t[:600])
+            await pg.click('button:has-text("1 year")'); await pg.wait_for_timeout(300); t = norm(await txt())
+            assert 'R7188billedeveryyear' in t, t[:600]
+            await pg.click('button:has-text("Monthly")'); await pg.wait_for_timeout(300)
             assert 'mostpopular' in norm(await txt()).lower()
         await step('interval switch shows exact prices and savings', t_prices())
 
         async def t_compare():
             await pg.click('[data-testid=toggle-compare]'); await pg.wait_for_timeout(500)
             t = await pg.inner_text('[data-testid=compare-table]')
-            for x in ['Websites','AI credits per month','Media storage','Custom domains','Priority support','10 GB']: assert x in t, x
+            for x in ['Websites','AI credits per month','Media storage','Custom domains','Priority support','25 GB']: assert x in t, x
         await step('comparison table lists limits per plan', t_compare())
 
         async def t_review():
             await pg.click('[data-testid=plan-pro]'); await pg.wait_for_selector('[data-testid=review-modal]')
-            r = norm(await pg.inner_text('[data-testid=review-modal]')); assert 'R4490' in r and 'year' in r and 'save' in r.lower(), r
+            r = norm(await pg.inner_text('[data-testid=review-modal]')); assert 'R599' in r and 'Totaltoday' in r, r
             assert 'demo' in (await pg.inner_text('[role=dialog].z-\\[100\\]')).lower()
             await pg.screenshot(path='/home/claude/shots/billing-review.png')
             await pg.keyboard.press('Escape'); await pg.wait_for_timeout(300)
@@ -60,7 +58,7 @@ async def main():
         async def t_upgrade():
             await pg.click('[data-testid=plan-pro]'); await pg.wait_for_selector('[data-testid=review-confirm]'); await pg.click('[data-testid=review-confirm]'); await pg.wait_for_timeout(1200)
             assert any(p['plan']=='pro' for p in (await db())['users'])
-            o = await pg.inner_text('[data-testid=billing-overview]'); assert 'Pro' in o and 'R449' in o, o
+            o = await pg.inner_text('[data-testid=billing-overview]'); assert 'Pro' in o and 'R599' in o, o
             assert await pg.locator('[data-testid=cancel-open]').is_visible()
             assert await pg.locator('[data-testid=plan-pro]').is_disabled()
         await step('demo upgrade changes plan and shows cancel option', t_upgrade())

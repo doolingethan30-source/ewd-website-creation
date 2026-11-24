@@ -178,7 +178,7 @@ export function siteChatAI(ownerId: string): ChatAI {
       }
       return { ok: true };
     },
-    reply: (system, messages) => claudeChat(system, messages),
+    reply: (system, messages) => claudeChat(system, messages, 600, { userId: ownerId, action: 'site_chat' }),
     async charge() {
       const { error } = await db.rpc('charge_ai_credits', { p_user: ownerId, p_cost: 1, p_action: 'site_chat', p_model: CHAT_MODEL });
       if (error) throw new Error(error.message);

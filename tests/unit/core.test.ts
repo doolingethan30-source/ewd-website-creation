@@ -6,7 +6,7 @@ import { splitLang, translateSite, textEntries, langPath } from '@/core/i18n';
 import { parseKey, newKeyParts } from '@/core/api';
 import { classifySource, deviceFromUA, summarize } from '@/core/analytics';
 import { publishSnapshot } from '@/core/publish';
-import { PLANS, planPrice, acceptedAmounts } from '@/core/plans';
+import { AI_COST, PLANS, planPrice, acceptedAmounts, checkoutAmounts, normaliseEmail, sitePlan, welcomeOpen } from '@/core/plans';
 import { repairBrief, repairPlan, hex } from '@/core/gen/repair';
 import { parseDomain, requiredRecords, detectProvider, hintFor, instructionsText, providerById } from '@/core/domains';
 import { validateAppConfig, appDef, appMetaTags } from '@/core/apps';
@@ -190,11 +190,23 @@ t('quality review hides invented reviews and strips made-up contacts', () => {
   const kept = reviewSite(s3, 'Law firm in Pretoria, email hello@smithlaw.co.za').site.pages.flatMap((p) => p.blocks).find((x) => x.type === 'contact')!;
   assert.equal(kept.props.email, 'hello@smithlaw.co.za');
 });
-t('plan pricing: monthly, annual and founding price lock', () => {
-  assert.deepEqual([PLANS.starter.priceZAR, PLANS.pro.priceZAR, PLANS.business.priceZAR], [199, 449, 1199]);
-  assert.equal(planPrice('pro', 'month'), 449); assert.equal(planPrice('pro', 'year'), 4490); assert.equal(planPrice('free', 'year'), 0);
-  assert.ok(acceptedAmounts('starter').includes(1990)); assert.ok(acceptedAmounts('starter').includes(149)); // existing R149 subscribers renew fine
-  assert.ok(!acceptedAmounts('business').includes(1)); assert.ok(!acceptedAmounts('pro').includes(199)); // tampered / wrong-plan amounts rejected
+t('plan pricing: terms, welcome offer, premium sites and price lock', () => {
+  assert.deepEqual([PLANS.starter.priceZAR, PLANS.pro.priceZAR, PLANS.business.priceZAR], [299, 599, 1499]);
+  assert.deepEqual([PLANS.starter.limits.sites, PLANS.pro.limits.sites, PLANS.business.limits.sites], [10, 15, 25]);
+  assert.deepEqual([PLANS.starter.limits.premiumSites, PLANS.pro.limits.premiumSites, PLANS.business.limits.premiumSites], [1, 1, 2]);
+  assert.deepEqual([PLANS.free.limits.aiCreditsPerMonth, PLANS.starter.limits.aiCreditsPerMonth, PLANS.pro.limits.aiCreditsPerMonth, PLANS.business.limits.aiCreditsPerMonth], [20, 200, 300, 500]);
+  assert.deepEqual([PLANS.free.limits.storageMB, PLANS.starter.limits.storageMB, PLANS.pro.limits.storageMB, PLANS.business.limits.storageMB], [500, 2000, 25000, 100000]);
+  assert.equal(planPrice('pro', 'month'), 599); assert.equal(planPrice('pro', 'year'), 7188); assert.equal(planPrice('pro', '2year'), 14376); assert.equal(planPrice('business', '3year'), 53964); assert.equal(planPrice('free', 'year'), 0);
+  assert.deepEqual(checkoutAmounts('pro', 'month', true), { first: 299.5, renew: 599, saved: 299.5 });
+  assert.deepEqual(checkoutAmounts('starter', '3year', false), { first: 10764, renew: 10764, saved: 0 });
+  assert.ok(acceptedAmounts('starter').includes(149.5)); assert.ok(acceptedAmounts('starter').includes(149)); assert.ok(acceptedAmounts('starter').includes(1990)); // old subscribers renew fine
+  assert.ok(!acceptedAmounts('business').includes(1)); assert.ok(!acceptedAmounts('pro').includes(299)); // tampered / wrong-plan amounts rejected
+  assert.equal(sitePlan({ plan: 'pro', premiumSites: ['a'] }, 'a'), 'pro'); assert.equal(sitePlan({ plan: 'pro', premiumSites: ['a'] }, 'b'), 'free');
+  assert.equal(sitePlan({ plan: 'pro', premiumSites: ['a', 'b'] }, 'b'), 'free'); // only 1 slot on Pro
+  assert.equal(sitePlan({ plan: 'business', premiumSites: ['a', 'b'] }, 'b'), 'business'); assert.equal(sitePlan({ plan: 'free', premiumSites: ['a'] }, 'a'), 'free');
+  assert.equal(normaliseEmail('J.O.H.N+promo@GoogleMail.com'), 'john@gmail.com'); assert.equal(normaliseEmail('j.ohn@ewd.co.za'), 'j.ohn@ewd.co.za');
+  assert.ok(welcomeOpen(new Date(Date.now() - 47 * 3600e3).toISOString())); assert.ok(!welcomeOpen(new Date(Date.now() - 49 * 3600e3).toISOString()));
+  assert.equal(AI_COST.editSite, 2);
 });
 t('domains: beginner input is understood', () => {
   const ok = (i: string) => { const r = parseDomain(i, 'ewdmarketing.co.za'); assert.ok(r.ok, i); return (r as any).value; };

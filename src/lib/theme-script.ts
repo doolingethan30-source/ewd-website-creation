@@ -1,2 +1,2 @@
-// Dark (Stealth) is EWD's default look; a saved choice wins.
-export const themeInitScript = `try{var t=localStorage.getItem('ewd:theme');if(t!=='light')document.documentElement.classList.add('dark')}catch(e){document.documentElement.classList.add('dark')}`;
+// EWD's app is always in light mode (there is no dark mode switch). Clears any old saved choice.
+export const themeInitScript = `try{localStorage.removeItem('ewd:theme')}catch(e){}document.documentElement.classList.remove('dark')`;
