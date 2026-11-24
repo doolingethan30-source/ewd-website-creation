@@ -300,6 +300,10 @@ t('domain shop: names, alternatives, phone and owner details', () => {
   const { toSld, sldError, candidates, registryPhone, registrantErrors } = require('../../src/core/domain-shop');
   assert.equal(toSld("Joe's Bakery & Cafe"), 'joes-bakery-and-cafe');
   assert.equal(toSld(' https://www.JoesBakery.co.za/contact '), 'joesbakery');
+  const { tldOf, priceFor, SHOP_TLDS } = require('../../src/core/domain-shop');
+  assert.equal(toSld('joesbakery.com'), 'joesbakery');
+  assert.equal(tldOf('joes.co.za'), 'co.za'); assert.equal(tldOf('joes.com'), 'com'); assert.equal(tldOf('joes.org'), null);
+  assert.deepEqual(SHOP_TLDS, ['co.za', 'org.za', 'com']); assert.equal(tldOf('church.org.za'), 'org.za'); assert.equal(priceFor('org.za'), 149); assert.equal(priceFor('com'), 329); assert.equal(priceFor('co.za'), 129);
   assert.equal(sldError('a'), 'A domain name needs at least 2 letters or numbers.');
   assert.equal(sldError('joes-bakery'), null);
   assert(sldError('-bad') !== null && sldError('') !== null, 'bad names rejected');

@@ -40,7 +40,7 @@ function Start({ site, onChange }: { site: Site; onChange: (s: Site) => void }) 
       <p className="text-sm font-medium">Do you already have a domain name?</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Choice icon={<Globe className="h-5 w-5" />} title="Yes, I own a domain" body="Like joesbakery.co.za. We’ll walk you through connecting it, step by step." onClick={() => setStage('enter')} />
-        <Choice icon={<ShoppingCart className="h-5 w-5" />} title="No, I need one" body={`Buy a .co.za right here for R${DOMAIN_PRICE_ZAR} a year. We connect it for you.`} onClick={() => setStage('buy')} />
+        <Choice icon={<ShoppingCart className="h-5 w-5" />} title="No, I need one" body={`Buy a .co.za, .org.za or .com right here, from R${DOMAIN_PRICE_ZAR} a year. We connect it for you.`} onClick={() => setStage('buy')} />
       </div>
       <button className="mt-4 inline-flex items-center gap-1.5 text-xs text-ink-faint hover:text-ink dark:hover:text-white" onClick={() => setStage('enter')}><Wrench className="h-3.5 w-3.5" />I know DNS — just give me the records</button>
     </div>
@@ -83,12 +83,11 @@ function BuyDomain({ site, onChange, onBack, onOwnOne }: { site: Site; onChange:
           <div className="flex h-11 flex-1 items-center rounded-lg border border-line-strong bg-white focus-within:border-ink focus-within:ring-[3px] focus-within:ring-ink/[.08]">
             <input id="domain-search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="joesbakery" autoCapitalize="none" autoCorrect="off" spellCheck={false}
               className="h-full min-w-0 flex-1 rounded-l-lg bg-transparent px-3 text-[15px] focus:outline-none" />
-            <span className="pr-3 text-[15px] text-ink-muted">.co.za</span>
           </div>
           <Button type="submit" loading={busy} className="h-11">Search</Button>
         </div>
         {error ? <p className="flex items-start gap-1.5 text-sm text-amber-700"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>
-          : <p className="text-xs text-ink-faint">Your business name works best. Letters, numbers and dashes.</p>}
+          : <p className="text-xs text-ink-faint">Your business name works best. We check .co.za, .org.za and .com.</p>}
       </form>
       {!eligible && (
         <Notice tone="warning">Custom domains are for your premium website on a paid plan. {user?.plan === 'free' ? 'Choose a plan' : 'Make this website premium'} in <Link href="/dashboard/billing" className="font-medium underline">Plan &amp; billing</Link> first, then come back to buy.</Notice>
@@ -149,7 +148,7 @@ function BuyForm({ site, pick, onBack, onChange }: { site: Site; pick: DomainRes
       </div>
       <div>
         <p className="text-sm font-medium">Who owns this domain?</p>
-        <p className="mt-0.5 text-[13px] text-ink-muted">The .co.za registry needs the owner’s contact details. Use your own or your business’s.</p>
+        <p className="mt-0.5 text-[13px] text-ink-muted">The domain registry needs the owner’s contact details. Use your own or your business’s.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="sm:col-span-2"><span className={lab}>Full name or business name</span><input className={input} value={reg.name} onChange={set('name')} autoComplete="name" />{err('name')}</label>

@@ -18,7 +18,7 @@ import { classifySource, deviceFromUA, summarize } from '@/core/analytics';
 import type { AnalyticsSummary, FormSubmission, MediaAsset, ReusableComponent, Site, SiteVersion, UserProfile } from '@/core/types';
 import { env } from '@/lib/env';
 import { detectProvider, parseDomain } from '@/core/domains';
-import { DOMAIN_PRICE_ZAR, candidates, registrantErrors, sldError, toSld, type DomainOrder } from '@/core/domain-shop';
+import { SHOP_TLDS, candidates, priceFor, registrantErrors, sldError, tldOf, toSld, type DomainOrder, type ShopTld } from '@/core/domain-shop';
 import { doh, dohCheck } from '@/lib/doh';
 import { RepoError, type Repo } from './repo';
 import type { BizRecord, TeamMember } from '@/core/biz/types';
@@ -404,7 +404,9 @@ export const localRepo: Repo = {
     // Demo: a few well-known names are taken; everything else is free.
     const taken = (d: string) => owned.has(d) || /^(google|takealot|afrihost|kopjegoods|carringtonguesthouse|thewordchurch)\./.test(d) || /taken\./.test(d);
     await new Promise((r) => setTimeout(r, 450));
-    return { query: sld, results: candidates(sld).map((x) => { const d = `${x}.co.za`; return { domain: d, sld: x, tld: 'co.za' as const, available: !taken(d), price: DOMAIN_PRICE_ZAR, reason: taken(d) ? 'Already registered' : undefined }; }) };
+    const [first, ...alts] = candidates(sld);
+    const list: [string, ShopTld][] = [...SHOP_TLDS.map((t) => [first, t] as [string, ShopTld]), ...alts.map((a) => [a, 'co.za'] as [string, ShopTld])];
+    return { query: sld, results: list.map(([x, tld]) => { const d = `${x}.${tld}`; return { domain: d, sld: x, tld, available: !taken(d), price: priceFor(tld), reason: taken(d) ? 'Already registered' : undefined }; }) };
   },
   async buyDomain(siteId, domain, registrant) {
     const errs = registrantErrors(registrant);
@@ -415,7 +417,7 @@ export const localRepo: Repo = {
     const db = load(); const u = me(db);
     const s = db.sites.find((x) => x.id === siteId)!;
     s.customDomain = { ...site.customDomain!, status: 'active', sslStatus: 'active', checkedAt: now(), purchased: true };
-    (db.domainOrders ??= []).unshift({ id: uid('dom'), ownerId: u.id, domain: site.customDomain!.domain, siteId, status: 'registered', autoRenew: true, expiresAt: new Date(Date.now() + 365 * 864e5).toISOString(), renewAmount: DOMAIN_PRICE_ZAR, hasCard: true, createdAt: now() });
+    (db.domainOrders ??= []).unshift({ id: uid('dom'), ownerId: u.id, domain: site.customDomain!.domain, siteId, status: 'registered', autoRenew: true, expiresAt: new Date(Date.now() + 365 * 864e5).toISOString(), renewAmount: priceFor(tldOf(site.customDomain!.domain) ?? 'co.za'), hasCard: true, createdAt: now() });
     save();
     return { site: structuredClone(s) };
   },

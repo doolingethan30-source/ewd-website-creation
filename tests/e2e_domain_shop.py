@@ -37,6 +37,10 @@ with sync_playwright() as p:
             pg.wait_for_selector('text=joes-bakery.co.za')
             row = pg.locator('[aria-label="Search results"] li').first
             assert 'Available' in row.inner_text() and 'R129' in row.inner_text(), row.inner_text()
+            com = pg.locator('[aria-label="Search results"] li:has-text("joes-bakery.com")')
+            assert com.count() == 1 and 'R329' in com.inner_text(), 'com offered at R329'
+            org = pg.locator('[aria-label="Search results"] li:has-text("joes-bakery.org.za")')
+            assert org.count() == 1 and 'R149' in org.inner_text(), 'org.za offered at R149'
             assert pg.evaluate("document.documentElement.scrollWidth-document.documentElement.clientWidth") <= 1, 'no sideways scroll'
         step(f'{tag}: search shows taken names, alternatives and R129', t_search)
         def t_buy():

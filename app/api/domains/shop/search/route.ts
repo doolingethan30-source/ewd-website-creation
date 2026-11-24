@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { DOMAIN_PRICE_ZAR, SHOP_TLDS, candidates, sldError, toSld, type DomainResult } from '@/core/domain-shop';
+import { SHOP_TLDS, candidates, priceFor, sldError, toSld, type DomainResult, type ShopTld } from '@/core/domain-shop';
 import { dcCheck } from '@/server/domains-api';
 import { HttpError, handler, json, rateLimit } from '@/server/http';
 import { requireAccount } from '@/server/supabase';
@@ -14,15 +14,18 @@ export const POST = handler(async (req: Request) => {
   const sld = toSld(name);
   const err = sldError(sld);
   if (err) throw new HttpError(400, err);
-  const tld = SHOP_TLDS[0];
-  const results: DomainResult[] = await Promise.all(candidates(sld).map(async (s) => {
+  // The name in every extension we sell, then close alternatives as .co.za.
+  const [first, ...alts] = candidates(sld);
+  const list: [string, ShopTld][] = [...SHOP_TLDS.map((t) => [first, t] as [string, ShopTld]), ...alts.map((a) => [a, 'co.za'] as [string, ShopTld])];
+  const results: DomainResult[] = await Promise.all(list.map(async ([s, tld]) => {
+    const price = priceFor(tld);
     try {
       const c = await dcCheck(s, tld);
       if (!c.available) console.info('[domains.co.za] not available', s, tld, JSON.stringify(c.raw).slice(0, 300));
-      return { domain: `${s}.${tld}`, sld: s, tld, available: c.available && !c.premium, premium: c.premium, price: DOMAIN_PRICE_ZAR, reason: c.available ? (c.premium ? 'Premium name (not sold here)' : undefined) : c.reason };
+      return { domain: `${s}.${tld}`, sld: s, tld, available: c.available && !c.premium, premium: c.premium, price, reason: c.available ? (c.premium ? 'Premium name (not sold here)' : undefined) : c.reason };
     } catch (e) {
       if (e instanceof HttpError && (e.status === 503 || e.status === 502 || e.status === 429)) throw e;
-      return { domain: `${s}.${tld}`, sld: s, tld, available: false, price: DOMAIN_PRICE_ZAR, reason: 'Couldn’t check right now' };
+      return { domain: `${s}.${tld}`, sld: s, tld, available: false, price, reason: 'Couldn’t check right now' };
     }
   }));
   return json({ query: sld, results });

@@ -1,10 +1,19 @@
 /** Buying domains inside EWD: what we sell, at what price, and checks shared by the browser and the server. */
 
-/** Price a customer pays per year (rand, VAT inclusive). EWD's reseller cost is about R76-R89. */
-export const DOMAIN_PRICE_ZAR = 129;
-/** Extensions sold inside EWD. .co.za first: it's what South African businesses want. */
-export const SHOP_TLDS = ['co.za'] as const;
-export type ShopTld = (typeof SHOP_TLDS)[number];
+/**
+ * What customers pay per year (rand, VAT inclusive), registration and every renewal. Set from EWD's reseller cost
+ * plus PayFast fees and a margin: .co.za costs ~R76-R89; .org.za R80 to register and R99 to renew; .com R250.04 to
+ * register and R267.90 to renew (priced in dollars, so leave room for the rand). Add an extension only once its cost is known.
+ */
+export const DOMAIN_PRICES = { 'co.za': 129, 'org.za': 149, com: 329 } as const;
+export type ShopTld = keyof typeof DOMAIN_PRICES;
+/** Extensions sold inside EWD, in the order they're shown. .co.za first: it's what South African businesses want. */
+export const SHOP_TLDS = Object.keys(DOMAIN_PRICES) as ShopTld[];
+export const priceFor = (tld: ShopTld) => DOMAIN_PRICES[tld];
+/** Cheapest yearly price, for "from R..." copy. */
+export const DOMAIN_PRICE_ZAR = Math.min(...Object.values(DOMAIN_PRICES));
+/** The extension a full domain ends with (longest match first, so x.co.za is never read as .za). */
+export const tldOf = (domain: string): ShopTld | null => [...SHOP_TLDS].sort((a, b) => b.length - a.length).find((t) => domain.toLowerCase().endsWith('.' + t)) ?? null;
 
 export const SA_PROVINCES = ['Eastern Cape', 'Free State', 'Gauteng', 'KwaZulu-Natal', 'Limpopo', 'Mpumalanga', 'Northern Cape', 'North West', 'Western Cape'] as const;
 
@@ -24,7 +33,7 @@ export interface DomainResult { domain: string; sld: string; tld: ShopTld; avail
 /** Turn whatever someone typed ("Joe's Bakery", "joesbakery.co.za", "https://www.joes.co.za") into a valid name part. */
 export function toSld(input: string): string {
   let s = input.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split('/')[0];
-  for (const t of SHOP_TLDS) if (s.endsWith('.' + t)) s = s.slice(0, -(t.length + 1));
+  const t = tldOf(s); if (t) s = s.slice(0, -(t.length + 1));
   s = s.replace(/&/g, 'and').replace(/['’]/g, '').replace(/[^a-z0-9-]+/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
   return s.slice(0, 63).replace(/-$/, '');
 }

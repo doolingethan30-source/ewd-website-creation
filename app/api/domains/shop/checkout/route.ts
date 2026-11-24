@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SHOP_TLDS, registrantErrors, sldError, toSld } from '@/core/domain-shop';
+import { registrantErrors, sldError, tldOf, toSld } from '@/core/domain-shop';
 import { assertCanAddDomain, assertRegistrarFunds, domainCheckout } from '@/server/domain-shop';
 import { dcCheck } from '@/server/domains-api';
 import { HttpError, handler, json, rateLimit } from '@/server/http';
@@ -15,8 +15,8 @@ export const POST = handler(async (req: Request) => {
   const body = z.object({ siteId: z.string(), domain: z.string().max(80), registrant: Registrant }).parse(await req.json());
   const { user, sb } = await requireAccount('buy a domain');
   rateLimit(`domain-buy:${user.id}`, 10, 10 * 60e3);
-  const tld = SHOP_TLDS.find((t) => body.domain.toLowerCase().endsWith('.' + t));
-  if (!tld) throw new HttpError(400, 'EWD sells .co.za domains for now.');
+  const tld = tldOf(body.domain);
+  if (!tld) throw new HttpError(400, 'EWD sells .co.za, .org.za and .com domains for now.');
   const sld = toSld(body.domain);
   const bad = sldError(sld);
   if (bad) throw new HttpError(400, bad);

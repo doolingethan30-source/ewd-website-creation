@@ -1,6 +1,6 @@
 import 'server-only';
 import { PLANS, sitePlan } from '@/core/plans';
-import { DOMAIN_PRICE_ZAR, registryPhone, type Registrant } from '@/core/domain-shop';
+import { priceFor, registryPhone, type Registrant, type ShopTld } from '@/core/domain-shop';
 import { PLATFORM_A_RECORD, PLATFORM_CNAME, platformHosts } from '@/core/domains';
 import { appUrl, payfastChargeToken, payfastHost, payfastSignature } from './billing';
 import { messenger } from './biz';
@@ -51,13 +51,14 @@ export function assertRegistrarFunds(balance: number | null, lowBalance: boolean
 }
 
 /** Record the order and build the PayFast form. Tokenization (subscription_type 2) saves the card for yearly renewals. */
-export async function domainCheckout(req: Request, profile: Profile, site: { id: string }, sld: string, tld: string, registrant: Registrant) {
+export async function domainCheckout(req: Request, profile: Profile, site: { id: string }, sld: string, tld: ShopTld, registrant: Registrant) {
   if (!process.env.PAYFAST_MERCHANT_ID || !process.env.PAYFAST_MERCHANT_KEY) throw new HttpError(503, 'PayFast is not configured (PAYFAST_MERCHANT_ID / PAYFAST_MERCHANT_KEY).');
   const domain = `${sld}.${tld}`;
+  const price = priceFor(tld);
   const id = `dom-${profile.id.slice(0, 8)}-${Date.now().toString(36)}`;
   const db = serviceClient();
   const reg = { ...registrant, phone: registryPhone(registrant.phone)!, name: registrant.name.trim(), email: registrant.email.trim() };
-  const { error } = await db.from('domain_orders').insert({ id, owner_id: profile.id, site_id: site.id, domain, sld, tld, years: 1, amount: DOMAIN_PRICE_ZAR, renew_amount: DOMAIN_PRICE_ZAR, registrant: reg });
+  const { error } = await db.from('domain_orders').insert({ id, owner_id: profile.id, site_id: site.id, domain, sld, tld, years: 1, amount: price, renew_amount: price, registrant: reg });
   if (error) throw new HttpError(503, /domain_orders/.test(error.message) ? 'Domain buying needs a one-time database update (supabase/migrations/0014_domain_purchases.sql).' : error.message);
   const base = appUrl(req);
   const fields: [string, string][] = [
@@ -69,7 +70,7 @@ export async function domainCheckout(req: Request, profile: Profile, site: { id:
     ['name_first', (profile.full_name || reg.name).split(' ')[0] || 'EWD'],
     ['email_address', profile.email],
     ['m_payment_id', id],
-    ['amount', DOMAIN_PRICE_ZAR.toFixed(2)],
+    ['amount', price.toFixed(2)],
     ['item_name', `Domain ${domain} (1 year, renews yearly)`.slice(0, 100)],
     ['custom_str1', profile.id],
     ['custom_str2', 'domain'],

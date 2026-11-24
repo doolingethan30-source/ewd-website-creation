@@ -51,7 +51,7 @@ function DomainsInner() {
   const [override, setOverride] = useState<Record<string, Site>>({});
   return (
     <DashboardLayout title="Domains" accountOnly={{ title: 'Publish and connect domains with a free account', body: `Free accounts publish to yourname.${env.rootDomain} with HTTPS. Custom domains are available on paid plans.` }}>
-      <PageHeader title="Domains" description={<>Every site gets a free <span className="font-mono text-[13px] text-ink dark:text-white">.{env.rootDomain}</span> address. Buy a .co.za here or connect one you own, on Starter and above. SSL is set up automatically.</>} />
+      <PageHeader title="Domains" description={<>Every site gets a free <span className="font-mono text-[13px] text-ink dark:text-white">.{env.rootDomain}</span> address. Buy a domain here or connect one you own, on Starter and above. SSL is set up automatically.</>} />
       <ReturnNotice />
       <OwnedDomains sites={sites ?? []} />
       {sites === null ? <Spinner /> : sites.length === 0 ? <Empty icon={<Globe className="h-5 w-5" />} title="No sites yet" body="Create a site first, then connect a domain." /> : sites.map((s0) => {
