@@ -7,7 +7,7 @@ alter table public.biz_records drop constraint if exists biz_records_kind_check;
 alter table public.biz_records add constraint biz_records_kind_check check (kind in (
   'contact','order','coupon','giftcard','cart','booking','rsvp','deal','invoice','activity','campaign','automation','job','outbox','member','download','progress',
   'review','waitlist','apikey','webhook','delivery','paycfg','paylink'
-));
+)) not valid; -- existing rows aren't re-checked (older databases can hold a retired kind); every new row is
 
 drop policy if exists "biz read" on public.biz_records;
 create policy "biz read" on public.biz_records for select using (
