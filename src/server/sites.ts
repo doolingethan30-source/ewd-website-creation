@@ -8,7 +8,7 @@ export function rowToSite(row: any, domain?: any): Site {
   return {
     ...(row.document as Site), id: row.id, ownerId: row.owner_id, name: row.name, slug: row.slug, status: row.status,
     publishedAt: row.published_at ?? undefined, createdAt: row.created_at, updatedAt: row.updated_at,
-    customDomain: d ? { domain: d.domain, status: d.status, verificationToken: d.verification_token, sslStatus: d.ssl_status, checkedAt: d.checked_at ?? undefined } : undefined,
+    customDomain: d ? { domain: d.domain, status: d.status, verificationToken: d.verification_token, sslStatus: d.ssl_status, checkedAt: d.checked_at ?? undefined, purchased: !!d.purchased } : undefined,
   };
 }
 

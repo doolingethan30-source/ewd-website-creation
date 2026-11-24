@@ -4,6 +4,7 @@ import { serviceClient } from '@/server/supabase';
 import { GUEST_RETENTION_DAYS } from '@/core/plans';
 import { runOnboarding } from '@/server/onboarding';
 import { runRenewals } from '@/server/renewals';
+import { runDomainRenewals } from '@/server/domain-shop';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -26,5 +27,7 @@ export async function GET(req: Request) {
   const onboardingSent = await runOnboarding(origin).catch((e) => { console.error('[cron] onboarding', e); return 0; });
   // Plan renewals: reminders, saved-card renewals for 2 and 3 year plans, and ending cancelled plans.
   const renewals = await runRenewals(origin).catch((e) => { console.error('[cron] renewals', e); return null; });
-  return Response.json({ sites: sites.length, processed, guestsRemoved, onboardingSent, renewals });
+  // Domains bought in EWD: yearly saved-card renewals, reminders, and retrying paid orders that didn't register.
+  const domains = await runDomainRenewals(origin).catch((e) => { console.error('[cron] domains', e); return null; });
+  return Response.json({ sites: sites.length, processed, guestsRemoved, onboardingSent, renewals, domains });
 }

@@ -205,6 +205,14 @@ export const supabaseRepo: Repo = {
   },
   async connectDomain(siteId, domain) { return (await api<{ site: Site }>('/api/domains', { siteId, domain })).site; },
   async lookupDomain(domain) { return api('/api/domains/lookup', { domain }); },
+  async searchDomains(name) { return api('/api/domains/shop/search', { name }); },
+  async buyDomain(siteId, domain, registrant) { return api('/api/domains/shop/checkout', { siteId, domain, registrant }); },
+  async listDomainOrders() {
+    const owner = await uidOrThrow();
+    const { data } = await supabase().from('domain_orders').select('id, domain, site_id, status, auto_renew, expires_at, renew_amount, has_card, created_at').eq('owner_id', owner).neq('status', 'awaiting_payment').order('created_at', { ascending: false });
+    return (data ?? []).map((r: any) => ({ id: r.id, domain: r.domain, siteId: r.site_id, status: r.status, autoRenew: !!r.auto_renew, expiresAt: r.expires_at ?? undefined, renewAmount: Number(r.renew_amount), hasCard: !!r.has_card, createdAt: r.created_at }));
+  },
+  async setDomainAutoRenew(id, on) { await api('/api/domains/shop/auto-renew', { id, on }); },
   async verifyDomain(siteId) { return api('/api/domains/verify', { siteId }); },
   async removeDomain(siteId) { return (await api<{ site: Site }>('/api/domains', { siteId }, 'DELETE')).site; },
 
@@ -362,5 +370,5 @@ export const supabaseRepo: Repo = {
 
 function mapDomain(d: any) {
   const row = Array.isArray(d) ? d[0] : d;
-  return row ? { domain: row.domain, status: row.status, verificationToken: row.verification_token, sslStatus: row.ssl_status, checkedAt: row.checked_at ?? undefined } : undefined;
+  return row ? { domain: row.domain, status: row.status, verificationToken: row.verification_token, sslStatus: row.ssl_status, checkedAt: row.checked_at ?? undefined, purchased: !!row.purchased } : undefined;
 }

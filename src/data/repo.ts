@@ -1,3 +1,4 @@
+import type { DomainOrder, DomainResult, Registrant } from '@/core/domain-shop';
 import type { BillingTerm, WelcomeState } from '@/core/plans';
 import type { RecordCheck } from '@/core/domains';
 import type { EditResult } from '@/core/ops';
@@ -66,6 +67,12 @@ export interface Repo {
   lookupDomain(domain: string): Promise<{ domain: string; registered: boolean | null; nameservers: string[]; providerId: string | null }>;
   verifyDomain(siteId: string, opts?: { simulate?: boolean }): Promise<{ site: Site; message: string; checks?: RecordCheck[]; aaaa?: string[] }>;
   removeDomain(siteId: string): Promise<Site>;
+  /** Buy a domain inside EWD (Domains.co.za). Search checks the name and a few alternatives at the registry. */
+  searchDomains(name: string): Promise<{ query: string; results: DomainResult[] }>;
+  /** Live: returns the PayFast form. Demo: buys and connects at once and returns the site. */
+  buyDomain(siteId: string, domain: string, registrant: Registrant): Promise<{ form?: { action: string; fields: Record<string, string> }; site?: Site }>;
+  listDomainOrders(): Promise<DomainOrder[]>;
+  setDomainAutoRenew(id: string, on: boolean): Promise<void>;
 
   // Media & components
   listMedia(): Promise<MediaAsset[]>;

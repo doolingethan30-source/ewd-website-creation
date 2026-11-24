@@ -15,7 +15,7 @@ const base: Repo = isDemo ? localRepo : supabaseRepo;
 const READS = new Set<string>([
   'mode', 'getUser', 'socialProviders', 'getUsage', 'adminStats', 'listSites', 'getSite', 'isSlugAvailable', 'listVersions',
   'getPublishedBySlug', 'lookupDomain', 'listMedia', 'listComponents', 'listSubmissions', 'track', 'getAnalytics', 'getSubscription',
-  'listRecords', 'listTemplates', 'getTemplate', 'listTeam',
+  'listRecords', 'listTemplates', 'getTemplate', 'listTeam', 'searchDomains', 'listDomainOrders',
 ]);
 
 let sitesCache: Site[] | null = null;

@@ -18,6 +18,7 @@ import { classifySource, deviceFromUA, summarize } from '@/core/analytics';
 import type { AnalyticsSummary, FormSubmission, MediaAsset, ReusableComponent, Site, SiteVersion, UserProfile } from '@/core/types';
 import { env } from '@/lib/env';
 import { detectProvider, parseDomain } from '@/core/domains';
+import { DOMAIN_PRICE_ZAR, candidates, registrantErrors, sldError, toSld, type DomainOrder } from '@/core/domain-shop';
 import { doh, dohCheck } from '@/lib/doh';
 import { RepoError, type Repo } from './repo';
 import type { BizRecord, TeamMember } from '@/core/biz/types';
@@ -46,6 +47,7 @@ export interface DB {
   privates: Record<string, PrivateContent>; // siteId -> members-only content
   team: (TeamMember & { ownerId: string })[];
   templates: TemplateRecord[];
+  domainOrders?: (DomainOrder & { ownerId: string })[];
 }
 
 const empty = (): DB => ({ users: [], session: null, sites: [], published: {}, versions: [], media: [], components: [], submissions: [], views: [], records: [], privates: {}, team: [], templates: [] });
@@ -390,6 +392,42 @@ export const localRepo: Repo = {
     s.customDomain = { domain, status: 'pending', verificationToken: 'ewd-verify-' + uid('t').slice(2, 14), sslStatus: 'none' };
     save();
     return structuredClone(s);
+  },
+  async searchDomains(name) {
+    const u = me();
+    if (u.isGuest) throw needAccount('search for a domain');
+    const sld = toSld(name);
+    const err = sldError(sld);
+    if (err) throw new RepoError(err, 'validation');
+    const db = load();
+    const owned = new Set([...db.sites.map((x) => x.customDomain?.domain).filter(Boolean), ...(db.domainOrders ?? []).map((o) => o.domain)]);
+    // Demo: a few well-known names are taken; everything else is free.
+    const taken = (d: string) => owned.has(d) || /^(google|takealot|afrihost|kopjegoods|carringtonguesthouse|thewordchurch)\./.test(d) || /taken\./.test(d);
+    await new Promise((r) => setTimeout(r, 450));
+    return { query: sld, results: candidates(sld).map((x) => { const d = `${x}.co.za`; return { domain: d, sld: x, tld: 'co.za' as const, available: !taken(d), price: DOMAIN_PRICE_ZAR, reason: taken(d) ? 'Already registered' : undefined }; }) };
+  },
+  async buyDomain(siteId, domain, registrant) {
+    const errs = registrantErrors(registrant);
+    if (Object.keys(errs).length) throw new RepoError(Object.values(errs)[0]!, 'validation');
+    const { s: cur } = mySite(siteId);
+    if (cur.customDomain) throw new RepoError('This website already has a domain. Disconnect it first to use a different one.', 'validation');
+    const site = await localRepo.connectDomain(siteId, domain); // same plan, premium and allowance rules
+    const db = load(); const u = me(db);
+    const s = db.sites.find((x) => x.id === siteId)!;
+    s.customDomain = { ...site.customDomain!, status: 'active', sslStatus: 'active', checkedAt: now(), purchased: true };
+    (db.domainOrders ??= []).unshift({ id: uid('dom'), ownerId: u.id, domain: site.customDomain!.domain, siteId, status: 'registered', autoRenew: true, expiresAt: new Date(Date.now() + 365 * 864e5).toISOString(), renewAmount: DOMAIN_PRICE_ZAR, hasCard: true, createdAt: now() });
+    save();
+    return { site: structuredClone(s) };
+  },
+  async listDomainOrders() {
+    const db = load(); const u = me(db);
+    return structuredClone((db.domainOrders ?? []).filter((o) => o.ownerId === u.id)).map(({ ownerId: _o, ...o }) => o);
+  },
+  async setDomainAutoRenew(id, on) {
+    const db = load(); const u = me(db);
+    const o = (db.domainOrders ?? []).find((x) => x.id === id && x.ownerId === u.id);
+    if (!o) throw new RepoError('Domain not found.', 'not_found');
+    o.autoRenew = on; save();
   },
   async lookupDomain(domain) {
     const parsed = parseDomain(domain, env.rootDomain);

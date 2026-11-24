@@ -1,10 +1,12 @@
 import { PLANS, TERMS, acceptedAmounts, type BillingTerm } from '@/core/plans';
 import type { PlanId } from '@/core/types';
 import { payfastHost, payfastItnSignatureOk, setPlan, termEnd } from '@/server/billing';
+import { domainItn } from '@/server/domain-shop';
 import { serviceClient } from '@/server/supabase';
 import { markWelcomeUsed } from '@/server/welcome';
 
 export const runtime = 'nodejs';
+export const maxDuration = 60; // a domain payment registers the domain before answering
 
 const near = (a: number, b: number) => Math.abs(a - b) <= 0.01;
 
@@ -23,6 +25,12 @@ export async function POST(req: Request) {
   const paramString = pairs.filter(([k]) => k !== 'signature').map(([k, v]) => `${k}=${encodeURIComponent(v).replace(/%20/g, '+')}`).join('&');
   const valid = await fetch(`${payfastHost()}/eng/query/validate`, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: paramString }).then((r) => r.text()).catch(() => '');
   if (valid.trim() !== 'VALID') return new Response('Validation failed', { status: 400 });
+
+  // Domains bought in EWD have their own orders, prices and fulfilment.
+  if (data.custom_str2 === 'domain') {
+    const r = await domainItn(data, process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin);
+    return new Response(r.text, { status: r.ok ? 200 : 400 });
+  }
 
   const db = serviceClient();
   const checkoutId = data.custom_str4 || data.m_payment_id;

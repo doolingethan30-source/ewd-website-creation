@@ -3,6 +3,7 @@ import { Check, Globe, Inbox } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import type { FormSubmission, PlanId, Site, UsageSummary } from '@/core/types';
 import { ROLE_PERMS, type TeamMember } from '@/core/biz/types';
+import type { DomainOrder } from '@/core/domain-shop';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
 import { PLANS, PLAN_ORDER, UNLIMITED_COLLABORATORS, collaboratorsText } from '@/core/plans';
@@ -50,7 +51,9 @@ function DomainsInner() {
   const [override, setOverride] = useState<Record<string, Site>>({});
   return (
     <DashboardLayout title="Domains" accountOnly={{ title: 'Publish and connect domains with a free account', body: `Free accounts publish to yourname.${env.rootDomain} with HTTPS. Custom domains are available on paid plans.` }}>
-      <PageHeader title="Domains" description={<>Every site gets a free <span className="font-mono text-[13px] text-ink dark:text-white">.{env.rootDomain}</span> address. Connect your own domain on Starter and above — SSL is issued automatically.</>} />
+      <PageHeader title="Domains" description={<>Every site gets a free <span className="font-mono text-[13px] text-ink dark:text-white">.{env.rootDomain}</span> address. Buy a .co.za here or connect one you own, on Starter and above. SSL is set up automatically.</>} />
+      <ReturnNotice />
+      <OwnedDomains sites={sites ?? []} />
       {sites === null ? <Spinner /> : sites.length === 0 ? <Empty icon={<Globe className="h-5 w-5" />} title="No sites yet" body="Create a site first, then connect a domain." /> : sites.map((s0) => {
         const s = override[s0.id] ?? s0;
         return (
@@ -61,6 +64,49 @@ function DomainsInner() {
         );
       })}
     </DashboardLayout>
+  );
+}
+
+/** Back from PayFast after buying a domain (or cancelling). */
+function ReturnNotice() {
+  const [msg, setMsg] = useState<{ tone: 'ok' | 'off'; text: string } | null>(null);
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search);
+    const bought = p.get('bought');
+    if (bought) setMsg({ tone: 'ok', text: `Payment received. We’re registering ${bought} and connecting it to your website. You’ll get an email when it’s registered; it usually goes live within 30 minutes.` });
+    else if (p.get('status') === 'cancelled') setMsg({ tone: 'off', text: 'Payment cancelled. You haven’t been charged, and you can buy the domain any time.' });
+  }, []);
+  if (!msg) return null;
+  return <div role="status" className={cn('mb-8 rounded-xl border px-4 py-3 text-[14px]', msg.tone === 'ok' ? 'border-emerald-600/20 bg-emerald-600/[.05] text-emerald-900' : 'border-line bg-white/70 text-ink-soft')}>{msg.text}</div>;
+}
+
+/** Domains bought in EWD: when they renew, and the auto-renew switch. */
+function OwnedDomains({ sites }: { sites: Site[] }) {
+  const [orders, setOrders] = useState<DomainOrder[] | null>(null);
+  useEffect(() => { repo.listDomainOrders().then(setOrders).catch(() => setOrders([])); }, []);
+  if (!orders?.length) return null;
+  const label: Record<DomainOrder['status'], string> = { awaiting_payment: 'Awaiting payment', paid: 'Registering', registering: 'Registering', registered: 'Registered', failed: 'Problem: we’re on it', renewal_failed: 'Renewal payment failed', expired: 'Expired', cancelled: 'Cancelled' };
+  const toggle = async (o: DomainOrder, on: boolean) => {
+    try { await repo.setDomainAutoRenew(o.id, on); setOrders((l) => l!.map((x) => (x.id === o.id ? { ...x, autoRenew: on } : x))); toast(on ? `${o.domain} renews automatically` : `${o.domain} won’t renew. It stays yours until it expires.`); }
+    catch (e: any) { toast.error(e.message); }
+  };
+  return (
+    <section className="mb-12" aria-label="Your domains" data-testid="owned-domains">
+      <h2 className="mb-3 text-[16px] font-semibold tracking-[-.01em]">Domains you bought in EWD</h2>
+      <div className="lg-card divide-y divide-black/[.05] overflow-hidden rounded-2xl">
+        {orders.map((o) => (
+          <div key={o.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3.5">
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[15px] font-medium">{o.domain}</div>
+              <div className="text-[13px] text-ink-muted">{label[o.status]}{o.siteId && sites.find((x) => x.id === o.siteId) ? `, on ${sites.find((x) => x.id === o.siteId)!.name}` : ''}{o.expiresAt && ['registered', 'renewal_failed'].includes(o.status) ? `. ${o.autoRenew ? 'Renews' : 'Expires'} ${new Date(o.expiresAt).toLocaleDateString('en-ZA', { day: 'numeric', month: 'long', year: 'numeric' })}` : ''}</div>
+            </div>
+            {['registered', 'renewal_failed'].includes(o.status) && (
+              <label className="flex items-center gap-2.5 text-[13px] text-ink-muted">Auto-renew R{o.renewAmount}/year<button type="button" role="switch" aria-checked={o.autoRenew} aria-label={`Auto-renew ${o.domain}`} disabled={!o.hasCard && !o.autoRenew} onClick={() => toggle(o, !o.autoRenew)} className={cn('relative inline-flex h-[18px] w-8 shrink-0 items-center rounded-full transition-colors disabled:opacity-40', o.autoRenew ? 'bg-ink' : 'bg-salt-300')}><span className={cn('inline-block h-3.5 w-3.5 rounded-full bg-white shadow-[0_1px_2px_rgba(0,0,0,.25)] transition-transform', o.autoRenew ? 'translate-x-[16px]' : 'translate-x-0.5')} /></button></label>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

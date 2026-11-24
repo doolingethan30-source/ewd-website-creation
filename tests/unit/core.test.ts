@@ -296,4 +296,22 @@ t('generator hints: honoured by the built-in engine, composed for Claude, cleane
   assert(localPlan(localBrief(prompt), prompt).pages.length >= 4, 'default plan unchanged');
 });
 
+t('domain shop: names, alternatives, phone and owner details', () => {
+  const { toSld, sldError, candidates, registryPhone, registrantErrors } = require('../../src/core/domain-shop');
+  assert.equal(toSld("Joe's Bakery & Cafe"), 'joes-bakery-and-cafe');
+  assert.equal(toSld(' https://www.JoesBakery.co.za/contact '), 'joesbakery');
+  assert.equal(sldError('a'), 'A domain name needs at least 2 letters or numbers.');
+  assert.equal(sldError('joes-bakery'), null);
+  assert(sldError('-bad') !== null && sldError('') !== null, 'bad names rejected');
+  assert.deepEqual(candidates('joes'), ['joes', 'joessa', 'thejoes', 'joes-online']);
+  assert.equal(registryPhone('082 123 4567'), '+27.821234567');
+  assert.equal(registryPhone('+27 82 123 4567'), '+27.821234567');
+  assert.equal(registryPhone('27821234567'), '+27.821234567');
+  assert.equal(registryPhone('12345'), null);
+  const good = { name: 'Thandi Mokoena', email: 'thandi@joes.co.za', phone: '0821234567', address1: '12 Main Road', city: 'Kimberley', province: 'Northern Cape', postalCode: '8301' };
+  assert.deepEqual(registrantErrors(good), {});
+  const bad = registrantErrors({ ...good, postalCode: '83', province: 'Atlantis', email: 'nope' });
+  assert(bad.postalCode && bad.province && bad.email && !bad.name, 'field errors');
+});
+
 console.log(`${n} unit checks passed (incl. generation engine)`);

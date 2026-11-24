@@ -4,6 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DNS_PROVIDERS, GENERIC_PROVIDER, describeDomain, instructionsText, parseDomain, providerById, requiredRecords, tipsFor, type RecordCheck } from '@/core/domains';
 import type { Site } from '@/core/types';
 import { repo } from '@/data';
+import { DOMAIN_PRICE_ZAR, SA_PROVINCES, registrantErrors, sldError, toSld, type DomainResult, type Registrant } from '@/core/domain-shop';
+import { sitePlan } from '@/core/plans';
+import { Link } from '@/lib/nav';
+import { useSession } from '@/ui/brand';
 import { env } from '@/lib/env';
 import { Badge, Button, Card, Select, cn, confirmDialog, timeAgo, toast } from '@/ui/kit';
 
@@ -22,7 +26,7 @@ export function DomainWizard({ site, onChange }: { site: Site; onChange: (s: Sit
         {d && <Badge tone={d.status === 'active' ? 'success' : d.status === 'verified' ? 'accent' : 'warning'} dot>{d.status === 'active' ? 'Connected · SSL active' : d.status === 'verified' ? 'Almost there · issuing SSL' : 'Waiting for DNS'}</Badge>}
       </div>
       <p className="mt-1 text-sm text-ink-muted dark:text-denim-300">Your free address always works: <b className="text-ink dark:text-white">{site.slug}.{env.rootDomain}</b></p>
-      {!d ? <Start site={site} onChange={onChange} /> : d.status === 'active' ? <Connected site={site} onChange={onChange} /> : <Setup site={site} onChange={onChange} />}
+      {!d ? <Start site={site} onChange={onChange} /> : d.status === 'active' ? <Connected site={site} onChange={onChange} /> : d.purchased ? <Connecting site={site} onChange={onChange} /> : <Setup site={site} onChange={onChange} />}
     </Card>
   );
 }
@@ -36,28 +40,152 @@ function Start({ site, onChange }: { site: Site; onChange: (s: Site) => void }) 
       <p className="text-sm font-medium">Do you already have a domain name?</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Choice icon={<Globe className="h-5 w-5" />} title="Yes, I own a domain" body="Like joesbakery.co.za. We’ll walk you through connecting it, step by step." onClick={() => setStage('enter')} />
-        <Choice icon={<ShoppingCart className="h-5 w-5" />} title="No, I need one" body="We’ll show you where to buy one. It takes about 5 minutes." onClick={() => setStage('buy')} />
+        <Choice icon={<ShoppingCart className="h-5 w-5" />} title="No, I need one" body={`Buy a .co.za right here for R${DOMAIN_PRICE_ZAR} a year. We connect it for you.`} onClick={() => setStage('buy')} />
       </div>
       <button className="mt-4 inline-flex items-center gap-1.5 text-xs text-ink-faint hover:text-ink dark:hover:text-white" onClick={() => setStage('enter')}><Wrench className="h-3.5 w-3.5" />I know DNS — just give me the records</button>
     </div>
   );
-  if (stage === 'buy') return (
+  if (stage === 'buy') return <BuyDomain site={site} onChange={onChange} onBack={() => setStage('choose')} onOwnOne={() => setStage('enter')} />;
+  return <EnterDomain site={site} onChange={onChange} onBack={() => setStage('choose')} />;
+}
+
+// ---------------------------------------------------------------- buy a domain inside EWD
+
+const EMPTY_REG: Registrant = { name: '', email: '', phone: '', address1: '', address2: '', city: '', province: '', postalCode: '' };
+const REG_KEY = 'ewd:registrant';
+
+function BuyDomain({ site, onChange, onBack, onOwnOne }: { site: Site; onChange: (s: Site) => void; onBack: () => void; onOwnOne: () => void }) {
+  const user = useSession((st) => st.user);
+  const [q, setQ] = useState(() => toSld(site.name));
+  const [busy, setBusy] = useState(false);
+  const [results, setResults] = useState<DomainResult[] | null>(null);
+  const [error, setError] = useState('');
+  const [unavailable, setUnavailable] = useState(false);
+  const [pick, setPick] = useState<DomainResult | null>(null);
+  const eligible = !!user && user.plan !== 'free' && sitePlan(user, site.id) !== 'free';
+  const search = async (e?: React.FormEvent) => {
+    e?.preventDefault(); setError(''); setPick(null);
+    const bad = sldError(toSld(q));
+    if (bad) return setError(bad);
+    setBusy(true);
+    try { setResults((await repo.searchDomains(q)).results); }
+    catch (x: any) { if (/isn’t set up|not configured|paused/i.test(x.message)) setUnavailable(true); else setError(x.message); }
+    finally { setBusy(false); }
+  };
+  if (unavailable) return <BuyElsewhere onBack={onBack} onOwnOne={onOwnOne} />;
+  if (pick) return <BuyForm site={site} pick={pick} onBack={() => setPick(null)} onChange={onChange} />;
+  return (
+    <div className="mt-5 space-y-4" data-testid="domain-shop">
+      <BackLink onClick={onBack} />
+      <form onSubmit={search} className="space-y-2">
+        <label htmlFor="domain-search" className="block text-sm font-medium">Find your domain</label>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex h-11 flex-1 items-center rounded-lg border border-line-strong bg-white focus-within:border-ink focus-within:ring-[3px] focus-within:ring-ink/[.08]">
+            <input id="domain-search" autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="joesbakery" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+              className="h-full min-w-0 flex-1 rounded-l-lg bg-transparent px-3 text-[15px] focus:outline-none" />
+            <span className="pr-3 text-[15px] text-ink-muted">.co.za</span>
+          </div>
+          <Button type="submit" loading={busy} className="h-11">Search</Button>
+        </div>
+        {error ? <p className="flex items-start gap-1.5 text-sm text-amber-700"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />{error}</p>
+          : <p className="text-xs text-ink-faint">Your business name works best. Letters, numbers and dashes.</p>}
+      </form>
+      {!eligible && (
+        <Notice tone="warning">Custom domains are for your premium website on a paid plan. {user?.plan === 'free' ? 'Choose a plan' : 'Make this website premium'} in <Link href="/dashboard/billing" className="font-medium underline">Plan &amp; billing</Link> first, then come back to buy.</Notice>
+      )}
+      {results && (
+        <ul className="divide-y divide-black/[.06] overflow-hidden rounded-xl border border-line bg-white/70" aria-label="Search results">
+          {results.map((r) => (
+            <li key={r.domain} className="flex flex-wrap items-center gap-3 px-4 py-3">
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-[15px] font-medium">{r.domain}</div>
+                <div className={cn('text-[13px]', r.available ? 'text-venom-ink' : 'text-ink-faint')}>{r.available ? 'Available' : r.reason && /check/i.test(r.reason) ? r.reason : 'Taken'}</div>
+              </div>
+              {r.available && <span className="text-[14px] text-ink-muted">R{r.price} / year</span>}
+              {r.available && <Button size="sm" disabled={!eligible} onClick={() => setPick(r)}>Buy</Button>}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="text-xs text-ink-faint">Already own one? <button type="button" onClick={onOwnOne} className="font-medium text-ink underline underline-offset-2">Connect it instead</button></p>
+    </div>
+  );
+}
+
+function BuyForm({ site, pick, onBack, onChange }: { site: Site; pick: DomainResult; onBack: () => void; onChange: (s: Site) => void }) {
+  const user = useSession((st) => st.user);
+  const [reg, setReg] = useState<Registrant>(() => {
+    try { const saved = JSON.parse(localStorage.getItem(REG_KEY) || 'null'); if (saved) return { ...EMPTY_REG, ...saved }; } catch { /* ignore */ }
+    return { ...EMPTY_REG, name: user?.fullName ?? '', email: user?.email ?? '' };
+  });
+  const [touched, setTouched] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const errs = registrantErrors(reg);
+  const set = (k: keyof Registrant) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setReg((r) => ({ ...r, [k]: e.target.value }));
+  const pay = async (e: React.FormEvent) => {
+    e.preventDefault(); setTouched(true);
+    if (Object.keys(errs).length) return;
+    setBusy(true);
+    try {
+      try { localStorage.setItem(REG_KEY, JSON.stringify(reg)); } catch { /* ignore */ }
+      const r = await repo.buyDomain(site.id, pick.domain, reg);
+      if (r.site) { onChange(r.site); toast.success(`${pick.domain} is yours and connected.${repo.mode === 'demo' ? ' (Demo: no payment taken)' : ''}`); return; }
+      if (r.form) {
+        const f = document.createElement('form'); f.method = 'POST'; f.action = r.form.action;
+        Object.entries(r.form.fields).forEach(([k, v]) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = v; f.appendChild(i); });
+        document.body.appendChild(f); f.submit();
+      }
+    } catch (x: any) { toast.error(x.message ?? 'Something went wrong. You haven’t been charged.'); setBusy(false); }
+  };
+  const err = (k: keyof Registrant) => touched && errs[k] ? <span className="mt-1 block text-[12px] text-red-600">{errs[k]}</span> : null;
+  const input = 'h-10 w-full rounded-lg border border-line-strong bg-white px-3 text-[14px] focus:border-ink focus:outline-none focus:ring-[3px] focus:ring-ink/[.08]';
+  const lab = 'mb-1.5 block text-[13px] font-medium text-ink-soft';
+  return (
+    <form onSubmit={pay} className="mt-5 space-y-5" noValidate data-testid="domain-buy-form">
+      <BackLink onClick={onBack} />
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <div><p className="text-[17px] font-semibold">{pick.domain}</p><p className="text-[13px] text-ink-muted">For {site.name}. We connect it for you after payment.</p></div>
+        <p className="text-[15px] font-medium">R{pick.price} <span className="text-[13px] font-normal text-ink-muted">for 1 year</span></p>
+      </div>
+      <div>
+        <p className="text-sm font-medium">Who owns this domain?</p>
+        <p className="mt-0.5 text-[13px] text-ink-muted">The .co.za registry needs the owner’s contact details. Use your own or your business’s.</p>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="sm:col-span-2"><span className={lab}>Full name or business name</span><input className={input} value={reg.name} onChange={set('name')} autoComplete="name" />{err('name')}</label>
+        <label><span className={lab}>Email</span><input className={input} type="email" value={reg.email} onChange={set('email')} autoComplete="email" />{err('email')}</label>
+        <label><span className={lab}>Phone</span><input className={input} type="tel" value={reg.phone} onChange={set('phone')} placeholder="082 123 4567" autoComplete="tel" />{err('phone')}</label>
+        <label className="sm:col-span-2"><span className={lab}>Street address</span><input className={input} value={reg.address1} onChange={set('address1')} autoComplete="address-line1" />{err('address1')}</label>
+        <label><span className={lab}>Town or city</span><input className={input} value={reg.city} onChange={set('city')} autoComplete="address-level2" />{err('city')}</label>
+        <label><span className={lab}>Province</span><Select value={reg.province} onChange={set('province')} className="!h-10"><option value="">Choose</option>{SA_PROVINCES.map((p) => <option key={p}>{p}</option>)}</Select>{err('province')}</label>
+        <label><span className={lab}>Postal code</span><input className={input} inputMode="numeric" maxLength={4} value={reg.postalCode} onChange={set('postalCode')} autoComplete="postal-code" />{err('postalCode')}</label>
+      </div>
+      <div className="rounded-xl border border-line bg-white/70 p-4 text-[13px] leading-relaxed text-ink-muted">
+        <p><b className="font-medium text-ink">R{pick.price} today</b>, then R{pick.price} a year on the same card. We email you 14 days before it renews, and you can turn auto-renew off any time in Domains.</p>
+        <p className="mt-1">Paid securely with PayFast. If the registration doesn’t go through, you get a full refund.</p>
+      </div>
+      <Button type="submit" loading={busy} className="h-11 w-full sm:w-auto">Pay R{pick.price} with PayFast</Button>
+    </form>
+  );
+}
+
+/** Shown if domain buying isn't switched on: where to buy one, then connect it. */
+function BuyElsewhere({ onBack, onOwnOne }: { onBack: () => void; onOwnOne: () => void }) {
+  return (
     <div className="mt-5 space-y-4">
-      <BackLink onClick={() => setStage('choose')} />
+      <BackLink onClick={onBack} />
       <div>
         <p className="text-sm font-medium">Buy a domain from any of these South African companies</p>
-        <p className="mt-1 text-sm text-ink-muted dark:text-denim-300">Search for your business name, add it to your cart and pay. A .co.za is usually the best choice for a South African business. You don’t need their hosting or website builder — just the domain.</p>
+        <p className="mt-1 text-sm text-ink-muted dark:text-denim-300">Search for your business name, add it to your cart and pay. A .co.za is usually the best choice for a South African business. You don’t need their hosting or website builder, just the domain.</p>
       </div>
       <div className="grid gap-2 sm:grid-cols-3">
         {[['Domains.co.za', 'https://www.domains.co.za'], ['Afrihost', 'https://www.afrihost.com/domains'], ['GoDaddy', 'https://za.godaddy.com']].map(([n, u]) => (
-          <a key={n} href={u} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-medium hover:border-denim-400 dark:border-line-dark-strong">{n}<ExternalLink className="h-3.5 w-3.5 text-ink-faint" /></a>
+          <a key={n} href={u} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-xl border border-line px-4 py-3 text-sm font-medium hover:border-ink-faint">{n}<ExternalLink className="h-3.5 w-3.5 text-ink-faint" /></a>
         ))}
       </div>
-      <p className="text-xs text-ink-faint">EWD isn’t paid to recommend these. Buying domains directly inside EWD is coming soon.</p>
-      <Button onClick={() => setStage('enter')} icon={<ArrowRight className="h-4 w-4" />}>I’ve bought it — connect it</Button>
+      <Button onClick={onOwnOne} icon={<ArrowRight className="h-4 w-4" />}>I’ve bought it, connect it</Button>
     </div>
   );
-  return <EnterDomain site={site} onChange={onChange} onBack={() => setStage('choose')} />;
 }
 
 function EnterDomain({ site, onChange, onBack }: { site: Site; onChange: (s: Site) => void; onBack: () => void }) {
@@ -235,6 +363,35 @@ function Setup({ site, onChange }: { site: Site; onChange: (s: Site) => void }) 
         {message ?? 'Changes usually show up within minutes, but can take up to 24 hours.'}{repo.mode !== 'demo' && ' We keep checking automatically while this page is open.'}
       </p>
       <DisconnectLink site={site} onChange={onChange} />
+    </div>
+  );
+}
+
+/** A domain bought in EWD: EWD set the DNS itself, so the owner just waits while it goes live. */
+function Connecting({ site, onChange }: { site: Site; onChange: (s: Site) => void }) {
+  const d = site.customDomain!;
+  const [checking, setChecking] = useState(false);
+  const tries = useRef(0);
+  const check = useCallback(async (quiet = true) => {
+    setChecking(true);
+    try { const r = await repo.verifyDomain(site.id); onChange(r.site); if (!quiet) toast(r.site.customDomain?.status === 'active' ? r.message : 'Still connecting. It usually takes up to 30 minutes.'); }
+    catch (e: any) { if (!quiet) toast.error(e.message); } finally { setChecking(false); }
+  }, [site.id, onChange]);
+  useEffect(() => {
+    check();
+    const t = window.setInterval(() => { if (document.visibilityState === 'visible' && tries.current++ < 60) check(); }, 30_000);
+    return () => window.clearInterval(t);
+  }, [check]);
+  return (
+    <div className="mt-5 space-y-4" data-testid="domain-connecting">
+      <div className="flex items-start gap-3 rounded-xl border border-line bg-white/70 p-4">
+        <Loader2 className="mt-0.5 h-5 w-5 shrink-0 animate-spin text-ink-faint" />
+        <div className="text-sm">
+          <p className="font-medium">Connecting {d.domain}</p>
+          <p className="mt-0.5 text-ink-muted">You bought it in EWD, so we set everything up for you. It usually goes live within 30 minutes (sometimes a few hours while the internet catches up), with SSL. There’s nothing for you to do; you can leave this page.</p>
+        </div>
+      </div>
+      <Button variant="secondary" loading={checking} onClick={() => check(false)} icon={<RefreshCw className="h-4 w-4" />}>Check now</Button>
     </div>
   );
 }

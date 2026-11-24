@@ -125,6 +125,8 @@ export interface CustomDomain {
   verificationToken: string;
   sslStatus: 'none' | 'provisioning' | 'active';
   checkedAt?: string;
+  /** Bought inside EWD: EWD set the DNS itself, so there's nothing for the owner to do. */
+  purchased?: boolean;
 }
 
 export interface Site {
