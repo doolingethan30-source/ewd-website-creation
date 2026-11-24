@@ -41,10 +41,18 @@ export const dcMessage = (r: DcResponse) => [r.strMessage, r.strReason, r.strEpp
 export const dcBalance = (r: DcResponse) => (r.objReseller?.balance !== undefined ? Number(r.objReseller.balance) : null);
 export const dcLowBalance = (r: DcResponse) => !!r.objReseller && [true, 1, '1', 'true'].includes(r.objReseller.lowBalance as never);
 
+/** The API mixes booleans, numbers and strings for flags (true, 1, "1", "true", "Yes" / false, 0, "0", "false", "No"). */
+const yes = (v: unknown) => v === true || v === 1 || (typeof v === 'string' && /^(1|true|yes|y|available)$/i.test(v.trim()));
+
 export async function dcCheck(sld: string, tld: string) {
   const r = await call('GET', '/domain/check', { sld, tld });
-  // Their docs: rely on isAvailable, not on the return code.
-  return { available: r.isAvailable === true || r.isAvailable === 1 || r.isAvailable === '1' || r.isAvailable === 'true', premium: !!r.isPremium && r.isPremium !== '0', reason: String(r.strReason ?? r.strMessage ?? ''), balance: dcBalance(r), lowBalance: dcLowBalance(r), raw: r };
+  // Their docs: rely on isAvailable, not on the return code. No isAvailable at all means the check itself failed
+  // (permissions, account, input): say so instead of showing the name as taken.
+  if (r.isAvailable === undefined || r.isAvailable === null) {
+    console.error('[domains.co.za] check failed', sld, tld, JSON.stringify(r).slice(0, 500));
+    throw new HttpError(502, `The domain registrar couldn’t check that name: ${dcMessage(r)}`);
+  }
+  return { available: yes(r.isAvailable), premium: yes(r.isPremium), reason: String(r.strReason ?? r.strMessage ?? ''), balance: dcBalance(r), lowBalance: dcLowBalance(r), raw: r };
 }
 
 export interface DcContact { name: string; email: string; phone: string; address1: string; address2?: string; city: string; province: string; postalCode: string; country: string }

@@ -18,9 +18,10 @@ export const POST = handler(async (req: Request) => {
   const results: DomainResult[] = await Promise.all(candidates(sld).map(async (s) => {
     try {
       const c = await dcCheck(s, tld);
-      return { domain: `${s}.${tld}`, sld: s, tld, available: c.available && !c.premium, premium: c.premium, price: DOMAIN_PRICE_ZAR, reason: c.available ? undefined : c.reason };
+      if (!c.available) console.info('[domains.co.za] not available', s, tld, JSON.stringify(c.raw).slice(0, 300));
+      return { domain: `${s}.${tld}`, sld: s, tld, available: c.available && !c.premium, premium: c.premium, price: DOMAIN_PRICE_ZAR, reason: c.available ? (c.premium ? 'Premium name (not sold here)' : undefined) : c.reason };
     } catch (e) {
-      if (e instanceof HttpError && (e.status === 503 || e.status === 502)) throw e;
+      if (e instanceof HttpError && (e.status === 503 || e.status === 502 || e.status === 429)) throw e;
       return { domain: `${s}.${tld}`, sld: s, tld, available: false, price: DOMAIN_PRICE_ZAR, reason: 'Couldn’t check right now' };
     }
   }));
