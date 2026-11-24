@@ -2,7 +2,7 @@
 import { ArrowRight, PlayCircle, CalendarCheck, Check, ChevronDown, Layers, Mail, Menu, Monitor, ShieldCheck, ShoppingBag, Smartphone, Sparkles, Tablet, Ticket, Users, X } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { buildSiteFromPreset } from '@/core/factory';
-import { PLANS, PLAN_ORDER, TERMS, WELCOME_HOURS, planPrice, termLabel, termLength, type BillingTerm } from '@/core/plans';
+import { PLANS, PLAN_ORDER, TERMS, WELCOME_HOURS, planMonthly, planPrice, termLabel, termLength, termSaving, type BillingTerm } from '@/core/plans';
 import { PRESETS } from '@/core/presets';
 import { BUILTIN_TEMPLATES } from '@/core/templates';
 import { TemplateThumb } from './templates';
@@ -110,21 +110,21 @@ export function PricingTable({ standalone }: { standalone?: boolean }) {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-2xl">
           <h2 className="t-display text-[40px] text-chrome sm:text-[54px]">Build all your websites. Choose which one goes premium.</h2>
-          <p className="mt-4 text-[16px] text-ink-muted dark:text-denim-300">Pay in rand with PayFast: card, Instant EFT or SnapScan. New accounts get 50% off their first payment for {WELCOME_HOURS} hours. Plans renew automatically; turn that off any time.</p>
+          <p className="mt-4 text-[16px] text-ink-muted dark:text-denim-300">Pay in rand with PayFast: card, Instant EFT or SnapScan. New accounts get 50% off their first month for {WELCOME_HOURS} hours. Plans renew automatically; turn that off any time.</p>
         </div>
         <Segmented label="Billing period" value={term} onChange={setTerm} options={TERMS.map((t) => ({ value: t, label: termLabel(t) }))} />
       </div>
       <div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {PLAN_ORDER.map((id, k) => {
           const p = PLANS[id];
-          const price = p.priceZAR;
+          const price = planMonthly(id, term);
           const card = (
             <div className={cn('relative flex h-full flex-col rounded-[18px] p-7', p.featured ? 'bg-white dark:bg-[linear-gradient(170deg,#1A201E_0%,#0A0D0C_70%)]' : 'metal')}>
               {p.featured && <div aria-hidden className="pointer-events-none absolute inset-x-6 top-0 h-24 rounded-b-full bg-[radial-gradient(closest-side,rgba(57,255,122,.22),transparent)] blur-xl" />}
               <div className="relative flex items-center justify-between gap-2"><h3 className="text-[16px] font-semibold text-ink dark:text-white">{p.name}</h3>{p.featured && <span className="rounded-full bg-venom px-2.5 py-0.5 text-[11px] font-semibold text-stealth shadow-glow">Most popular</span>}</div>
               <p className="relative mt-1.5 min-h-[40px] text-[13px] leading-snug text-ink-muted dark:text-stealth-300">{p.tagline}</p>
               <div className="relative mt-6 flex items-baseline gap-1"><span className="t-display t-num text-[50px] text-ink dark:text-white">R{price}</span><span className="text-[13px] text-ink-faint">/month</span></div>
-              <p className="relative h-4 text-xs text-ink-faint">{p.priceZAR === 0 ? 'Free forever' : term === 'month' ? 'Billed monthly' : `R${planPrice(id, term).toLocaleString('en-ZA')} billed every ${termLength(term)}`}</p>
+              <p className="relative h-4 text-xs text-ink-faint">{p.priceZAR === 0 ? 'Free forever' : term === 'month' ? 'Billed monthly' : `R${planPrice(id, term).toLocaleString('en-ZA')} billed every ${termLength(term)} · save ${termSaving(term)}%`}</p>
               <Link href={user && !user.isGuest ? '/dashboard/billing' : id === 'free' ? '/new' : '/signup'} className="relative mt-6"><Button className={cn('w-full !rounded-full font-semibold', p.featured && 'shadow-glow')} variant={p.featured ? 'accent' : 'secondary'}>{id === 'free' ? 'Start free' : `Choose ${p.name}`}</Button></Link>
               <ul className="relative mt-7 flex-1 space-y-3 border-t border-line pt-6 text-[13.5px] dark:border-white/[.08]">{p.features.map((f) => <li key={f} className="flex gap-2.5 text-ink-soft dark:text-stealth-100"><Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-venom-ink" strokeWidth={2.75} />{f}</li>)}</ul>
             </div>

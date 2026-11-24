@@ -206,16 +206,17 @@ export function initLanding(host, TR) {
 
   /* pricing */
   var P = [
-    ['Free', 0, ['1 website', 'yoursite.ewdmarketing.co.za with HTTPS', '20 AI credits a month', '500 MB storage', 'Forms, CRM and bookings'], false, 'Start free'],
-    ['Starter', 299, ['Up to 10 websites, 1 premium', 'Custom domain on your premium site', '200 AI credits a month', '2 GB storage', 'Remove EWD branding', '2 collaborators'], false, 'Choose Starter'],
-    ['Pro', 599, ['Up to 15 websites, 1 premium', 'Custom domain on your premium site', '300 AI credits a month', '25 GB storage', 'AI chat, store and email campaigns', '5 collaborators'], true, 'Choose Pro'],
-    ['Business', 1499, ['Up to 25 websites, 2 premium', 'Custom domains on your premium sites', '500 AI credits a month', '100 GB storage', 'Unlimited online store', 'Unlimited collaborators, priority support'], false, 'Choose Business']
+    ['Free', 0, ['1 website', 'yoursite.ewdmarketing.co.za with HTTPS', '10 AI credits a month', '500 MB storage', 'Forms, CRM and bookings'], false, 'Start free'],
+    ['Starter', 179, ['Up to 10 websites, 1 premium', 'Custom domain on your premium site', '100 AI credits a month', '2 GB storage', 'Remove EWD branding', '2 collaborators'], false, 'Choose Starter'],
+    ['Pro', 349, ['Up to 15 websites, 1 premium', 'Custom domain on your premium site', '200 AI credits a month', '25 GB storage', 'AI chat, store and email campaigns', '5 collaborators'], true, 'Choose Pro'],
+    ['Business', 749, ['Up to 25 websites, 2 premium', 'Custom domains on your premium sites', '400 AI credits a month', '100 GB storage', 'Unlimited online store', 'Unlimited collaborators, priority support'], false, 'Choose Business']
   ];
-  var term = 'month', MONTHS = { month: 1, year: 12, '2year': 24, '3year': 36 }, LEN = { year: 'year', '2year': '2 years', '3year': '3 years' }, fmt = function (n) { return 'R' + n.toLocaleString('en-ZA').replace(/[ ,]/g, ' '); };
+  var term = 'month', MONTHS = { month: 1, year: 12, '2year': 24, '3year': 36 }, CHARGED = { month: 1, year: 10, '2year': 19.2, '3year': 28.8 }, SAVE = { year: '2 months free', '2year': 'Save 20%', '3year': 'Save 20%' }, LEN = { year: 'year', '2year': '2 years', '3year': '3 years' }, fmt = function (n) { return 'R' + n.toLocaleString('en-ZA').replace(/[ ,]/g, ' '); };
   function plans() {
     $('#plans').innerHTML = P.map(function (p) {
-      var bill = p[1] === 0 ? 'Free forever' : term === 'month' ? 'Billed monthly' : fmt(p[1] * MONTHS[term]) + ' billed every ' + LEN[term];
-      return '<div class="plan' + (p[3] ? ' hi' : '') + '"><h3>' + p[0] + '</h3><div class="amt">' + fmt(p[1]) + '<small>/ month</small></div><div class="bill">' + bill + '</div><ul>' + p[2].map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul><a class="pill ' + (p[3] ? 'main' : 'line') + '" href="/signup" data-go="/signup">' + p[4] + '</a></div>';
+      var total = Math.round(p[1] * CHARGED[term]), mo = Math.round(total / MONTHS[term]);
+      var bill = p[1] === 0 ? 'Free forever' : term === 'month' ? 'Billed monthly' : fmt(total) + ' billed every ' + LEN[term] + ' · ' + SAVE[term];
+      return '<div class="plan' + (p[3] ? ' hi' : '') + '"><h3>' + p[0] + '</h3><div class="amt">' + fmt(mo) + '<small>/ month</small></div><div class="bill">' + bill + '</div><ul>' + p[2].map(function (f) { return '<li>' + f + '</li>'; }).join('') + '</ul><a class="pill ' + (p[3] ? 'main' : 'line') + '" href="/signup" data-go="/signup">' + p[4] + '</a></div>';
     }).join('');
   }
   function knob() {

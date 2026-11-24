@@ -1,7 +1,7 @@
 'use client';
 import { ArrowRight, Check, ChevronDown, Crown, CreditCard, FileText, Minus, Receipt, Repeat, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { PLANS, PLAN_ORDER, TERMS, WELCOME_HOURS, checkoutAmounts, collaboratorsText, isLongTerm, limitsFor, sitePlan, termLabel, termLength, type BillingTerm, type Plan, type WelcomeState } from '@/core/plans';
+import { PLANS, PLAN_ORDER, TERMS, WELCOME_HOURS, checkoutAmounts, collaboratorsText, isLongTerm, limitsFor, planMonthly, sitePlan, termLabel, termLength, type BillingTerm, type Plan, type WelcomeState } from '@/core/plans';
 import type { PlanId, Site, UsageSummary } from '@/core/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
@@ -57,7 +57,7 @@ function BillingWorkspace() {
   useEffect(() => { if (!terms.includes(term)) setTerm('month'); }, [provider]); // eslint-disable-line react-hooks/exhaustive-deps
   const welcomeLive = payfast && !!welcome?.eligible && !paid;
   const welcomeOn = welcomeLive && !!welcome?.claimed;
-  const claim = async () => { try { const st = await repo.claimWelcome(); setWelcome(st); if (st.claimed && st.eligible) toast.success('Welcome offer claimed. 50% off your first payment is applied at checkout.'); else toast.error(st.reason ?? 'The offer is not available.'); } catch (e: any) { toast.error(e.message); } };
+  const claim = async () => { try { const st = await repo.claimWelcome(); setWelcome(st); if (st.claimed && st.eligible) toast.success('Welcome offer claimed. 50% off your first month is applied at checkout.'); else toast.error(st.reason ?? 'The offer is not available.'); } catch (e: any) { toast.error(e.message); } };
   const toggleAuto = async (on: boolean) => { setAutoBusy(true); try { await repo.setAutoRenew(on); setSub(await repo.getSubscription()); toast.success(on ? 'Auto-renew is on' : 'Auto-renew is off. Your plan stays until the end of the term.'); } catch (e: any) { toast.error(e.message); } finally { setAutoBusy(false); } };
 
   // Coming back from the payment provider: show what happened, and pick up the new plan as soon as it lands.
@@ -156,8 +156,8 @@ function BillingWorkspace() {
                 <div className="flex items-center justify-between gap-2"><h3 className="text-[16px] font-semibold">{p.name}</h3>{isCurrent && <span className="rounded-md bg-denim-900/[.06] px-1.5 py-0.5 text-[11px] font-medium text-ink-soft dark:bg-white/10 dark:text-denim-100">Current</span>}</div>
                 <p className="mt-1 min-h-[2.5rem] text-[12.5px] leading-snug text-ink-muted dark:text-denim-300">{p.tagline}</p>
                 {(() => { const a = checkoutAmounts(id, term, welcomeOn); const off = welcomeOn && p.priceZAR > 0; return (<>
-                  <p className="t-num mt-4 h-4 text-[12px] text-ink-faint line-through dark:text-denim-400">{off ? `${R(p.priceZAR)}/mo` : ''}</p>
-                  <div className="t-num mt-1 text-[34px] font-semibold leading-none tracking-[-.03em]">{R(off ? p.priceZAR / 2 : p.priceZAR)}<span className="ml-1 text-sm font-normal text-ink-faint">/mo</span></div>
+                  <p className="t-num mt-4 h-4 text-[12px] text-ink-faint line-through dark:text-denim-400">{off && term === 'month' ? `${R(p.priceZAR)}/mo` : ''}</p>
+                  <div className="t-num mt-1 text-[34px] font-semibold leading-none tracking-[-.03em]">{R(off && term === 'month' ? p.priceZAR / 2 : planMonthly(id, term))}<span className="ml-1 text-sm font-normal text-ink-faint">/mo</span></div>
                   <p className="t-num mt-1.5 min-h-[2rem] text-[12px] leading-snug text-ink-faint dark:text-denim-400">{p.priceZAR === 0 ? 'Free forever' : off ? `${R(a.first)} for your first ${termLength(term)}, then ${R(a.renew)}${term === 'month' ? '/month' : ` every ${termLength(term)}`}` : term === 'month' ? 'Billed monthly' : `${R(a.renew)} billed every ${termLength(term)}`}</p>
                   <p className="mt-1 h-5 text-[11.5px] font-medium text-emerald-700 dark:text-kumquat">{off ? `You save ${R(a.saved)} on your first payment` : ''}</p>
                 </>); })()}
@@ -295,7 +295,7 @@ function ReviewModal({ id, current, term, welcome, provider, usage, busy, onClos
         <div className="rounded-xl bg-denim-900/[.04] p-4 dark:bg-white/[.05]">
           <div className="t-num space-y-1.5 text-[13.5px]">
             <div className="flex justify-between gap-3"><span className="text-ink-muted dark:text-denim-300">{p.name}, {termLength(term)}</span><span>{R(a.renew)}</span></div>
-            {welcome && <div className="flex justify-between gap-3 text-emerald-700 dark:text-kumquat"><span>Welcome offer, 50% off</span><span>−{R(a.saved)}</span></div>}
+            {welcome && <div className="flex justify-between gap-3 text-emerald-700 dark:text-kumquat"><span>Welcome offer, 50% off first month</span><span>−{R(a.saved)}</span></div>}
             <div className="flex items-baseline justify-between gap-3 border-t border-line pt-2 dark:border-white/[.08]"><span className="font-semibold">Total today</span><span className="text-[22px] font-semibold tracking-[-.02em]">{R(a.first)}</span></div>
           </div>
           <p className="mt-2 text-[12px] leading-snug text-ink-faint dark:text-denim-400">VAT included. {demo ? 'Demo mode — no payment is taken.' : `Renews automatically at ${R(a.renew)} every ${termLength(term)}${welcome ? ' (the welcome offer is for your first payment only)' : ''}. We email you 7 days before; turn auto-renew off any time.${isLongTerm(term) ? ' Your card is saved securely with PayFast for the renewal.' : ''}`}</p>
@@ -320,7 +320,7 @@ function WelcomeBanner({ state, onClaim }: { state: WelcomeState; onClaim: () =>
       <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-kumquat/25 blur-[70px]" />
       <div className="relative min-w-0 flex-1">
         <div className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[.12em] text-kumquat"><Zap className="h-3.5 w-3.5" />{state.claimed ? 'Welcome offer claimed' : 'Welcome offer · new accounts'}</div>
-        <div className="mt-1 text-[17px] font-semibold tracking-[-.01em]">{state.claimed ? 'Your 50% off is applied to your first payment' : '50% off your first payment'}</div>
+        <div className="mt-1 text-[17px] font-semibold tracking-[-.01em]">{state.claimed ? '50% off your first month is applied' : '50% off your first month'}</div>
         <p className="mt-0.5 text-[13px] text-white/60">Any plan, any length. Pay within {WELCOME_HOURS} hours of creating your account.</p>
       </div>
       <div className="relative flex gap-1.5" aria-label="Time left" data-testid="welcome-countdown">{parts.map(([v, l]) => <div key={l} className="min-w-[56px] rounded-xl border border-white/10 bg-white/[.06] px-2 py-1.5 text-center"><b className="block font-mono text-[20px] font-medium leading-tight">{v}</b><span className="text-[10.5px] text-white/50">{l}</span></div>)}</div>
@@ -402,7 +402,7 @@ function CancelModal({ provider, busy, message, onClose, onPortal, onDemoDowngra
 
 function Policies({ provider }: { provider: Provider }) {
   const items: [string, ReactNode][] = [
-    ['When am I charged?', <>When you choose a paid plan and confirm payment on {PROVIDER_NAME[provider]}’s secure page. You can pay monthly, or for 1, 2 or 3 years up front. Every plan renews automatically at the end of its term at the same price; we email you 7 days before and you can turn auto-renew off any time. New accounts get 50% off their first payment if they pay within {WELCOME_HOURS} hours.</>],
+    ['When am I charged?', <>When you choose a paid plan and confirm payment on {PROVIDER_NAME[provider]}’s secure page. You can pay monthly, or for 1, 2 or 3 years up front. Every plan renews automatically at the end of its term at the same price; we email you 7 days before and you can turn auto-renew off any time. New accounts get 50% off their first month if they pay within {WELCOME_HOURS} hours.</>],
     ['How do premium websites work?', <>You can build several websites (10 on Starter, 15 on Pro, 25 on Business). Your plan goes on one of them at a time (two on Business): custom domain, no EWD banner and the plan’s features. The others stay live on their free EWD address. Move premium between websites from this page whenever you like.</>],
     ['What happens if I reach a limit?', <>The feature pauses instead of billing you. AI credits reset monthly and never roll into extra charges; storage, websites and domains are capped by your plan. Visit numbers are a fair-use guide — we’d email you before anything changed.</>],
     ['Are there extra or hidden charges?', <>No. Prices are in South African rand and include VAT where applicable. There are no setup fees or overage fees. A custom domain is a separate yearly service from your registrar.</>],

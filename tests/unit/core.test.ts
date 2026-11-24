@@ -191,15 +191,19 @@ t('quality review hides invented reviews and strips made-up contacts', () => {
   assert.equal(kept.props.email, 'hello@smithlaw.co.za');
 });
 t('plan pricing: terms, welcome offer, premium sites and price lock', () => {
-  assert.deepEqual([PLANS.starter.priceZAR, PLANS.pro.priceZAR, PLANS.business.priceZAR], [299, 599, 1499]);
+  assert.deepEqual([PLANS.starter.priceZAR, PLANS.pro.priceZAR, PLANS.business.priceZAR], [179, 349, 749]);
   assert.deepEqual([PLANS.starter.limits.sites, PLANS.pro.limits.sites, PLANS.business.limits.sites], [10, 15, 25]);
   assert.deepEqual([PLANS.starter.limits.premiumSites, PLANS.pro.limits.premiumSites, PLANS.business.limits.premiumSites], [1, 1, 2]);
-  assert.deepEqual([PLANS.free.limits.aiCreditsPerMonth, PLANS.starter.limits.aiCreditsPerMonth, PLANS.pro.limits.aiCreditsPerMonth, PLANS.business.limits.aiCreditsPerMonth], [20, 200, 300, 500]);
+  assert.deepEqual([PLANS.free.limits.aiCreditsPerMonth, PLANS.starter.limits.aiCreditsPerMonth, PLANS.pro.limits.aiCreditsPerMonth, PLANS.business.limits.aiCreditsPerMonth], [10, 100, 200, 400]);
   assert.deepEqual([PLANS.free.limits.storageMB, PLANS.starter.limits.storageMB, PLANS.pro.limits.storageMB, PLANS.business.limits.storageMB], [500, 2000, 25000, 100000]);
-  assert.equal(planPrice('pro', 'month'), 599); assert.equal(planPrice('pro', 'year'), 7188); assert.equal(planPrice('pro', '2year'), 14376); assert.equal(planPrice('business', '3year'), 53964); assert.equal(planPrice('free', 'year'), 0);
-  assert.deepEqual(checkoutAmounts('pro', 'month', true), { first: 299.5, renew: 599, saved: 299.5 });
-  assert.deepEqual(checkoutAmounts('starter', '3year', false), { first: 10764, renew: 10764, saved: 0 });
-  assert.ok(acceptedAmounts('starter').includes(149.5)); assert.ok(acceptedAmounts('starter').includes(149)); assert.ok(acceptedAmounts('starter').includes(1990)); // old subscribers renew fine
+  assert.equal(planPrice('pro', 'month'), 349); assert.equal(planPrice('pro', 'year'), 3490); assert.equal(planPrice('pro', '2year'), 6701); assert.equal(planPrice('business', '3year'), 21571); assert.equal(planPrice('free', 'year'), 0);
+  const { planMonthly, termSaving } = require('../../src/core/plans'); assert.equal(planMonthly('starter', 'year'), 149); assert.equal(termSaving('year'), 17); assert.equal(termSaving('3year'), 20);
+  assert.deepEqual(checkoutAmounts('pro', 'month', true), { first: 174.5, renew: 349, saved: 174.5 });
+  assert.deepEqual(checkoutAmounts('starter', '3year', false), { first: 5155, renew: 5155, saved: 0 });
+  assert.deepEqual(checkoutAmounts('business', '3year', true), { first: 21196.5, renew: 21571, saved: 374.5 }, 'welcome offer is capped at half of one month');
+  assert.deepEqual(checkoutAmounts('pro', '2year', true), { first: 6526.5, renew: 6701, saved: 174.5 });
+  assert.ok(acceptedAmounts('starter').includes(149.5)); assert.ok(acceptedAmounts('starter').includes(149)); assert.ok(acceptedAmounts('starter').includes(1990)); assert.ok(acceptedAmounts('starter').includes(299)); assert.ok(acceptedAmounts('business').includes(53964)); // old subscribers renew fine
+  { const { PLAN_ORDER } = require('../../src/core/plans'); const paid = PLAN_ORDER.filter((x: string) => x !== 'free'); for (const a of paid) for (const b of paid) if (a !== b) { const both = acceptedAmounts(a).filter((n: number) => acceptedAmounts(b).includes(n)); assert.deepEqual(both, [], `${a}/${b} share amounts ${both}`); } }
   assert.ok(!acceptedAmounts('business').includes(1)); assert.ok(!acceptedAmounts('pro').includes(299)); // tampered / wrong-plan amounts rejected
   assert.equal(sitePlan({ plan: 'pro', premiumSites: ['a'] }, 'a'), 'pro'); assert.equal(sitePlan({ plan: 'pro', premiumSites: ['a'] }, 'b'), 'free');
   assert.equal(sitePlan({ plan: 'pro', premiumSites: ['a', 'b'] }, 'b'), 'free'); // only 1 slot on Pro
