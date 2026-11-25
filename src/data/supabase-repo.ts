@@ -113,6 +113,8 @@ export const supabaseRepo: Repo = {
     await rememberGuest();
     const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: `${location.origin}/auth/callback` } });
     if (error) fail(error);
+    // Supabase hides existing accounts: it returns a user with no identities and sends no email.
+    if (!data.session && data.user && (data.user.identities?.length ?? 0) === 0) throw new RepoError('This email already has an account. Sign in instead, or use “Forgot password?” if you can’t remember it.', 'validation');
     if (!data.session) throw new RepoError('Check your inbox to confirm your email.', 'confirm');
     return (await supabaseRepo.getUser())!;
   },
