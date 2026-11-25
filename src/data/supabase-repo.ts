@@ -113,7 +113,7 @@ export const supabaseRepo: Repo = {
     await rememberGuest();
     const { data, error } = await supabase().auth.signUp({ email, password, options: { data: { full_name: fullName }, emailRedirectTo: `${location.origin}/auth/callback` } });
     if (error) fail(error);
-    if (!data.session) throw new RepoError('Check your inbox to confirm your email, then sign in — your guest project is kept and moves to your account automatically.', 'validation');
+    if (!data.session) throw new RepoError('Check your inbox to confirm your email.', 'confirm');
     return (await supabaseRepo.getUser())!;
   },
   async signIn(email, password) {
@@ -121,6 +121,10 @@ export const supabaseRepo: Repo = {
     const { error } = await supabase().auth.signInWithPassword({ email, password });
     if (error) throw new RepoError(error.message === 'Invalid login credentials' ? 'Incorrect email or password.' : error.message, 'auth');
     return (await supabaseRepo.getUser())!;
+  },
+  async resendConfirmation(email) {
+    const { error } = await supabase().auth.resend({ type: 'signup', email, options: { emailRedirectTo: `${location.origin}/auth/callback` } });
+    if (error) fail(error);
   },
   async resetPassword(email) {
     const { error } = await supabase().auth.resetPasswordForEmail(email, { redirectTo: `${location.origin}/auth/callback?next=/dashboard/settings` });

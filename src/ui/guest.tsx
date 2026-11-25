@@ -7,6 +7,7 @@ import { repo } from '@/data';
 import { env } from '@/lib/env';
 import { useNav } from '@/lib/nav';
 import { useSession } from './brand';
+import { CheckInbox } from './check-inbox';
 import { Button, Card, Input, Label, Spinner, cn, toast } from './kit';
 
 type Reason = 'save' | 'publish' | 'limit' | 'feature' | 'general';
@@ -37,12 +38,13 @@ export function AuthModal() {
   const [f, setF] = useState({ name: '', email: '', password: '' });
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [sent, setSent] = useState('');
   useEffect(() => {
     const onEvt = (e: Event) => { const st2 = useAuthModal.getState(); if (!st2.open) st2.show({ reason: 'limit', message: (e as CustomEvent).detail }); };
     window.addEventListener('ewd:signup-required', onEvt);
     return () => window.removeEventListener('ewd:signup-required', onEvt);
   }, []);
-  useEffect(() => { if (st.open) { setMode(st.mode); setErr(''); } }, [st.open, st.mode]);
+  useEffect(() => { if (st.open) { setMode(st.mode); setErr(''); setSent(''); } }, [st.open, st.mode]);
   useEffect(() => { if (!st.open) return; const k = (e: KeyboardEvent) => e.key === 'Escape' && st.hide(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [st]);
   if (!st.open) return null;
   const copy = COPY[st.reason];
@@ -58,7 +60,7 @@ export function AuthModal() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true);
     try { await done(mode === 'signup' ? await repo.signUp(f.email, f.password, f.name) : await repo.signIn(f.email, f.password)); }
-    catch (x: any) { setErr(x.message); } finally { setBusy(false); }
+    catch (x: any) { if (x.code === 'confirm') setSent(f.email); else setErr(x.message); } finally { setBusy(false); }
   };
   const providers = repo.socialProviders();
   return (
@@ -77,6 +79,7 @@ export function AuthModal() {
         </div>
         <div className="p-7 sm:p-8">
           <button onClick={st.hide} className="absolute right-4 top-4 rounded-lg p-1.5 text-ink-faint hover:bg-salt" aria-label="Close"><X className="h-4 w-4" /></button>
+          {sent ? <div className="py-6"><CheckInbox email={sent} keepsProject={wasGuest} onBack={() => setSent('')} /></div> : <>
           <h2 id="auth-title" className="pr-8 text-xl font-semibold">{mode === 'login' ? 'Sign in to save your website' : copy.title}</h2>
           <p className="mt-1 text-sm text-ink-muted dark:text-denim-300">{st.message ?? copy.body}</p>
           {wasGuest && <div className="mt-4 flex items-center gap-2 rounded-lg border border-line bg-salt-50 px-3 py-2 text-xs text-ink-soft dark:border-line-dark dark:bg-denim-800 dark:text-denim-100"><Cloud className="h-4 w-4 shrink-0" />Your guest project — pages, images, designs and settings — will be moved into the account.</div>}
@@ -91,6 +94,7 @@ export function AuthModal() {
           <p className="mt-4 text-center text-sm text-ink-muted">{mode === 'signup' ? <>Already have an account? <button className="font-medium text-ink underline decoration-line-strong underline-offset-[3px] hover:decoration-ink dark:text-white dark:decoration-white/30 dark:hover:decoration-white" onClick={() => setMode('login')}>Sign in</button></> : <>New to EWD? <button className="font-medium text-ink underline decoration-line-strong underline-offset-[3px] hover:decoration-ink dark:text-white dark:decoration-white/30 dark:hover:decoration-white" onClick={() => setMode('signup')}>Create a free account</button></>}</p>
           {repo.signInDemo && <button className="mt-2 w-full text-center text-xs text-ink-faint hover:underline" onClick={async () => { setBusy(true); try { await done(await repo.signInDemo!()); } finally { setBusy(false); } }}>Or explore the demo account{wasGuest ? ' (your project moves there too)' : ''}</button>}
           <p className="mt-3 text-center text-[11px] text-ink-faint">Free plan — no card, never charged unless you choose to upgrade.</p>
+          </>}
         </div>
       </div>
     </div>

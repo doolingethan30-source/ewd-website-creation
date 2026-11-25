@@ -12,7 +12,7 @@ import type { AdminStats } from '@/core/admin';
 import type { UsageSummary, AnalyticsSummary, Block, FormSubmission, MediaAsset, PlanId, ReusableComponent, Site, SiteVersion, UserProfile } from '@/core/types';
 
 export class RepoError extends Error {
-  constructor(message: string, public code: 'auth' | 'limit' | 'not_found' | 'validation' | 'network' | 'config' | 'signup' | 'unknown' = 'unknown') {
+  constructor(message: string, public code: 'auth' | 'limit' | 'not_found' | 'validation' | 'network' | 'config' | 'signup' | 'confirm' | 'unknown' = 'unknown') {
     super(message);
     // Account-only actions open the friendly sign-up sheet wherever they happen.
     if (code === 'signup' && typeof window !== 'undefined') setTimeout(() => window.dispatchEvent(new CustomEvent('ewd:signup-required', { detail: message })), 0);
@@ -41,6 +41,8 @@ export interface Repo {
   signIn(email: string, password: string): Promise<UserProfile>;
   signInDemo?(): Promise<UserProfile>;
   resetPassword(email: string): Promise<void>;
+  /** Sends the sign-up confirmation email again (live mode only). */
+  resendConfirmation?(email: string): Promise<void>;
   signOut(): Promise<void>;
   updateProfile(patch: Partial<Pick<UserProfile, 'fullName'>>): Promise<UserProfile>;
   deleteAccount(): Promise<void>;

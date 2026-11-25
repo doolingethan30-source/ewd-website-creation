@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { repo } from '@/data';
 import { Link, useNav } from '@/lib/nav';
 import { Logo, useSession } from '@/ui/brand';
+import { CheckInbox } from '@/ui/check-inbox';
 import { cn, Spinner, toast } from '@/ui/kit';
 
 type Face = 'login' | 'signup';
@@ -94,11 +95,13 @@ function SignupFace({ active, flip }: { active: boolean; flip: () => void }) {
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
+  const [sent, setSent] = useState('');
   const submit = async (e: FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true);
     try { const wasGuest = !!useSession.getState().user?.isGuest; set(await repo.signUp(email, password, name)); toast.success(wasGuest ? 'Welcome! Your project is saved to your account.' : 'Welcome to EWD! Let’s build your first site.'); after(); }
-    catch (x: any) { setErr(x.message); } finally { setBusy(false); }
+    catch (x: any) { if (x.code === 'confirm') setSent(email); else setErr(x.message); } finally { setBusy(false); }
   };
+  if (sent) return <div className={cn('flex flex-col', !active && 'hidden')} aria-hidden={!active} {...(!active ? { inert: true } : {})}><CheckInbox email={sent} keepsProject={!!useSession.getState().user?.isGuest} onBack={() => setSent('')} /></div>;
   return (
     <div className={cn('flex flex-col', !active && 'hidden')} aria-hidden={!active} {...(!active ? { inert: true } : {})}>
       <Heading title="Create your account" sub="Free to start. No card needed." />
