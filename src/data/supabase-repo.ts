@@ -1,4 +1,5 @@
 import { createBrowserClient } from '@supabase/ssr';
+import { track } from '@/lib/track';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { uid } from '@/core/blocks';
 import { slugify } from '@/core/factory';
@@ -115,6 +116,7 @@ export const supabaseRepo: Repo = {
     if (error) fail(error);
     // Supabase hides existing accounts: it returns a user with no identities and sends no email.
     if (!data.session && data.user && (data.user.identities?.length ?? 0) === 0) throw new RepoError('This email already has an account. Sign in instead, or use “Forgot password?” if you can’t remember it.', 'validation');
+    track({ name: 'signup' });
     if (!data.session) throw new RepoError('Check your inbox to confirm your email.', 'confirm');
     return (await supabaseRepo.getUser())!;
   },

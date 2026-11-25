@@ -10,7 +10,7 @@ export const LEGAL = {
   owner: 'Ethan Dooling',
   location: 'Kimberley, Northern Cape, South Africa',
   email: 'hello@ewdmarketing.co.za',
-  updated: '20 November 2026',
+  updated: '25 November 2026',
 };
 
 function Page({ title, intro, children }: { title: string; intro: ReactNode; children: ReactNode }) {
@@ -97,7 +97,7 @@ export function PrivacyScreen() {
       <section><h2>5. How long we keep it</h2><p>We keep your information while your account is active. Guest projects are deleted after 30 days of inactivity. When you delete your account, your websites and personal information are deleted from our systems, except records we must keep by law (such as invoices), which we keep for the period the law requires.</p></section>
       <section><h2>6. Security</h2><p>We protect your information with encryption in transit, access controls, hashed passwords and encrypted storage of sensitive settings such as payment credentials. No system is perfectly secure; if a breach affects your information, we will notify you and the Information Regulator as POPIA requires.</p></section>
       <section><h2>7. Your rights</h2><p>You can ask us to tell you what information we hold about you, correct it, delete it, or object to how we use it. Most of this you can do yourself in your dashboard; otherwise email {mail}. If you’re not satisfied with our response, you may complain to the Information Regulator of South Africa (inforegulator.org.za).</p></section>
-      <section><h2>8. Cookies</h2><p>EWD uses only the cookies and browser storage needed to keep you signed in and remember your preferences. We don’t use advertising cookies.</p></section>
+      <section><h2>8. Cookies</h2><p>EWD uses the cookies and browser storage needed to keep you signed in and remember your preferences. On the EWD app and our own marketing pages (never on the websites our customers publish), we also ask whether you allow advertising cookies from Meta (Facebook and Instagram) and Google. If you say yes, they tell us which of our ads led to a visit, a sign-up or a purchase, including the plan and amount. We never send them your name, email, password or anything you build. If you say no, these cookies are not loaded. To change your choice, clear this site’s data in your browser and you will be asked again.</p></section>
       <section><h2>9. Changes</h2><p>We may update this policy. If the changes are significant we’ll let you know by email or in your dashboard. Questions about privacy? Contact {mail}.</p></section>
     </Page>
   );

@@ -19,6 +19,7 @@ import { DIRECTIONS } from '@/core/design';
 import { renderCheck } from './render-check';
 import { cleanHints, type GenHints } from '@/core/gen/hints';
 import { AIComposer, NO_ASSETS, type GenAssets } from './new-site-ai';
+import { track } from '@/lib/track';
 
 export default function NewSiteScreen({ templateId }: { templateId?: string }) {
   return <RequireAuth><NewSite templateId={templateId} /></RequireAuth>;
@@ -114,6 +115,7 @@ function NewSite({ templateId: rawTemplateId }: { templateId?: string }) {
       const rc = await renderCheck(site);
       report.checks.push(rc.check);
       let created = await repo.createSite(rc.site);
+      track({ name: 'build' });
       created = await attachAssets(created);
       repo.createVersion(created, 'Generated with AI', 'ai').catch(() => {});
       try { sessionStorage.setItem(`ewd:gen-report:${created.id}`, JSON.stringify({ report, engine: j.engine, direction: j.plan?.direction, rationale: j.plan?.rationale, assumptions: j.brief?.assumptions ?? [], pages: created.pages.length })); } catch { /* ignore */ }

@@ -2,6 +2,7 @@
 import { ArrowRight, Check, ChevronDown, Crown, CreditCard, FileText, Minus, Receipt, Repeat, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PLANS, PLAN_ORDER, TERMS, WELCOME_HOURS, checkoutAmounts, collaboratorsText, isLongTerm, limitsFor, planMonthly, sitePlan, termLabel, termLength, type BillingTerm, type Plan, type WelcomeState } from '@/core/plans';
+import { completeCheckout, rememberCheckout, track } from '@/lib/track';
 import type { PlanId, Site, UsageSummary } from '@/core/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
@@ -67,6 +68,7 @@ function BillingWorkspace() {
     setReturned(st);
     try { window.history.replaceState(null, '', window.location.pathname + window.location.hash); } catch { /* ignore */ }
     if (st !== 'success') return;
+    completeCheckout();
     let n = 0; const t = setInterval(() => { n++; refresh(); if (n >= 6) clearInterval(t); }, 5000);
     refresh();
     return () => clearInterval(t);
@@ -77,6 +79,7 @@ function BillingWorkspace() {
     setBusy(plan);
     try {
       const r = await repo.startCheckout(plan, provider, term, plan !== 'free' && welcomeOn);
+      if (plan !== 'free') { const v = checkoutAmounts(plan, term, welcomeOn).first; track({ name: 'checkout', plan, value: v }); if (r.upgraded) track({ name: 'purchase', plan, value: v }); else rememberCheckout(plan, v); }
       if (r.upgraded) { await refresh(); setReview(null); setCancelOpen(false); toast.success(`You're now on ${PLANS[plan].name}. ${repo.mode === 'demo' ? '(Demo — no payment taken)' : ''}`); }
       else if (r.redirectUrl) window.location.href = r.redirectUrl;
       else if (r.form) {

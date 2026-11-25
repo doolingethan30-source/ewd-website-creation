@@ -6,6 +6,7 @@ import type { UserProfile } from '@/core/types';
 import { Link, useNav } from '@/lib/nav';
 import { ConfirmHost, PromptHost, Toaster, cn } from './kit';
 import { AuthModal, RequireSession } from './guest';
+import { SiteExtras } from './site-extras';
 import logoAsset from '@/assets/ewd-logo.png';
 
 const logoSrc: string = typeof logoAsset === 'string' ? logoAsset : (logoAsset as { src: string }).src;
@@ -60,6 +61,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <ConfirmHost />
       <PromptHost />
       <AuthModal />
+      <SiteExtras />
     </>
   );
 }
