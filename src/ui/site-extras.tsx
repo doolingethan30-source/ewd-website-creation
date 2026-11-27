@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNav } from '@/lib/nav';
 import { getConsent, isPlatformHost, loadTrackers, setConsent, trackPageView, trackingConfigured } from '@/lib/track';
 import { SUPPORT_WHATSAPP } from '@/screens/help';
+import { LiveCount, useLivePing } from './live-count';
 import { cn } from './kit';
 
 /** Screens where floating extras would get in the way. */
@@ -16,12 +17,14 @@ export function SiteExtras() {
   const [ask, setAsk] = useState(false);
   useEffect(() => { const p = isPlatformHost(); setPlatform(p); if (p && trackingConfigured && getConsent() === null) setAsk(true); if (p) loadTrackers(); }, []);
   useEffect(() => { if (platform) trackPageView(); }, [platform, path]);
+  useLivePing(platform);
   if (!platform) return null;
   const quiet = QUIET.some((r) => r.test(path));
   const inApp = path.startsWith('/dashboard');
   const choose = (v: 'yes' | 'no') => { setConsent(v); setAsk(false); if (v === 'yes') trackPageView(); };
   return (
     <>
+      <LiveCount inApp={inApp} />
       {ask && (
         <div role="dialog" aria-label="Cookies" data-testid="cookie-banner" className={cn('fixed left-4 right-4 z-[180] mx-auto max-w-md rounded-2xl p-4 text-[13.5px] leading-snug text-ink-soft lg:left-4 lg:right-auto lg:mx-0', 'lg-glass-strong', inApp ? 'bottom-[92px] lg:bottom-4' : 'bottom-4')}>
           <p>We use cookies to see which of our ads bring people to EWD. Nothing you build or type is shared. <Link href="/privacy" className="font-medium text-ink underline underline-offset-2">Privacy</Link></p>

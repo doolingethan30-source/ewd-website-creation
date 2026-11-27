@@ -19,6 +19,8 @@ export async function GET(req: Request) {
   for (const id of sites) {
     try { processed += await processDue(await engineCtx(id, origin)); } catch (e) { console.error('[cron]', id, e); }
   }
+  // Drop live-visitor rows older than a day (they stop counting after a minute).
+  await serviceClient().from('live_presence').delete().lt('seen_at', new Date(Date.now() - 864e5).toISOString());
   // Clean up guest projects inactive for longer than the advertised retention window.
   let guestsRemoved = 0;
   const { data: stale } = await serviceClient().rpc('stale_guests', { p_days: GUEST_RETENTION_DAYS });

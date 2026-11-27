@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { resolveItems } from '@/core/biz/pricing';
 import { orderingOpen, orderingHoursText } from '@/core/biz/engine';
 import { matchRedirect, validRedirect, robotsTxt, seoAudit, sitemapUrls, pageTitle } from '@/core/seo';
+import { canSeeLive, topPages } from '@/core/live';
 import { splitLang, translateSite, textEntries, langPath } from '@/core/i18n';
 import { parseKey, newKeyParts } from '@/core/api';
 import { classifySource, deviceFromUA, summarize } from '@/core/analytics';
@@ -323,3 +324,10 @@ t('domain shop: names, alternatives, phone and owner details', () => {
 });
 
 console.log(`${n} unit checks passed (incl. generation engine)`);
+
+// Live visitor count: only the owner's email may see it.
+assert.equal(canSeeLive('ewdmarketingteam@gmail.com'), true);
+assert.equal(canSeeLive(' EWDMarketingTeam@Gmail.com '), true);
+assert.equal(canSeeLive('someone@gmail.com'), false);
+assert.equal(canSeeLive(undefined), false);
+assert.deepEqual(topPages([{ path: '/' }, { path: '/pricing' }, { path: '/' }]), [{ path: '/', n: 2 }, { path: '/pricing', n: 1 }]);
