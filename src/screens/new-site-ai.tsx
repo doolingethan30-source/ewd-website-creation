@@ -217,7 +217,7 @@ export function AIComposer({ user, prompt, setPrompt, hints, setHints, assets, s
       </aside>
 
       {/* Sticky action bar (mobile & tablet) */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-salt/92 px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden dark:border-white/[.08] dark:bg-stealth/92" data-testid="mobile-bar">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-salt px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden dark:border-white/[.08] dark:bg-stealth" data-testid="mobile-bar">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
           <div className="min-w-0 flex-1 text-[12px] leading-tight"><div className="font-semibold text-ink dark:text-white">Uses {cost} credits</div><div className={cn('mt-0.5 truncate', after < 0 ? 'text-amber-600 dark:text-amber-300' : 'text-ink-muted dark:text-denim-300')}>{after < 0 ? `Only ${left} left this month` : `${after} left after`}</div></div>
           {generateBtn('h-11 shrink-0 px-5')}

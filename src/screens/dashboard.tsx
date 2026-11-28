@@ -1,4 +1,5 @@
 'use client';
+import { displayName } from '@/core/names';
 import { ArrowRight, BarChart3, Copy, ExternalLink, Globe, Inbox, LayoutGrid, LayoutTemplate, MoreHorizontal, Pencil, Plus, Rows3, Settings, Sparkles, Trash2, Eye, Users } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { GUEST_RETENTION_DAYS, PLANS, limitsFor } from '@/core/plans';
@@ -76,7 +77,7 @@ function DashboardInner() {
   const plan = user?.plan ?? 'free';
   const limit = PLANS[plan].limits.sites;
   const credits = limitsFor(user).aiCreditsPerMonth;
-  const first = user?.fullName?.split(' ')[0];
+  const first = displayName(user?.fullName?.split(' ')[0]);
   const hour = new Date().getHours();
   const live = sites?.filter((x) => x.status === 'published').length ?? 0;
   const drafts = (sites?.length ?? 0) - live;
@@ -86,7 +87,7 @@ function DashboardInner() {
     { label: 'Websites', value: sites ? `${sites.length}` : '—', note: `of ${limit} on ${PLANS[plan].name}`, icon: LayoutGrid, meter: sites ? [sites.length, limit] : undefined },
     { label: 'Live', value: sites ? `${live}` : '—', note: live ? `${drafts} in draft` : 'Nothing published yet', icon: Globe },
     { label: 'Enquiries', value: `${subs.length}`, note: subs.length ? `Latest ${timeAgo(subs[0].createdAt)}` : 'From your site forms', icon: Inbox },
-    { label: 'AI credits', value: `${user?.aiCreditsUsed ?? 0}`, note: `of ${credits} this month`, icon: Sparkles, meter: [user?.aiCreditsUsed ?? 0, credits] },
+    { label: 'AI credits', value: `${Math.max(0, credits - (user?.aiCreditsUsed ?? 0))}`, note: `left of ${credits} this month`, icon: Sparkles, meter: [user?.aiCreditsUsed ?? 0, credits] },
   ];
   return (
     <DashboardLayout title="Websites" guestNotice={false}>

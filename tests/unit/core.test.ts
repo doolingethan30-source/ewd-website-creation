@@ -331,3 +331,11 @@ assert.equal(canSeeLive(' EWDMarketingTeam@Gmail.com '), true);
 assert.equal(canSeeLive('someone@gmail.com'), false);
 assert.equal(canSeeLive(undefined), false);
 assert.deepEqual(topPages([{ path: '/' }, { path: '/pricing' }, { path: '/' }]), [{ path: '/', n: 2 }, { path: '/pricing', n: 1 }]);
+
+// Names show with capitals; names typed with capitals are left alone.
+import { displayName } from '@/core/names';
+assert.equal(displayName('ethan'), 'Ethan');
+assert.equal(displayName('ethan dooling'), 'Ethan Dooling');
+assert.equal(displayName("mary-anne o'neil"), "Mary-Anne O'Neil");
+assert.equal(displayName('McDonald'), 'McDonald');
+assert.equal(displayName(''), '');

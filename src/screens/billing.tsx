@@ -1,4 +1,5 @@
 'use client';
+import { displayName } from '@/core/names';
 import { ArrowRight, Check, ChevronDown, Crown, CreditCard, FileText, Minus, Receipt, Repeat, ShieldCheck, Sparkles, X, Zap } from 'lucide-react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { PLANS, PLAN_ORDER, TERMS, WELCOME_HOURS, checkoutAmounts, collaboratorsText, isLongTerm, limitsFor, planMonthly, sitePlan, termLabel, termLength, type BillingTerm, type Plan, type WelcomeState } from '@/core/plans';
@@ -186,7 +187,7 @@ function BillingWorkspace() {
             {paid ? (activeProvider === 'payfast' || !activeProvider ? <p>PayFast emails a receipt to <b className="font-medium text-ink dark:text-white">{u.email}</b> after every payment, and you can find them in your PayFast account.</p> : <><p>Download invoices and receipts for every payment from your {PROVIDER_NAME[activeProvider]} billing page.</p><Button className="mt-4" size="sm" variant="secondary" onClick={openPortal} loading={portalBusy}>Open invoices</Button></>) : <p>You haven’t been billed. Invoices and receipts appear here once you start a paid plan.</p>}
           </InfoCard>
           <InfoCard icon={<FileText className="h-4 w-4" />} title="Billing details">
-            {guest ? <p>Create a free account to add your billing details.</p> : <><dl className="space-y-1.5 text-[13px]"><div className="flex justify-between gap-3"><dt className="text-ink-faint dark:text-denim-400">Name</dt><dd className="truncate font-medium text-ink dark:text-white">{u.fullName || '—'}</dd></div><div className="flex justify-between gap-3"><dt className="text-ink-faint dark:text-denim-400">Email</dt><dd className="truncate font-medium text-ink dark:text-white">{u.email}</dd></div></dl><Link href="/dashboard/settings" className="mt-4 inline-flex text-[13px] font-medium text-ink underline underline-offset-4 dark:text-white">Edit in account settings</Link></>}
+            {guest ? <p>Create a free account to add your billing details.</p> : <><dl className="space-y-1.5 text-[13px]"><div className="flex justify-between gap-3"><dt className="text-ink-faint dark:text-denim-400">Name</dt><dd className="truncate font-medium text-ink dark:text-white">{displayName(u.fullName) || '—'}</dd></div><div className="flex justify-between gap-3"><dt className="text-ink-faint dark:text-denim-400">Email</dt><dd className="truncate font-medium text-ink dark:text-white">{u.email}</dd></div></dl><Link href="/dashboard/settings" className="mt-4 inline-flex text-[13px] font-medium text-ink underline underline-offset-4 dark:text-white">Edit in account settings</Link></>}
           </InfoCard>
         </div>
         {portalMsg && <p className="mt-4 rounded-xl border border-line bg-white px-4 py-3 text-[13px] dark:border-white/10 dark:bg-white/[.03]" role="status">{portalMsg}</p>}

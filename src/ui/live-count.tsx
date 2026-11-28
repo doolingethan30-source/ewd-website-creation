@@ -47,13 +47,13 @@ export function LiveCount({ inApp }: { inApp: boolean }) {
   }, [allowed]);
   if (!allowed || !data) return null;
   return (
-    <div data-testid="live-count" className={cn('fixed left-4 z-[170] text-[13px]', inApp ? 'bottom-[92px] lg:bottom-4' : 'bottom-4')}>
+    <div data-testid="live-count" className={cn('fixed z-[170] text-[13px]', inApp ? 'right-4 bottom-[92px] lg:bottom-[84px]' : 'left-4 bottom-4')}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} aria-label={`${data.live} people on EWD right now`} className="lg-glass-strong flex h-10 items-center gap-2 rounded-full px-3.5 font-semibold text-ink shadow-lg">
         <span className="relative flex h-2.5 w-2.5"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-500 opacity-60" /><span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-500" /></span>
         <span className="t-num">{data.live}</span><span className="font-medium text-ink-soft">live now</span>
       </button>
       {open && (
-        <div className="lg-glass-strong mt-2 w-60 rounded-2xl p-3 text-ink-soft shadow-lg">
+        <div className={cn('lg-glass-strong absolute bottom-full mb-2 w-60 rounded-2xl p-3 text-ink-soft shadow-lg', inApp ? 'right-0' : 'left-0')}>
           <div className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide text-ink-faint">Where they are</div>
           {data.pages.length === 0 ? <p>Nobody right now.</p> : data.pages.map((p) => <div key={p.path} className="flex justify-between gap-3 py-0.5"><span className="truncate">{p.path}</span><span className="t-num font-semibold text-ink">{p.n}</span></div>)}
         </div>
