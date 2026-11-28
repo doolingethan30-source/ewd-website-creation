@@ -42,7 +42,7 @@ function Owner() {
   const max = Math.max(1, ...stats.daily.map((d) => d.signups));
   return (
     <div data-testid="owner-dashboard">
-      <PageHeader eyebrow="EWD" title="Owner dashboard" description={`How EWD is doing · updated ${new Date(stats.generatedAt).toLocaleTimeString()}`} actions={<Button variant="secondary" icon={<RefreshCw className={cn('h-4 w-4', busy && 'animate-spin')} />} onClick={load}>Refresh</Button>} />
+      <PageHeader eyebrow="EWD" title="Owner dashboard" description={`Real customers only${stats.excluded ? ` (your ${stats.excluded} own and test accounts are left out)` : ''} · updated ${new Date(stats.generatedAt).toLocaleTimeString()}`} actions={<Button variant="secondary" icon={<RefreshCw className={cn('h-4 w-4', busy && 'animate-spin')} />} onClick={load}>Refresh</Button>} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Tile icon={Users} label="Customers" value={stats.users} sub={`+${stats.signups7} this week · +${stats.signups30} in 30 days`} />
         <Tile icon={CreditCard} label="Paying customers" value={stats.paid} sub={`≈ ${rand(stats.estMonthlyRevenue)} / month at list price`} />

@@ -68,6 +68,8 @@ export function AIComposer({ user, prompt, setPrompt, hints, setHints, assets, s
   const cap = limitsFor(user).aiCreditsPerMonth;
   const left = Math.max(0, cap - user.aiCreditsUsed);
   const after = left - cost;
+  // First website on a free account (or as a guest): say so plainly instead of "0 left after".
+  const freeTry = (user.isGuest || user.plan === 'free') && user.aiCreditsUsed === 0 && after >= 0;
   const short = prompt.trim().length < 8;
   const pageCap = Math.min(6, limitsFor(user).pagesPerSite);
   const style = DIRECTIONS.find((d) => d.id === hints.style);
@@ -205,7 +207,7 @@ export function AIComposer({ user, prompt, setPrompt, hints, setHints, assets, s
       {/* Summary rail (desktop) */}
       <aside className="hidden lg:block">
         <div className="sticky top-6 space-y-5 rounded-2xl border border-line bg-white p-5 shadow-card dark:border-white/10 dark:bg-[linear-gradient(180deg,#151A18,#0F1312)] dark:shadow-none" data-testid="summary-rail">
-          <CreditMeter cap={cap} used={user.aiCreditsUsed} cost={cost} after={after} left={left} />
+          <CreditMeter free={freeTry} cap={cap} used={user.aiCreditsUsed} cost={cost} after={after} left={left} />
           {recap.length > 0 ? (
             <dl className="space-y-2 border-t border-line pt-4 text-[12.5px] dark:border-white/[.07]">{recap.map(([k, v]) => <div key={k} className="flex justify-between gap-3"><dt className="shrink-0 text-ink-faint dark:text-denim-400">{k}</dt><dd className="truncate text-right font-medium text-ink dark:text-white">{v}</dd></div>)}</dl>
           ) : <p className="border-t border-line pt-4 text-[12.5px] leading-relaxed text-ink-muted dark:border-white/[.07] dark:text-denim-300">Add a sentence about your business and press Generate. Everything else is optional.</p>}
@@ -219,7 +221,7 @@ export function AIComposer({ user, prompt, setPrompt, hints, setHints, assets, s
       {/* Sticky action bar (mobile & tablet) */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-salt px-4 pb-[max(.75rem,env(safe-area-inset-bottom))] pt-3 backdrop-blur lg:hidden dark:border-white/[.08] dark:bg-stealth" data-testid="mobile-bar">
         <div className="mx-auto flex max-w-2xl items-center gap-3">
-          <div className="min-w-0 flex-1 text-[12px] leading-tight"><div className="font-semibold text-ink dark:text-white">Uses {cost} credits</div><div className={cn('mt-0.5 truncate', after < 0 ? 'text-amber-600 dark:text-amber-300' : 'text-ink-muted dark:text-denim-300')}>{after < 0 ? `Only ${left} left this month` : `${after} left after`}</div></div>
+          <div className="min-w-0 flex-1 text-[12px] leading-tight">{freeTry ? <><div className="font-semibold text-ink dark:text-white">First website free</div><div className="mt-0.5 truncate text-ink-muted dark:text-denim-300">No card needed</div></> : <><div className="font-semibold text-ink dark:text-white">Uses {cost} credits</div><div className={cn('mt-0.5 truncate', after < 0 ? 'text-amber-600 dark:text-amber-300' : 'text-ink-muted dark:text-denim-300')}>{after < 0 ? `Only ${left} left this month` : `${after} left after`}</div></>}</div>
           {generateBtn('h-11 shrink-0 px-5')}
         </div>
       </div>
@@ -227,7 +229,7 @@ export function AIComposer({ user, prompt, setPrompt, hints, setHints, assets, s
   );
 }
 
-function CreditMeter({ cap, used, cost, after, left }: { cap: number; used: number; cost: number; after: number; left: number }) {
+function CreditMeter({ cap, used, cost, after, left, free }: { cap: number; used: number; cost: number; after: number; left: number; free?: boolean }) {
   const usedPct = Math.min(100, (used / Math.max(1, cap)) * 100);
   const thisPct = Math.min(100 - usedPct, (cost / Math.max(1, cap)) * 100);
   return (
@@ -239,7 +241,7 @@ function CreditMeter({ cap, used, cost, after, left }: { cap: number; used: numb
       </div>
       <div className="mt-3 flex items-end justify-between">
         <div><div className="t-num text-[26px] font-semibold leading-none tracking-[-.03em]">{cost}</div><div className="mt-1 text-[12px] text-ink-muted dark:text-denim-300">credits for this website</div></div>
-        <div className="text-right"><div className={cn('t-num text-[15px] font-semibold', after < 0 && 'text-amber-600 dark:text-amber-300')}>{Math.max(0, after)}</div><div className="text-[11.5px] text-ink-faint dark:text-denim-400">left after</div></div>
+        {free ? <div className="text-right"><div className="text-[15px] font-semibold text-emerald-700 dark:text-emerald-300">Free</div><div className="text-[11.5px] text-ink-faint dark:text-denim-400">your first website</div></div> : <div className="text-right"><div className={cn('t-num text-[15px] font-semibold', after < 0 && 'text-amber-600 dark:text-amber-300')}>{Math.max(0, after)}</div><div className="text-[11.5px] text-ink-faint dark:text-denim-400">left after</div></div>}
       </div>
       {after < 0 && <p className="mt-3 rounded-lg bg-amber-500/10 px-3 py-2 text-[12px] leading-snug text-amber-800 dark:text-amber-200" role="alert">You have {left} credits left this month. <Link href="/dashboard/billing" className="font-semibold underline underline-offset-2">Upgrade</Link> or wait for your monthly reset.</p>}
       <p className="mt-3 text-[11.5px] leading-relaxed text-ink-faint dark:text-denim-400">Charged once. Retrying or resuming an interrupted build never costs more.</p>

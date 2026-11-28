@@ -339,3 +339,16 @@ assert.equal(displayName('ethan dooling'), 'Ethan Dooling');
 assert.equal(displayName("mary-anne o'neil"), "Mary-Anne O'Neil");
 assert.equal(displayName('McDonald'), 'McDonald');
 assert.equal(displayName(''), '');
+
+// Owner dashboard leaves out your own and test accounts.
+import { computeAdminStats, excludedEmails } from '@/core/admin';
+{
+  const users = [
+    { id: 'a', email: 'ewdmarketingteam@gmail.com', name: 'ethan', plan: 'business' as const, createdAt: '2026-11-20T00:00:00Z' },
+    { id: 'b', email: 'adriaangie@gmail.com', name: 'Adriaan', plan: 'free' as const, createdAt: '2026-11-26T00:00:00Z' },
+    { id: 'c', email: 'extra@test.com', name: 'X', plan: 'pro' as const, createdAt: '2026-11-26T00:00:00Z' },
+  ];
+  const st = computeAdminStats({ users, sites: [{ ownerId: 'a', status: 'published' }, { ownerId: 'b', status: 'draft' }], published: 1, ai: [], enquiries30: 0, visits30: 0, now: new Date('2026-11-28T00:00:00Z'), exclude: excludedEmails('Extra@Test.com') });
+  assert.equal(st.users, 1); assert.equal(st.excluded, 2); assert.equal(st.paid, 0); assert.equal(st.estMonthlyRevenue, 0);
+  assert.equal(st.sites, 1); assert.equal(st.published, 0);
+}

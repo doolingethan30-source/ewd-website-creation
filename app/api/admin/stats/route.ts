@@ -1,4 +1,4 @@
-import { computeAdminStats } from '@/core/admin';
+import { computeAdminStats, excludedEmails } from '@/core/admin';
 import { HttpError, handler, json } from '@/server/http';
 import { requireUser, serviceClient } from '@/server/supabase';
 
@@ -27,5 +27,6 @@ export const GET = handler(async () => {
     published: published.count ?? 0,
     ai: (ai.data ?? []).map((a: any) => ({ credits: a.credits, at: a.created_at })),
     enquiries30: enquiries.count ?? 0, visits30: visits.count ?? 0,
+    exclude: excludedEmails(process.env.ADMIN_EXCLUDE_EMAILS),
   }));
 });
