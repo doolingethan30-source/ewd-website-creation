@@ -8,6 +8,7 @@ import { repo } from '@/data';
 import { MediaPicker } from '@/editor/MediaPicker';
 import { usePicker } from '@/editor/Inspector';
 import { useNav } from '@/lib/nav';
+import { openLiveSite } from '@/lib/live-site';
 import { Badge, Button, Card, Empty, Spinner, cn, confirmDialog, toast } from '@/ui/kit';
 import { DashboardLayout } from '../dashboard-layout';
 import { Chart, DomainCard, SubmissionTable, siteHost } from '../dashboard';
@@ -74,7 +75,7 @@ function HubShell({ initial, tab }: { initial: Site; tab: string }) {
   const T = ({ overview: Overview, orders: OrdersTab, paylinks: PayLinksTab, aichat: AiChatTab, kitchen: KitchenTab, store: StoreTab, bookings: BookingsTab, crm: CrmTab, marketing: MarketingTab, events: EventsTab, content: ContentTab, learning: LearningTab, seo: SeoTab, languages: LanguagesTab, apps: AppsTab, developers: DevelopersTab } as Record<string, () => React.JSX.Element>)[tab] ?? Overview;
   return (
     <Hub.Provider value={hub}>
-      <DashboardLayout title={site.name} actions={<>{site.status === 'published' && <Button size="sm" variant="secondary" onClick={() => nav.navigate(`/s/${site.slug}`)} icon={<ExternalLink className="h-4 w-4" />}>View live</Button>}<Button size="sm" onClick={() => nav.navigate(`/editor/${site.id}`)} icon={<Pencil className="h-4 w-4" />}>Edit site</Button></>}>
+      <DashboardLayout title={site.name} actions={<>{site.status === 'published' && <Button size="sm" variant="secondary" onClick={() => openLiveSite(nav, siteHost(site), site.slug)} icon={<ExternalLink className="h-4 w-4" />}>View live</Button>}<Button size="sm" onClick={() => nav.navigate(`/editor/${site.id}`)} icon={<Pencil className="h-4 w-4" />}>Edit site</Button></>}>
         <HubTabs tabs={tabs} tab={tab} go={go} />
         {hub.dirtyLive && (
           <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/25 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900 dark:bg-amber-400/10 dark:text-amber-100">

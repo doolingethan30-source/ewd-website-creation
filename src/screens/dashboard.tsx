@@ -7,6 +7,7 @@ import type { AnalyticsSummary, FormSubmission, Site } from '@/core/types';
 import { peekSites, repo } from '@/data';
 import { env } from '@/lib/env';
 import { Link, useNav } from '@/lib/nav';
+import { openLiveSite } from '@/lib/live-site';
 import { RequireAuth, useSession } from '@/ui/brand';
 import { Badge, Button, Card, Empty, SectionLabel, Segmented, Spinner, cn, confirmDialog, timeAgo, toast } from '@/ui/kit';
 import { SiteThumb } from './site-thumb';
@@ -36,7 +37,7 @@ function SiteMenu({ site, onChange }: { site: Site; onChange: () => void }) {
       {open && (
         <div className="lg-glass-strong absolute right-0 top-9 z-20 w-48 rounded-[14px] p-1 animate-scale-in">
           <button className={item} onClick={() => nav.navigate(`/editor/${site.id}`)}><Pencil className="h-4 w-4" />Edit site</button>
-          {site.status === 'published' && <button className={item} onClick={() => nav.navigate(`/s/${site.slug}`)}><ExternalLink className="h-4 w-4" />View live</button>}
+          {site.status === 'published' && <button className={item} onClick={() => openLiveSite(nav, siteHost(site), site.slug)}><ExternalLink className="h-4 w-4" />View live</button>}
           <button className={item} onClick={() => nav.navigate(`/dashboard/sites/${site.id}`)}><Settings className="h-4 w-4" />Business hub</button>
           <button className={item} onClick={async () => { setOpen(false); try { await repo.duplicateSite(site.id); toast.success('Site duplicated'); onChange(); } catch (e: any) { toast.error(e.message); } }}><Copy className="h-4 w-4" />Duplicate</button>
           <div className="my-1 h-px bg-line dark:bg-white/10" /><button className={cn(item, '!text-red-600 [&_svg]:!text-red-500')} onClick={async () => { setOpen(false); if (await confirmDialog({ title: `Delete “${site.name}”?`, body: 'This permanently deletes the site, its versions and takes it offline. This cannot be undone.', confirmLabel: 'Delete site', danger: true })) { await repo.deleteSite(site.id); toast('Site deleted'); onChange(); } }}><Trash2 className="h-4 w-4" />Delete</button>
@@ -258,7 +259,7 @@ function SiteDetailInner({ siteId }: { siteId: string }) {
   if (site === undefined) return <DashboardLayout><div className="flex justify-center py-20"><Spinner /></div></DashboardLayout>;
   if (site === null) return <DashboardLayout><Empty icon={<LayoutGrid className="h-5 w-5" />} title="Site not found" body="It may have been deleted." action={<Button onClick={() => nav.navigate('/dashboard')}>Back to websites</Button>} /></DashboardLayout>;
   return (
-    <DashboardLayout title={site.name} actions={<>{site.status === 'published' && <Button size="sm" variant="secondary" onClick={() => nav.navigate(`/s/${site.slug}`)} icon={<ExternalLink className="h-4 w-4" />}>View live</Button>}<Button size="sm" onClick={() => nav.navigate(`/editor/${site.id}`)} icon={<Pencil className="h-4 w-4" />}>Open editor</Button></>}>
+    <DashboardLayout title={site.name} actions={<>{site.status === 'published' && <Button size="sm" variant="secondary" onClick={() => openLiveSite(nav, siteHost(site), site.slug)} icon={<ExternalLink className="h-4 w-4" />}>View live</Button>}<Button size="sm" onClick={() => nav.navigate(`/editor/${site.id}`)} icon={<Pencil className="h-4 w-4" />}>Open editor</Button></>}>
       <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">
         <Badge tone={site.status === 'published' ? 'success' : 'neutral'}>{site.status === 'published' ? `Live since ${new Date(site.publishedAt!).toLocaleDateString()}` : 'Draft — not published'}</Badge>
         <span className="flex items-center gap-1 text-ink-muted"><Globe className="h-3.5 w-3.5" />{siteHost(site)}</span>

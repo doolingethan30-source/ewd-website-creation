@@ -307,7 +307,7 @@ export const supabaseRepo: Repo = {
   async openBillingPortal() { return api('/api/billing/stripe/portal', {}); },
   async getSubscription() {
     const owner = await uidOrThrow();
-    const { data } = await supabase().from('subscriptions').select('*').eq('user_id', owner).order('updated_at', { ascending: false }).limit(1).maybeSingle();
+    const { data } = await supabase().from('subscriptions').select('provider, plan, status, current_period_end, term, auto_renew, renew_amount, updated_at').eq('user_id', owner).order('updated_at', { ascending: false }).limit(1).maybeSingle();
     return data ? { provider: data.provider, plan: data.plan, status: String(data.status ?? ''), renewsAt: data.current_period_end ?? undefined, term: data.term ?? undefined, autoRenew: data.auto_renew ?? undefined, renewAmount: data.renew_amount != null ? Number(data.renew_amount) : undefined } : null;
   },
   async getWelcome() { return api('/api/billing/welcome', undefined, 'GET'); },

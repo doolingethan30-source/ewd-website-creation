@@ -3,7 +3,7 @@ import { dispatch, type PublicAction } from '@/core/biz/engine';
 import { BizError } from '@/core/biz/pricing';
 import { engineCtx } from '@/server/biz';
 import { appUrl } from '@/server/billing';
-import { clientIp, handler, json, rateLimit } from '@/server/http';
+import { clientIp, handler, json, rateLimit, rateLimitShared } from '@/server/http';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -15,9 +15,11 @@ const Body = z.object({ siteId: z.string().max(64), action: z.enum(ACTIONS), pay
 /** Public endpoint for visitor actions on published sites (checkout, bookings, RSVPs, members…). */
 export const POST = handler(async (req: Request) => {
   const { siteId, action, payload } = Body.parse(await req.json());
-  rateLimit(`site:${action}:${clientIp(req)}`, LIMITS[action] ?? 60, 10 * 60_000);
+  // Actions that create records, send messages, take payments or check passwords share one limit across all servers.
+  if (LIMITS[action]) await rateLimitShared(`site:${action}:${clientIp(req)}`, LIMITS[action]!, 10 * 60_000);
+  else rateLimit(`site:${action}:${clientIp(req)}`, 60, 10 * 60_000);
   // New chat conversations cost the site owner 1 AI credit each: limit how many one visitor (and the whole site) can start.
-  if (action === 'chat' && !payload.id) { rateLimit(`chat-new:${clientIp(req)}`, 6, 60 * 60_000); rateLimit(`chat-new-site:${siteId}`, 150, 60 * 60_000); }
+  if (action === 'chat' && !payload.id) { await rateLimitShared(`chat-new:${clientIp(req)}`, 6, 60 * 60_000); await rateLimitShared(`chat-new-site:${siteId}`, 150, 60 * 60_000); }
   if (JSON.stringify(payload).length > 20_000) return json({ error: 'Request too large.' }, 413);
   try {
     const ctx = await engineCtx(siteId, appUrl(req));

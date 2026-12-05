@@ -6,6 +6,7 @@ import type { SiteVersion } from '@/core/types';
 import { repo } from '@/data';
 import { env } from '@/lib/env';
 import { useNav } from '@/lib/nav';
+import { openLiveSite } from '@/lib/live-site';
 import { Badge, Button, Input, Label, Modal, Spinner, cn, confirmDialog, timeAgo, toast } from '@/ui/kit';
 import { useSession } from '@/ui/brand';
 import { sampleContentLeft, type SampleContent } from '@/core/templates/sample';
@@ -60,7 +61,7 @@ export function PublishDialog({ open, onClose, onPublished }: { open: boolean; o
             <button className="text-emerald-700" onClick={() => navigator.clipboard?.writeText(url).then(() => toast('Link copied')).catch(() => {})} aria-label="Copy"><Copy className="h-4 w-4" /></button>
           </div>
           <div className="flex gap-2">
-            <Button onClick={() => nav.navigate(`/s/${slug}`)} icon={<ExternalLink className="h-4 w-4" />}>View live site</Button>
+            <Button onClick={() => openLiveSite(nav, url.replace(/^https?:\/\//, '').replace(/\/$/, ''), slug)} icon={<ExternalLink className="h-4 w-4" />}>View live site</Button>
             <Button variant="secondary" onClick={() => nav.navigate(`/dashboard/sites/${site.id}`)} icon={<Globe className="h-4 w-4" />}>Connect a domain</Button>
           </div>
         </div>

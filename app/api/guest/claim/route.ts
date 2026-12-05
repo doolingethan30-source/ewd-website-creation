@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { HttpError, clientIp, handler, json, rateLimit } from '@/server/http';
+import { HttpError, clientIp, handler, json, rateLimitShared } from '@/server/http';
 import { requireAccount, serviceClient } from '@/server/supabase';
 
 export const runtime = 'nodejs';
@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
  * verifies it is an anonymous user before moving ownership of every row.
  */
 export const POST = handler(async (req: Request) => {
-  rateLimit('claim:' + clientIp(req), 10, 60_000);
+  await rateLimitShared('claim:' + clientIp(req), 10, 60_000);
   const { token } = z.object({ token: z.string().min(20).max(4000) }).parse(await req.json());
   const { user } = await requireAccount('save your project');
   const admin = serviceClient();

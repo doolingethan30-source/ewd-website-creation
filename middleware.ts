@@ -21,7 +21,17 @@ export async function middleware(req: NextRequest) {
     return NextResponse.rewrite(new URL(`/s/${host}${pathname === '/' ? '' : pathname}`, req.url));
   }
 
-  // 3. App: keep the Supabase session fresh and protect private routes.
+  // 3. Published sites never run on the app's own address: their custom code would share the app's
+  //    origin (and its sign-in cookies). /s/{slug} on the app host goes to the site's own address.
+  if (pathname.startsWith('/s/') && host !== 'localhost' && !host.endsWith('.vercel.app')) {
+    const [, , slug, ...rest] = pathname.split('/');
+    if (slug) {
+      const target = slug.includes('.') ? `https://${slug}` : `https://${slug}.${ROOT}`;
+      return NextResponse.redirect(`${target}/${rest.join('/')}${req.nextUrl.search}`, 307);
+    }
+  }
+
+  // 4. App: keep the Supabase session fresh and protect private routes.
   const res = NextResponse.next({ request: req });
   if (!process.env.NEXT_PUBLIC_SUPABASE_URL || !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return res;
   const sb = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY, {

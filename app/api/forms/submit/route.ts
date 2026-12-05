@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { HttpError, clientIp, handler, json, rateLimit } from '@/server/http';
+import { HttpError, clientIp, handler, json, rateLimitShared } from '@/server/http';
 import { serviceClient } from '@/server/supabase';
 import { formSubmitted } from '@/core/biz/engine';
 import { engineCtx } from '@/server/biz';
@@ -14,7 +14,7 @@ const Body = z.object({
 
 export const POST = handler(async (req: Request) => {
   const ip = clientIp(req);
-  rateLimit('form:' + ip, 8, 10 * 60_000);
+  await rateLimitShared('form:' + ip, 8, 10 * 60_000);
   const body = Body.parse(await req.json());
   const admin = serviceClient();
   const { data: pub } = await admin.from('published_sites').select('site_id').eq('site_id', body.siteId).maybeSingle();

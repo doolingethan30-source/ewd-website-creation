@@ -9,5 +9,7 @@ export async function GET(req: Request) {
     const sb = await userClient();
     await sb.auth.exchangeCodeForSession(code);
   }
-  return NextResponse.redirect(new URL(next.startsWith('/') ? next : '/dashboard', url.origin));
+  // Only same-site paths: "//evil.com" or "/\evil.com" would otherwise send people to another website.
+  const safe = /^\/(?![/\\])/.test(next) ? next : '/dashboard';
+  return NextResponse.redirect(new URL(safe, url.origin));
 }

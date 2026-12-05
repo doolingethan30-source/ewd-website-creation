@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { SHOP_TLDS, candidates, priceFor, sldError, toSld, type DomainResult, type ShopTld } from '@/core/domain-shop';
 import { dcCheck } from '@/server/domains-api';
-import { HttpError, handler, json, rateLimit } from '@/server/http';
+import { HttpError, handler, json, rateLimitShared } from '@/server/http';
 import { requireAccount } from '@/server/supabase';
 
 export const runtime = 'nodejs';
@@ -10,7 +10,7 @@ export const runtime = 'nodejs';
 export const POST = handler(async (req: Request) => {
   const { name } = z.object({ name: z.string().max(200) }).parse(await req.json());
   const { user } = await requireAccount('search for a domain');
-  rateLimit(`domain-search:${user.id}`, 30, 10 * 60e3);
+  await rateLimitShared(`domain-search:${user.id}`, 30, 10 * 60e3);
   const sld = toSld(name);
   const err = sldError(sld);
   if (err) throw new HttpError(400, err);

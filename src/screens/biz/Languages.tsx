@@ -6,6 +6,7 @@ import { LANGUAGES, defaultLang, langName, langPath, textEntries, translationPro
 import { moduleActive } from '@/core/modules';
 import { repo } from '@/data';
 import { useNav } from '@/lib/nav';
+import { openLiveSite } from '@/lib/live-site';
 import { useSession } from '@/ui/brand';
 import { Badge, Button, IconButton, Input, Label, Select, Textarea, Toggle, cn, confirmDialog, toast } from '@/ui/kit';
 import { siteHost } from '../dashboard';
@@ -100,7 +101,7 @@ function Translator({ lang }: { lang: string }) {
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <h3 className="t-heading">{langName(lang)}</h3>
         <Badge>{done}/{entries.length} translated</Badge>
-        {site.status === 'published' ? <button className="text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-[3px] dark:text-white" onClick={() => nav.navigate(`/s/${site.slug}${langPath(lang, '/')}`)}>{siteHost(site)}{langPath(lang, '/')}</button> : <span className="text-[13px] text-ink-faint">{siteHost(site)}{langPath(lang, '/')}</span>}
+        {site.status === 'published' ? <button className="text-[13px] font-medium text-ink underline decoration-line-strong underline-offset-[3px] dark:text-white" onClick={() => openLiveSite(nav, siteHost(site), site.slug, langPath(lang, '/'))}>{siteHost(site)}{langPath(lang, '/')}</button> : <span className="text-[13px] text-ink-faint">{siteHost(site)}{langPath(lang, '/')}</span>}
         <div className="ml-auto flex gap-2">
           <Button variant="secondary" loading={busy} icon={<Sparkles className="h-4 w-4" />} onClick={autoTranslate} data-testid="ai-translate">Translate missing with AI</Button>
           <Button disabled={!dirty} onClick={save} data-testid="save-translations">Save</Button>

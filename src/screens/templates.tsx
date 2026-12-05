@@ -98,10 +98,13 @@ export function Clickable({ onClick, label, children, pick, className }: { onCli
 }
 
 export function TemplateBadges({ t, className }: { t: TemplateSummary; className?: string }) {
+  // "New" depends on today's date: decide it in the browser only, so the pre-built page and the browser agree.
+  const [fresh, setFresh] = useState(false);
+  useEffect(() => { setFresh(isNew(t)); }, [t]);
   return (
     <div className={cn('flex flex-wrap gap-1.5', className)}>
       {t.premium ? <span className="inline-flex items-center gap-1 rounded-md bg-denim-950 px-1.5 py-0.5 text-[11px] font-medium text-white"><Crown className="h-3 w-3" />Premium</span> : <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink ring-1 ring-inset ring-line">Free</span>}
-      {isNew(t) && <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink ring-1 ring-inset ring-line">New</span>}
+      {fresh && <span className="rounded-md bg-white px-1.5 py-0.5 text-[11px] font-medium text-ink ring-1 ring-inset ring-line">New</span>}
       {t.status === 'draft' && <span className="rounded-md bg-amber-50 px-1.5 py-0.5 text-[11px] font-medium text-amber-800 ring-1 ring-inset ring-amber-200">Draft</span>}
     </div>
   );

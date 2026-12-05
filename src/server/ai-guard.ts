@@ -1,6 +1,6 @@
 import 'server-only';
 import { claudeConfigured, CLAUDE_MODEL } from './claude';
-import { HttpError, clientIp, rateLimit } from './http';
+import { HttpError, clientIp, rateLimit, rateLimitShared } from './http';
 import { requireUser, serviceClient, supabaseConfigured } from './supabase';
 
 /**
@@ -26,7 +26,9 @@ export async function authorizeAIDeferred(req: Request, cost: number, action: st
     return { userId: null as string | null, charge: async () => {} };
   }
   const { user } = await requireUser();
-  rateLimit('ai:' + user.id, 30, 60_000);
+  await rateLimitShared('ai:' + user.id, 30, 60_000);
+  // Guest sessions are free to create, so a whole website generation is also capped per network per day.
+  if (user.is_anonymous && action === 'generate_site') await rateLimitShared('ai-guest-gen:' + clientIp(req), 6, 864e5);
   const admin = serviceClient();
   const [{ data: prof }, { data: plan }] = await Promise.all([
     admin.from('profiles').select('ai_credits_used, ai_credits_period_start').eq('id', user.id).maybeSingle(),

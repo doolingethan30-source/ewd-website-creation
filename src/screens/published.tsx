@@ -51,6 +51,9 @@ export function PublishedSiteScreen({ slug, path = '/', initial, basePath }: { s
   // Owner's custom head/body code (only present in snapshots for plans that allow it).
   useEffect(() => {
     if (!site || env.staticPreview) return;
+    // Never on the app's own address: custom code there would share the app's origin and sign-in.
+    const appHost = env.appUrl ? new URL(env.appUrl).hostname : `app.${env.rootDomain}`;
+    if (location.hostname === appHost || location.hostname === env.rootDomain || location.hostname === `www.${env.rootDomain}`) return;
     const inject = (html: string, target: HTMLElement) => {
       if (!html?.trim()) return [] as Node[];
       const frag = document.createRange().createContextualFragment(html);

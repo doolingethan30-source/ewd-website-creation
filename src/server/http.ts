@@ -34,3 +34,18 @@ export function rateLimit(key: string, max: number, windowMs: number) {
 }
 
 export const clientIp = (req: Request) => req.headers.get('x-forwarded-for')?.split(',')[0].trim() || req.headers.get('x-real-ip') || '0.0.0.0';
+
+/**
+ * Rate limit shared by every server instance (Supabase `rate_hit`, migration 0017), with the per-instance
+ * limiter as a quick first check. If the database function isn't there yet, the per-instance limit still applies.
+ */
+export async function rateLimitShared(key: string, max: number, windowMs: number) {
+  rateLimit(key, max, windowMs);
+  try {
+    const { serviceClient } = await import('./supabase');
+    const { data, error } = await serviceClient().rpc('rate_hit', { p_key: key.slice(0, 200), p_max: max, p_window_s: Math.ceil(windowMs / 1000) });
+    if (!error && data === false) throw new HttpError(429, 'Too many requests — please slow down.');
+  } catch (e) {
+    if (e instanceof HttpError && e.status === 429) throw e;
+  }
+}

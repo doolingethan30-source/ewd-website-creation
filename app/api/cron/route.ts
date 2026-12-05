@@ -21,6 +21,8 @@ export async function GET(req: Request) {
   }
   // Drop live-visitor rows older than a day (they stop counting after a minute).
   await serviceClient().from('live_presence').delete().lt('seen_at', new Date(Date.now() - 864e5).toISOString());
+  // Expired rate-limit counters (migration 0017; harmless if the table isn't there yet).
+  await serviceClient().from('rate_hits').delete().lt('reset_at', new Date(Date.now() - 864e5).toISOString());
   // Clean up guest projects inactive for longer than the advertised retention window.
   let guestsRemoved = 0;
   const { data: stale } = await serviceClient().rpc('stale_guests', { p_days: GUEST_RETENTION_DAYS });
